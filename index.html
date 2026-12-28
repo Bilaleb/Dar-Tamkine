@@ -151,24 +151,20 @@ let keys={};
 let touchDir={up:false,down:false,left:false,right:false};
 let dashHeld=false, actionPressed=false;
 
-const player={x:100,y:300,vx:0,vy:0,speed:120,stamina:100,maxStamina:100,dignity:3,maxDignity:3,shine:0,invuln:0,dir:1,animFrame:0,animTimer:0,dashParticles:[]};
+const player={x:100,y:300,vx:0,vy:0,speed:120,stamina:100,maxStamina:100,dignity:3,maxDignity:3,shine:0,invuln:0,dir:1,animFrame:0,animTimer:0};
 let mission=1;
 let cash=0;
 let ticketGoal=5000;
 let timer=60;
 let combo=1;
 let comboTimer=0;
-let shineMeter=0;
 let powerup=null; // {type,timer}
-let inventory={cap:false,cream:false};
 let npcs=[];
 let items=[];
 let particles=[];
 let floats=[];
 let dialogTimer=0;
-let dialogText='';
-let paused=false;
-let mission1={passport:false,exit:false};
+let mission1={passport:false};
 let mission3={stamp:false,alert:0};
 
 let highScore=0;
@@ -189,7 +185,7 @@ const roastLines=['وا القرع!','ما بقى إلا الصلعة!','الش�
 function roast(){ return roastLines[Math.floor(Math.random()*roastLines.length)]; }
 function spawnParticle(x,y,color,n=8){ for(let i=0;i<n;i++){ particles.push({x,y,vx:(Math.random()-0.5)*120,vy:(Math.random()-0.5)*120,life:0.6,color}); } }
 function floatText(x,y,text,color='#fff'){ floats.push({x,y,text,color,life:1,vy:-40}); }
-function setDialog(t,dur=2.5){ dialogText=t; dialogTimer=dur; document.getElementById('dialogBox').textContent=t; document.getElementById('dialogBox').classList.remove('hidden'); }
+function setDialog(t,dur=2.5){ dialogTimer=dur; document.getElementById('dialogBox').textContent=t; document.getElementById('dialogBox').classList.remove('hidden'); }
 function clearDialog(){ dialogTimer=0; document.getElementById('dialogBox').classList.add('hidden'); }
 
 // ---------- Input ----------
@@ -399,7 +395,7 @@ function updateM1(dt){
   });
   // exit taxi
   if(mission1.passport && dist(player,{x:720,y:300})<40){
-    mission1.exit=true; transitionTo(2,'مبروك وا القرع!','هربتي من الحومة، نحو التذكرة!');
+    transitionTo(2,'مبروك وا القرع!','هربتي من الحومة، نحو التذكرة!');
   }
 }
 
@@ -677,7 +673,7 @@ function loop(ts){
   if(!lastTime) lastTime=ts;
   const dt=Math.min(0.033,(ts-lastTime)/1000);
   lastTime=ts;
-  if(!paused) update(dt);
+  if(state!=='PAUSED') update(dt);
   draw();
   requestAnimationFrame(loop);
 }
