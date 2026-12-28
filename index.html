@@ -44,6 +44,8 @@
   .bar { height:8px; background:rgba(255,255,255,0.1); border-radius:4px; overflow:hidden; }
   .bar>div { height:100%; background:linear-gradient(90deg,var(--cyan),var(--gold)); }
   .muted { opacity:0.5; }
+  .touch,.dpad,.dpad button,.act { touch-action:none; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; }
+  @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
 </style>
 </head>
 <body>
@@ -79,7 +81,12 @@
       <div class="title">عملية إسطنبول ✈️</div>
       <div class="subtitle">وا القرع، وقت الزراعة وصل!</div>
       <p>High Score: <span id="hs">0</span></p>
+      <div class="syncPill" style="font-size:11px;margin:4px 0;">⚠️ محلي فقط</div>
       <div style="font-size:12px;margin:6px 0;">Top 5:<br><span id="lbMenu">—</span></div>
+      <div style="margin:6px 0;font-size:12px;">
+        الاسم: <input id="nickInput" value="وا القرع" style="width:120px;padding:4px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.3);color:#fff;">
+        <button class="btn" id="saveNickBtn">حفظ</button>
+      </div>
       <div style="font-size:12px;text-align:right;margin:8px 0;line-height:1.6;opacity:0.9;">
         <b>كيفية اللعب:</b><br>
         • حركة: WASD / أسهم أو D-pad<br>
@@ -88,6 +95,7 @@
         • إيقاف: Esc أو ⏸ • صوت: 🔊
       </div>
       <button class="btn gold" id="startBtn">بدا المهمة</button>
+      <button class="btn" id="tutorialBtn" style="margin-top:6px;">إعادة الشرح / Tutorial</button>
     </div>
   </div>
   <div class="overlay hidden" id="transitionScreen">
@@ -109,10 +117,16 @@
       <div class="title">مبروك، ما بقيتيش قرع!</div>
       <p>وصلت إلى إسطنبول ✈️</p>
       <p id="finalRank">بطل إسطنبول</p>
+      <div class="syncPill" style="font-size:11px;margin:4px 0;">⚠️ محلي فقط</div>
       <div style="font-size:12px;margin:6px 0;">Top 5:<br><span id="lbVictory">—</span></div>
+      <div style="margin:6px 0;font-size:12px;">
+        الاسم: <input id="nickInputV" value="وا القرع" style="width:120px;padding:4px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.3);color:#fff;">
+        <button class="btn" id="saveNickBtnV">حفظ</button>
+      </div>
       <button class="btn gold" id="replayBtn">عاود اللعب</button>
     </div>
   </div>
+  <button id="skipTutorialBtn" class="btn hidden" style="position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:20;">تخطي / Skip</button>
   <div class="dialog hidden" id="dialogBox"></div>
 </div>
 
@@ -141,10 +155,44 @@ function sfx(name){
   }
 }
 
+// ---------- Cloud Save ----------
+const CLOUD_SAVE_URL = '';
+const CloudSave = (() => {
+  const KEY = 'opIstCloudV1';
+  let memory = null;
+  let status = 'local';
+  function defaultData(){ return { nickname:'وا القرع', bestScore:0, leaderboard:[], tutorialCompleted:false, unlocks:{caps:[],hats:[]}, missionsBeaten:0, totalDignitySaved:0 }; }
+  function loadLocal(){ try { const raw = sessionStorage.getItem(KEY) || localStorage.getItem(KEY); if(raw) return JSON.parse(raw); } catch(e){} return null; }
+  function saveLocal(data){ try { sessionStorage.setItem(KEY,JSON.stringify(data)); } catch(e){ try { localStorage.setItem(KEY,JSON.stringify(data)); } catch(e2){} } }
+  async function load(){
+    let data = loadLocal() || memory || defaultData();
+    if(CLOUD_SAVE_URL){
+      try {
+        const res = await fetch(CLOUD_SAVE_URL, {method:'GET'});
+        if(res.ok){ const remote = await res.json(); if(remote && typeof remote==='object'){ data = Object.assign(defaultData(), remote); status='cloud'; } }
+      } catch(e){ status='local'; }
+    } else { status='local'; }
+    memory = data; saveLocal(data); updateSyncPill(); return data;
+  }
+  async function save(data){
+    memory = data; saveLocal(data);
+    if(CLOUD_SAVE_URL){
+      try { const res = await fetch(CLOUD_SAVE_URL, {method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data)}); if(res.ok) status='cloud'; else status='local'; }
+      catch(e){ status='local'; }
+    } else { status='local'; }
+    updateSyncPill(); return data;
+  }
+  function get(){ return memory || loadLocal() || defaultData(); }
+  function set(patch){ const d = Object.assign(get(), patch||{}); memory=d; saveLocal(d); if(CLOUD_SAVE_URL){ save(d); } else { status='local'; updateSyncPill(); } return d; }
+  function updateSyncPill(){ const pills=document.querySelectorAll('.syncPill'); const txt = status==='cloud' ? '☁️ محفوظ' : '⚠️ محلي فقط'; pills.forEach(p=>{ p.textContent=txt; }); }
+  return { load, save, get, set, status:()=>status, updateSyncPill };
+})();
+
 // ---------- State ----------
 const canvas=document.getElementById('c');
 const ctx=canvas.getContext('2d');
 let W=canvas.width, H=canvas.height;
+const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let state='MENU';
 let lastTime=0;
 let keys={};
@@ -166,6 +214,16 @@ let floats=[];
 let dialogTimer=0;
 let mission1={passport:false};
 let mission3={stamp:false,alert:0};
+
+// tutorial state
+let tutorialCompleted=false;
+let tutorialStep=0;
+let tutorialDashTriggered=false;
+let tutorialTarget={x:220,y:300,r:45};
+let tutorialDummy={x:420,y:300,taken:false};
+
+// cloud profile
+let nickname='وا القرع';
 
 let highScore=0;
 try { highScore=parseInt((sessionStorage.getItem('opIstHigh')||localStorage.getItem('opIstHigh'))||'0'); } catch(e){}
@@ -199,7 +257,7 @@ window.addEventListener('keyup',e=>{
   keys[e.key.toLowerCase()]=false;
   if(e.key===' '||e.key==='Shift') dashHeld=false;
 });
-window.addEventListener('blur',()=>{ dashHeld=false; keys={}; touchDir={up:false,down:false,left:false,right:false}; });
+window.addEventListener('blur',()=>{ dashHeld=false; keys={}; touchDir={up:false,down:false,left:false,right:false}; dpadTouchId=null; actionPressed=false; });
 document.querySelectorAll('.dpad button').forEach(b=>{
   const dir=b.dataset.dir;
   const set=(v)=>{ touchDir[dir]=v; };
@@ -209,17 +267,19 @@ document.querySelectorAll('.dpad button').forEach(b=>{
 });
 const dpadEl=document.querySelector('.dpad');
 const dpadDirs=['up','down','left','right'];
+let dpadTouchId=null;
 function dpadReset(){ dpadDirs.forEach(d=>touchDir[d]=false); }
 function dpadFromTouch(t){
   dpadReset();
   const el=document.elementFromPoint(t.clientX,t.clientY);
   if(el && el.dataset && el.dataset.dir){ touchDir[el.dataset.dir]=true; }
 }
+function findTouchById(list,id){ for(let i=0;i<list.length;i++){ if(list[i].identifier===id) return list[i]; } return null; }
 if(dpadEl){
-  dpadEl.addEventListener('touchstart',e=>{ e.preventDefault(); if(e.touches.length) dpadFromTouch(e.touches[0]); }, {passive:false});
-  dpadEl.addEventListener('touchmove',e=>{ e.preventDefault(); if(e.touches.length) dpadFromTouch(e.touches[0]); }, {passive:false});
-  dpadEl.addEventListener('touchend',e=>{ e.preventDefault(); if(e.touches.length) dpadFromTouch(e.touches[0]); else dpadReset(); }, {passive:false});
-  dpadEl.addEventListener('touchcancel',e=>{ e.preventDefault(); dpadReset(); }, {passive:false});
+  dpadEl.addEventListener('touchstart',e=>{ e.preventDefault(); const t=e.changedTouches[0]; dpadTouchId=t.identifier; dpadFromTouch(t); }, {passive:false});
+  dpadEl.addEventListener('touchmove',e=>{ e.preventDefault(); let t=findTouchById(e.changedTouches,dpadTouchId); if(!t) t=findTouchById(e.touches,dpadTouchId); if(!t && e.touches.length) t=e.touches[0]; if(t) dpadFromTouch(t); }, {passive:false});
+  dpadEl.addEventListener('touchend',e=>{ e.preventDefault(); let ended=false; for(let i=0;i<e.changedTouches.length;i++){ if(e.changedTouches[i].identifier===dpadTouchId) ended=true; } if(ended){ dpadTouchId=null; dpadReset(); } else if(e.touches.length){ const t=findTouchById(e.touches,dpadTouchId); if(t) dpadFromTouch(t); } }, {passive:false});
+  dpadEl.addEventListener('touchcancel',e=>{ e.preventDefault(); dpadTouchId=null; dpadReset(); }, {passive:false});
 }
 document.getElementById('dashBtn').addEventListener('touchstart',e=>{e.preventDefault();dashHeld=true;});
 document.getElementById('dashBtn').addEventListener('touchend',e=>{e.preventDefault();dashHeld=false;});
@@ -236,6 +296,7 @@ document.getElementById('pauseBtn').addEventListener('click',()=>{ if(state.star
 // ---------- Mission Setup ----------
 function resetPlayer(x,y){ player.x=x; player.y=y; player.vx=0; player.vy=0; player.stamina=100; player.dignity=3; player.shine=0; player.invuln=0; player.dir=1; }
 function setupMission1(){
+  hide('skipTutorialBtn');
   mission=1; resetPlayer(80,300);
   npcs=[
     {x:250,y:200,type:'friend',vx:0,vy:0,patrol:[{x:200,y:200},{x:320,y:200}],pi:0,speed:40,alert:0,roast:0},
@@ -249,7 +310,8 @@ function setupMission1(){
     {x:300,y:420,type:'coin',taken:false},
     {x:500,y:100,type:'coin',taken:false}
   ];
-  mission1={passport:false,exit:false};
+  mission1={passport:false};
+  npcs.forEach(n=>{ if(n.type==='friend') n.facing=0; });
   cash=0; timer=90; combo=1; comboTimer=0;
   state='MISSION_1';
   setDialog('هرب من الحومة وا القرع! ابحث عن الباسبور.',3);
@@ -285,6 +347,7 @@ function setupMission3(){
 // ---------- Update ----------
 function update(dt){
   if(state==='PAUSED') return;
+  if(state==='TUTORIAL'){ updateTutorial(dt); return; }
   if(!state.startsWith('MISSION')) return;
   // dialog timer
   if(dialogTimer>0){ dialogTimer-=dt; if(dialogTimer<=0) clearDialog(); }
@@ -336,7 +399,7 @@ function updateHUD(){
 function damagePlayer(reason){
   if(player.invuln>0) return;
   player.dignity--; player.invuln=1.2;
-  spawnParticle(player.x,player.y,'#ff4d6d',12);
+  spawnParticle(player.x,player.y,'#ff4d6d', REDUCED_MOTION?4:12);
   floatText(player.x,player.y-20,'وا القرع!','#ff4d6d');
   sfx('womp');
   if(reason) setDialog(reason,2);
@@ -492,7 +555,9 @@ function transitionToVictory(){
   show('victoryScreen');
   const score=cash+player.dignity*500;
   if(score>highScore){ highScore=score; try { sessionStorage.setItem('opIstHigh',highScore); } catch(e){ try { localStorage.setItem('opIstHigh',highScore); } catch(e2){} } }
-  saveScoreLB(score); updateLeaderboardUI();
+  const lb=saveScoreLB(score); updateLeaderboardUI();
+  // cloud save
+  const cdata=CloudSave.get(); cdata.bestScore=Math.max(cdata.bestScore||0,highScore); cdata.leaderboard=lb; cdata.missionsBeaten=(cdata.missionsBeaten||0)+1; cdata.totalDignitySaved=(cdata.totalDignitySaved||0)+player.dignity; CloudSave.save(cdata);
   sfx('victory');
   spawnParticle(W/2,H/2,'#ffd700',40);
 }
@@ -503,7 +568,12 @@ document.getElementById('continueBtn').addEventListener('click',()=>{
   if(m===2) setupMission2();
   else if(m===3) setupMission3();
 });
-document.getElementById('startBtn').addEventListener('click',()=>{ ensureAudio(); if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume(); hide('menuScreen'); setupMission1(); });
+document.getElementById('startBtn').addEventListener('click',()=>{ ensureAudio(); if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume(); hide('menuScreen'); if(!tutorialCompleted) startTutorial(); else setupMission1(); });
+document.getElementById('tutorialBtn').addEventListener('click',()=>{ ensureAudio(); if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume(); hide('menuScreen'); startTutorial(); });
+document.getElementById('skipTutorialBtn').addEventListener('click',()=>{ tutorialCompleted=true; const data=CloudSave.get(); data.tutorialCompleted=true; CloudSave.save(data); hide('skipTutorialBtn'); setupMission1(); });
+function saveNickname(val){ nickname=(val||'').trim()||'وا القرع'; const data=CloudSave.get(); data.nickname=nickname; CloudSave.save(data); const i1=document.getElementById('nickInput'); if(i1) i1.value=nickname; const i2=document.getElementById('nickInputV'); if(i2) i2.value=nickname; }
+document.getElementById('saveNickBtn').addEventListener('click',()=>saveNickname(document.getElementById('nickInput').value));
+document.getElementById('saveNickBtnV').addEventListener('click',()=>saveNickname(document.getElementById('nickInputV').value));
 document.getElementById('restartBtn').addEventListener('click',()=>{ hide('gameoverScreen'); setupMission1(); });
 document.getElementById('replayBtn').addEventListener('click',()=>{ hide('victoryScreen'); setupMission1(); });
 
@@ -524,6 +594,12 @@ function draw(){
   ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
   if(state==='MENU'){ drawMenu(); return; }
   if(state==='PAUSED'){ drawPaused(); return; }
+  if(state==='TUTORIAL'){
+    drawTutorial(); drawPlayer();
+    particles.forEach(p=>{ ctx.globalAlpha=Math.max(0,p.life); ctx.fillStyle=p.color; ctx.beginPath(); ctx.arc(p.x,p.y,3,0,Math.PI*2); ctx.fill(); }); ctx.globalAlpha=1;
+    floats.forEach(f=>{ ctx.globalAlpha=Math.max(0,f.life); ctx.fillStyle=f.color; ctx.font='bold 16px sans-serif'; ctx.textAlign='center'; ctx.fillText(f.text,f.x,f.y); }); ctx.globalAlpha=1;
+    return;
+  }
   if(state.startsWith('MISSION')){ drawMission(); }
   // particles
   particles.forEach(p=>{ ctx.globalAlpha=Math.max(0,p.life); ctx.fillStyle=p.color; ctx.beginPath(); ctx.arc(p.x,p.y,3,0,Math.PI*2); ctx.fill(); });
@@ -572,7 +648,7 @@ function drawPlayer(){
   ctx.fillStyle = headGrad;
   ctx.beginPath(); ctx.arc(headX, headY, 14, 0, Math.PI*2); ctx.fill();
   // shine sparkles if head is shiny
-  if(!hasCap() && player.shine>20){
+  if(!REDUCED_MOTION && !hasCap() && player.shine>20){
     const sparkX = headX + (Math.random()-0.5)*8;
     const sparkY = headY + (Math.random()-0.5)*8;
     ctx.fillStyle='rgba(255,255,255,0.9)'; ctx.beginPath(); ctx.arc(sparkX, sparkY, 2+Math.random()*3, 0, Math.PI*2); ctx.fill();
@@ -609,8 +685,10 @@ function drawM1(){
   npcs.forEach(n=>{
     if(n.type==='friend'){
       ctx.fillStyle='#ff8c00'; ctx.fillRect(n.x-10,n.y-10,20,20);
-      // vision cone
-      ctx.fillStyle='rgba(255,0,0,0.15)'; ctx.beginPath(); ctx.moveTo(n.x,n.y); ctx.arc(n.x,n.y,90,-0.6,0.6); ctx.closePath(); ctx.fill();
+      // vision cone (rotated to facing)
+      ctx.save(); ctx.translate(n.x,n.y); ctx.rotate(n.facing||0);
+      ctx.fillStyle='rgba(255,0,0,0.15)'; ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,90,-0.6,0.6); ctx.closePath(); ctx.fill();
+      ctx.restore();
     }
     if(n.type==='shop'){
       ctx.fillStyle='#00f5ff'; ctx.fillRect(n.x-12,n.y-12,24,24); ctx.fillStyle='#000'; ctx.font='9px sans-serif'; ctx.fillText('حانوت',n.x-12,n.y+20);
@@ -668,6 +746,76 @@ function drawM3(){
   ctx.fillStyle='#fff'; ctx.font='10px sans-serif'; ctx.fillText('التنبيه',10,32);
 }
 
+// ---------- Tutorial ----------
+function startTutorial(){
+  mission=0;
+  resetPlayer(80,300);
+  tutorialStep=1;
+  tutorialDashTriggered=false;
+  tutorialTarget={x:220,y:300,r:45};
+  tutorialDummy={x:420,y:300,taken:false};
+  state='TUTORIAL';
+  show('skipTutorialBtn');
+  setDialog('تحرك هنا باش تبدا...', 999);
+}
+function completeTutorial(){
+  tutorialCompleted=true;
+  const data=CloudSave.get(); data.tutorialCompleted=true; CloudSave.save(data);
+  hide('skipTutorialBtn');
+  setupMission1();
+}
+function updateTutorial(dt){
+  if(dialogTimer>0){ dialogTimer-=dt; if(dialogTimer<=0) clearDialog(); }
+  particles.forEach(p=>{ p.x+=p.vx*dt; p.y+=p.vy*dt; p.life-=dt; });
+  particles=particles.filter(p=>p.life>0);
+  floats.forEach(f=>{ f.y+=f.vy*dt; f.life-=dt; });
+  floats=floats.filter(f=>f.life>0);
+  let ix=0,iy=0;
+  if(keys['arrowleft']||keys['a']||touchDir.left) ix-=1;
+  if(keys['arrowright']||keys['d']||touchDir.right) ix+=1;
+  if(keys['arrowup']||keys['w']||touchDir.up) iy-=1;
+  if(keys['arrowdown']||keys['s']||touchDir.down) iy+=1;
+  const len=Math.hypot(ix,iy)||1; ix/=len; iy/=len;
+  let speed=player.speed;
+  if(dashHeld && player.stamina>0){ speed*=1.8; player.stamina-=30*dt; }
+  else { player.stamina=Math.min(player.maxStamina,player.stamina+20*dt); }
+  player.vx=ix*speed; player.vy=iy*speed;
+  player.x+=player.vx*dt; player.y+=player.vy*dt;
+  player.x=clamp(player.x,20,W-20); player.y=clamp(player.y,40,H-20);
+  if(ix!==0){ player.dir=ix>0?1:-1; }
+  if(tutorialStep===1){
+    setDialog('تحرك هنا باش تبدا... (WASD/أسهم/D-pad)', 999);
+    if(dist(player,tutorialTarget)<tutorialTarget.r){ tutorialStep=2; setDialog('دير داش قبل ما يفيقو بيك! (Space/Shift/Dash)', 999); }
+  } else if(tutorialStep===2){
+    setDialog('دير داش قبل ما يفيقو بيك! (Space/Shift/Dash)', 999);
+    if(dashHeld) tutorialDashTriggered=true;
+    if(tutorialDashTriggered && player.x>350){ tutorialStep=3; setDialog('كليكي E باش تاخد الكاسكيطة!', 999); }
+  } else if(tutorialStep===3){
+    setDialog('كليكي E باش تاخد الكاسكيطة!', 999);
+    if(!tutorialDummy.taken && dist(player,tutorialDummy)<35 && actionPressed){
+      tutorialDummy.taken=true; actionPressed=false; floatText(tutorialDummy.x,tutorialDummy.y-10,'+كاسكيطة!','#ffd700'); sfx('coin');
+      completeTutorial();
+    }
+  }
+  actionPressed=false;
+  updateHUD();
+}
+function drawTutorial(){
+  ctx.fillStyle='#2a2f45'; ctx.fillRect(0,0,W,H);
+  // target zone
+  ctx.strokeStyle='#00f5ff'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(tutorialTarget.x,tutorialTarget.y,tutorialTarget.r,0,Math.PI*2); ctx.stroke();
+  ctx.fillStyle='rgba(0,245,255,0.15)'; ctx.beginPath(); ctx.arc(tutorialTarget.x,tutorialTarget.y,tutorialTarget.r,0,Math.PI*2); ctx.fill();
+  // dash marker
+  ctx.strokeStyle='#ffd700'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(260,280); ctx.lineTo(260,320); ctx.moveTo(360,280); ctx.lineTo(360,320); ctx.stroke();
+  ctx.fillStyle='rgba(255,215,0,0.1)'; ctx.fillRect(260,280,100,40);
+  // dummy pickup
+  if(!tutorialDummy.taken){ ctx.fillStyle='#ffd700'; ctx.fillRect(tutorialDummy.x-10,tutorialDummy.y-6,20,12); ctx.fillStyle='#000'; ctx.font='8px sans-serif'; ctx.fillText('كاسكيطة',tutorialDummy.x-18,tutorialDummy.y+20); }
+  ctx.fillStyle='#fff'; ctx.font='bold 16px sans-serif'; ctx.textAlign='center';
+  if(tutorialStep===1) ctx.fillText('تحرك إلى الدائرة المضيئة', W/2, 60);
+  if(tutorialStep===2) ctx.fillText('استخدم Dash للعبور', W/2, 60);
+  if(tutorialStep===3) ctx.fillText('اضغط E / Action', W/2, 60);
+}
+
 // ---------- Main Loop ----------
 function loop(ts){
   if(!lastTime) lastTime=ts;
@@ -680,8 +828,18 @@ function loop(ts){
 requestAnimationFrame(loop);
 
 // show menu initially
-updateLeaderboardUI();
-show('menuScreen');
+CloudSave.load().then(data=>{
+  if(data){
+    nickname=data.nickname||nickname;
+    tutorialCompleted=!!data.tutorialCompleted;
+    if(typeof data.bestScore==='number' && data.bestScore>highScore) highScore=data.bestScore;
+    if(Array.isArray(data.leaderboard)){ try { sessionStorage.setItem('opIstLB',JSON.stringify(data.leaderboard)); } catch(e){} }
+  }
+  updateLeaderboardUI(); updateNicknameUI(); CloudSave.updateSyncPill();
+  const hsEl=document.getElementById('hs'); if(hsEl) hsEl.textContent=highScore;
+  show('menuScreen');
+}).catch(()=>{ updateLeaderboardUI(); CloudSave.updateSyncPill(); show('menuScreen'); });
+function updateNicknameUI(){ const i1=document.getElementById('nickInput'); if(i1) i1.value=nickname; const i2=document.getElementById('nickInputV'); if(i2) i2.value=nickname; }
 </script>
 </body>
 </html>
