@@ -51,6 +51,7 @@
   .touch { padding: max(12px, env(safe-area-inset-bottom)) 12px; }
   :focus-visible { outline:3px solid var(--cyan); outline-offset:2px; }
   @media (max-width:400px){ .hud .card{font-size:11px;padding:4px 6px;} }
+  @media (max-height:500px){ .dialog{bottom:100px;} .hud{top:4px;gap:4px;} .touch{bottom:4px;padding:0 8px;} .dpad{width:108px;height:108px;} }
   @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
   @media (prefers-contrast: more) { .card,.panel,.dialog { border-width:2px; } .btn { outline:2px solid #fff; } }
 </style>
