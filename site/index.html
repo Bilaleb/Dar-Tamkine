@@ -50,7 +50,7 @@
   .dpad button,.act,.btn { min-width:44px; min-height:44px; }
   .touch { padding: max(12px, env(safe-area-inset-bottom)) 12px; }
   :focus-visible { outline:3px solid var(--cyan); outline-offset:2px; }
-  @media (max-width:400px){ .hud .card{font-size:11px;padding:4px 6px;} }
+  @media (max-width:400px){ .hud{gap:4px;} .hud-left,.hud-right{gap:4px;} .hud .card{font-size:10px;padding:3px 6px;max-width:46%;} .hud .card .bar{width:60px;} }
   @media (max-height:500px){ .dialog{bottom:130px;} .hud{top:4px;gap:4px;} .touch{bottom:4px;padding:0 8px;} .dpad{width:108px;height:108px;} }
   @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
   @media (prefers-contrast: more) { .card,.panel,.dialog { border-width:2px; } .btn { outline:2px solid #fff; } }
