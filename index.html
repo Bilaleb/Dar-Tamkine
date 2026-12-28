@@ -9,6 +9,8 @@
 <meta property="og:description" content="لعبة 3D mobile-first: 3 مهام للوصول إلى إسطنبول. وا القرع!">
 <meta property="og:type" content="website">
 <meta property="og:image" content="/og.png">
+<meta name="theme-color" content="#0b1020">
+<link rel="manifest" href="/manifest.webmanifest">
 <style>
   :root {
     --gold:#ffd700;
@@ -45,6 +47,10 @@
   .bar>div { height:100%; background:linear-gradient(90deg,var(--cyan),var(--gold)); }
   .muted { opacity:0.5; }
   .touch,.dpad,.dpad button,.act { touch-action:none; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; }
+  .dpad button,.act,.btn { min-width:44px; min-height:44px; }
+  .touch { padding: max(12px, env(safe-area-inset-bottom)) 12px; }
+  :focus-visible { outline:3px solid var(--cyan); outline-offset:2px; }
+  @media (max-width:400px){ .dpad{width:100px;height:100px;} .dpad button{width:34px;height:34px;font-size:16px;} .dpad .up{left:33px;} .dpad .down{left:33px;} .act{width:56px;height:56px;} }
   @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
   @media (prefers-contrast: more) { .card,.panel,.dialog { border-width:2px; } .btn { outline:2px solid #fff; } }
 </style>
@@ -61,20 +67,20 @@
     <div class="hud-right">
       <div class="card" id="cashCard">الفلوس: 0 DH</div>
       <div class="card" id="powerCard">قوة: —</div>
-      <button class="btn" id="soundBtn">🔊</button>
-      <button class="btn" id="pauseBtn">⏸</button>
+      <button class="btn" id="soundBtn" aria-label="Sound">🔊</button>
+      <button class="btn" id="pauseBtn" aria-label="Pause">⏸</button>
     </div>
   </div>
   <div class="touch" id="touchControls">
     <div class="dpad">
-      <button class="up" data-dir="up">▲</button>
-      <button class="down" data-dir="down">▼</button>
-      <button class="left" data-dir="left">◀</button>
-      <button class="right" data-dir="right">▶</button>
+      <button class="up" data-dir="up" aria-label="Up">▲</button>
+      <button class="down" data-dir="down" aria-label="Down">▼</button>
+      <button class="left" data-dir="left" aria-label="Left">◀</button>
+      <button class="right" data-dir="right" aria-label="Right">▶</button>
     </div>
     <div class="actions">
-      <button class="act dash" id="dashBtn">Dash</button>
-      <button class="act action" id="actionBtn">E</button>
+      <button class="act dash" id="dashBtn" aria-label="Dash">Dash</button>
+      <button class="act action" id="actionBtn" aria-label="Interact">E</button>
     </div>
   </div>
   <div class="overlay hidden" id="menuScreen">
@@ -84,6 +90,10 @@
       <p>High Score: <span id="hs">0</span></p>
       <div class="syncPill" style="font-size:11px;margin:4px 0;">⚠️ محلي فقط</div>
       <div style="font-size:12px;margin:6px 0;">Top 5:<br><span id="lbMenu">—</span></div>
+      <div style="font-size:11px;margin:4px 0;">
+        <button class="btn" id="lbLocalBtn">محلي</button>
+        <button class="btn" id="lbGlobalBtn">عالمي</button>
+      </div>
       <div style="margin:6px 0;font-size:12px;">
         الاسم: <input id="nickInput" value="وا القرع" style="width:120px;padding:4px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.3);color:#fff;">
         <button class="btn" id="saveNickBtn">حفظ</button>
@@ -95,7 +105,20 @@
         • تفاعل: E أو زر E<br>
         • إيقاف: Esc أو ⏸ • صوت: 🔊
       </div>
+      <div style="margin:6px 0;font-size:12px;">
+        <button class="btn" id="langDarBtn">AR</button>
+        <button class="btn" id="langFrBtn">FR</button>
+        <button class="btn" id="langEnBtn">EN</button>
+      </div>
+      <div style="margin:6px 0;font-size:12px;">
+        <span>Difficulty:</span>
+        <button class="btn" id="diffEasyBtn">سهل</button>
+        <button class="btn" id="diffNormBtn">عادي</button>
+        <button class="btn" id="diffHardBtn">صعيب</button>
+      </div>
       <button class="btn gold" id="startBtn">بدا المهمة</button>
+      <button class="btn" id="dailyBtn" style="margin-top:6px;">تحدي اليوم / Daily Run</button>
+      <button class="btn" id="checkpointBtn" style="margin-top:6px;display:none;">كمّل من آخر نقطة / Continue</button>
       <button class="btn" id="tutorialBtn" style="margin-top:6px;">إعادة الشرح / Tutorial</button>
     </div>
   </div>
@@ -120,10 +143,15 @@
       <p id="finalRank">بطل إسطنبول</p>
       <div class="syncPill" style="font-size:11px;margin:4px 0;">⚠️ محلي فقط</div>
       <div style="font-size:12px;margin:6px 0;">Top 5:<br><span id="lbVictory">—</span></div>
+      <div style="font-size:11px;margin:4px 0;">
+        <button class="btn" id="lbLocalBtnV">محلي</button>
+        <button class="btn" id="lbGlobalBtnV">عالمي</button>
+      </div>
       <div style="margin:6px 0;font-size:12px;">
         الاسم: <input id="nickInputV" value="وا القرع" style="width:120px;padding:4px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.3);color:#fff;">
         <button class="btn" id="saveNickBtnV">حفظ</button>
       </div>
+      <button class="btn" id="shareBtn" style="margin-top:6px;">شارك النتيجة / Share Score</button>
       <button class="btn gold" id="replayBtn">عاود اللعب</button>
     </div>
   </div>
@@ -165,12 +193,31 @@ const CloudSave = (() => {
   function defaultData(){ return { nickname:'وا القرع', bestScore:0, leaderboard:[], tutorialCompleted:false, unlocks:{caps:[],hats:[]}, missionsBeaten:0, totalDignitySaved:0 }; }
   function loadLocal(){ try { const raw = sessionStorage.getItem(KEY) || localStorage.getItem(KEY); if(raw) return JSON.parse(raw); } catch(e){} return null; }
   function saveLocal(data){ const s=JSON.stringify(data); try { sessionStorage.setItem(KEY,s); } catch(e){} try { localStorage.setItem(KEY,s); } catch(e){} }
+  function mergeData(local,remote){
+    const base=defaultData();
+    const out=Object.assign({},base,local||{},remote||{});
+    out.bestScore=Math.max((local&&local.bestScore)||0,(remote&&remote.bestScore)||0,base.bestScore);
+    // union achievements
+    const ach=new Set([...(local&&local.achievements||[]),...(remote&&remote.achievements||[])]); out.achievements=[...ach];
+    // union cosmetics unlocks
+    out.unlocks=out.unlocks||{caps:[],hats:[]};
+    if(local&&local.unlocks){ out.unlocks.caps=[...new Set([...(out.unlocks.caps||[]),...(local.unlocks.caps||[])])]; out.unlocks.hats=[...new Set([...(out.unlocks.hats||[]),...(local.unlocks.hats||[])])]; }
+    if(remote&&remote.unlocks){ out.unlocks.caps=[...new Set([...(out.unlocks.caps||[]),...(remote.unlocks.caps||[])])]; out.unlocks.hats=[...new Set([...(out.unlocks.hats||[]),...(remote.unlocks.hats||[])])]; }
+    // leaderboard: union, top 5 by score
+    const lb=[...(local&&local.leaderboard||[]),...(remote&&remote.leaderboard||[])].sort((a,b)=>b-a).slice(0,5); out.leaderboard=lb;
+    // global leaderboard top 10
+    const gl=[...(local&&local.globalLeaderboard||[]),...(remote&&remote.globalLeaderboard||[])];
+    const seen=new Map(); gl.forEach(e=>{ const k=e.name||'anon'; if(!seen.has(k)||seen.get(k).score<e.score) seen.set(k,e); });
+    out.globalLeaderboard=[...seen.values()].sort((a,b)=>b.score-a.score).slice(0,10);
+    return out;
+  }
   async function load(){
-    let data = loadLocal() || memory || defaultData();
+    let local = loadLocal() || memory || defaultData();
+    let data = local;
     if(CLOUD_SAVE_URL){
       try {
         const res = await fetch(CLOUD_SAVE_URL, {method:'GET'});
-        if(res.ok){ const remote = await res.json(); if(remote && typeof remote==='object'){ data = Object.assign(defaultData(), remote); status='cloud'; } }
+        if(res.ok){ const remote = await res.json(); if(remote && typeof remote==='object'){ data = mergeData(local,remote); status='cloud'; } }
       } catch(e){ status='local'; }
     } else { status='local'; }
     memory = data; saveLocal(data); updateSyncPill(); return data;
@@ -225,6 +272,15 @@ let tutorialDummy={x:420,y:300,taken:false};
 
 // cloud profile
 let nickname='وا القرع';
+let lang='dar'; // dar | fr | en
+let difficulty='normal'; // easy | normal | hard
+let dailyRun=false;
+let dailySeed=0;
+let damageTaken=false;
+let missionStartTime=0;
+const ACHIEVEMENTS=[{id:'tutorial_grad',name:'Tutorial Grad'},{id:'ghost',name:'Ghost / بلا ما يفيقو بيك'},{id:'speedrunner',name:'Speedrunner'},{id:'zero_damage',name:'Zero Damage'},{id:'daily_winner',name:'Daily Winner'}];
+const ANALYTICS_ENDPOINT=''; // set to Plausible/custom endpoint
+function trackEvent(name,props){ try { const payload={name,props:props||{},ts:Date.now()}; if(ANALYTICS_ENDPOINT){ fetch(ANALYTICS_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).catch(()=>{}); } if(window.console) console.debug('[analytics]',name,props||{}); } catch(e){} }
 
 let highScore=0;
 try { highScore=parseInt((sessionStorage.getItem('opIstHigh')||localStorage.getItem('opIstHigh'))||'0'); } catch(e){}
@@ -240,6 +296,21 @@ function hasMag(){ return !!(powerup && powerup.type==='mag'); }
 function getLeaderboard(){ try { return JSON.parse(sessionStorage.getItem('opIstLB')||'[]'); } catch(e){ return []; } }
 function saveScoreLB(score){ const lb=getLeaderboard(); lb.push(score); lb.sort((a,b)=>b-a); const top=lb.slice(0,5); try { sessionStorage.setItem('opIstLB',JSON.stringify(top)); } catch(e){} return top; }
 function updateLeaderboardUI(){ const lb=getLeaderboard(); const html=lb.length?lb.map((s,i)=>(i+1)+'. '+s).join('<br>'):'—'; const m=document.getElementById('lbMenu'); if(m) m.innerHTML=html; const v=document.getElementById('lbVictory'); if(v) v.innerHTML=html; }
+function renderLeaderboard(mode, targetId){
+  const span=document.getElementById(targetId); if(!span) return;
+  if(mode==='global'){
+    const gl=(CloudSave.get().globalLeaderboard||[]);
+    const html=gl.length?gl.map((e,i)=>(i+1)+'. '+(e.name||'anon')+' — '+e.score).join('<br>'):'—';
+    span.innerHTML=html;
+  } else { updateLeaderboardUI(); }
+}
+function wireLB(btnLocal, btnGlobal, targetId){
+  const bl=document.getElementById(btnLocal), bg=document.getElementById(btnGlobal);
+  if(bl) bl.addEventListener('click',()=>renderLeaderboard('local',targetId));
+  if(bg) bg.addEventListener('click',()=>renderLeaderboard('global',targetId));
+}
+wireLB('lbLocalBtn','lbGlobalBtn','lbMenu');
+wireLB('lbLocalBtnV','lbGlobalBtnV','lbVictory');
 const roastLines=['وا القرع!','ما بقى إلا الصلعة!','الشعر طاح وا القرع!','واش هذا قرع ولا مراية؟','صلعة تلمع وا القرع!'];
 function roast(){ return roastLines[Math.floor(Math.random()*roastLines.length)]; }
 function spawnParticle(x,y,color,n=8){ for(let i=0;i<n;i++){ particles.push({x,y,vx:(Math.random()-0.5)*120,vy:(Math.random()-0.5)*120,life:0.6,color}); } }
@@ -260,6 +331,7 @@ window.addEventListener('keyup',e=>{
 });
 let dpadTouchId=null;
 window.addEventListener('blur',()=>{ dashHeld=false; keys={}; touchDir={up:false,down:false,left:false,right:false}; dpadTouchId=null; actionPressed=false; });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden){ dashHeld=false; keys={}; touchDir={up:false,down:false,left:false,right:false}; dpadTouchId=null; actionPressed=false; if(state.startsWith('MISSION')||state==='TUTORIAL'){ state='PAUSED'; } } });
 document.querySelectorAll('.dpad button').forEach(b=>{
   const dir=b.dataset.dir;
   const set=(v)=>{ touchDir[dir]=v; };
@@ -294,11 +366,132 @@ document.getElementById('actionBtn').addEventListener('mousedown',()=>actionPres
 document.getElementById('soundBtn').addEventListener('click',()=>{ muted=!muted; document.getElementById('soundBtn').textContent=muted?'🔇':'🔊'; document.getElementById('soundBtn').classList.toggle('muted',muted); });
 document.getElementById('pauseBtn').addEventListener('click',()=>{ if(state.startsWith('MISSION')) state='PAUSED'; else if(state==='PAUSED') state='MISSION_'+mission; });
 
+// ---------- I18N ----------
+const I18N = {
+  dar: {
+    appTitle:'عملية إسطنبول ✈️', subtitle:'وا القرع، وقت الزراعة وصل!',
+    mission:'المهمة', dignity:'الكرامة', shine:'اللمعان', cash:'الفلوس', power:'قوة',
+    highScore:'High Score', localOnly:'⚠️ محلي فقط', top5:'Top 5',
+    name:'الاسم', save:'حفظ', howToPlay:'كيفية اللعب',
+    start:'بدا المهمة', tutorial:'إعادة الشرح / Tutorial', skip:'تخطي / Skip',
+    continue:'كمل الطريق', restart:'جرب تاني', replay:'عاود اللعب',
+    pause:'متوقف', resume:'كمل', mute:'🔇', sound:'🔊',
+    dash:'Dash', interact:'E',
+    m1Dialog:'هرب من الحومة وا القرع! ابحث عن الباسبور.',
+    m2Dialog:'اجمع الفلوس وا القرع! هدف: 5000 DH',
+    m3Dialog:'تجنب Spotlights وا القرع! ألقِ المشوطة لتشتيت.',
+    transition1:'مبروك وا القرع!', transition1t:'هربتي من الحومة، نحو التذكرة!',
+    transition2:'مبروك!', transition2t:'حصلت على التذكرة، نحو المطار!',
+    victory:'مبروك، ما بقيتيش قرع!', victorySub:'وصلت إلى إسطنبول ✈️',
+    gameOver:'طاحت الكرامة وا القرع!', gameOverReason:'لقد خسرت',
+    share:'شارك النتيجة / Share Score', daily:'تحدي اليوم / Daily Run',
+    difficulty:'الصعوبة', easy:'سهل', normal:'عادي', hard:'صعيب',
+    checkpoint:'كمّل من آخر نقطة / Continue',
+    langLabel:'AR/دارجة',
+    tutorialSteps:['تحرك إلى الدائرة المضيئة','استخدم Dash للعبور','اضغط E / Action']
+  },
+  fr: {
+    appTitle:'Opération Istanbul ✈️', subtitle:'Wa Alqar3, il est temps de décoller !',
+    mission:'Mission', dignity:'Dignité', shine:'Brillance', cash:'Argent', power:'Pouvoir',
+    highScore:'Meilleur score', localOnly:'⚠️ local uniquement', top5:'Top 5',
+    name:'Nom', save:'Enregistrer', howToPlay:'Comment jouer',
+    start:'Commencer', tutorial:'Tutoriel', skip:'Passer / Skip',
+    continue:'Continuer', restart:'Réessayer', replay:'Rejouer',
+    pause:'Pause', resume:'Reprendre', mute:'🔇', sound:'🔊',
+    dash:'Dash', interact:'E',
+    m1Dialog:'Fuis le quartier, Wa Alqar3 ! Cherche le passeport.',
+    m2Dialog:'Ramasse l\'argent, Wa Alqar3 ! Objectif : 5000 DH',
+    m3Dialog:'Évite les projecteurs, Wa Alqar3 ! Lance la perruque pour distraire.',
+    transition1:'Bravo Wa Alqar3 !', transition1t:'Tu as fui le quartier, vers le billet !',
+    transition2:'Bravo !', transition2t:'Tu as le billet, vers l\'aéroport !',
+    victory:'Bravo, tu n\'es plus chauve !', victorySub:'Tu es arrivé à Istanbul ✈️',
+    gameOver:'La dignité est tombée, Wa Alqar3 !', gameOverReason:'Tu as perdu',
+    share:'Partager le score / Share Score', daily:'Défi du jour / Daily Run',
+    difficulty:'Difficulté', easy:'Facile', normal:'Normal', hard:'Difficile',
+    checkpoint:'Continuer depuis le dernier point',
+    langLabel:'FR',
+    tutorialSteps:['Va vers le cercle lumineux','Utilise Dash pour traverser','Appuie sur E / Action']
+  },
+  en: {
+    appTitle:'Operation Istanbul ✈️', subtitle:'Wa Alqar3, time to take off!',
+    mission:'Mission', dignity:'Dignity', shine:'Shine', cash:'Cash', power:'Power',
+    highScore:'High Score', localOnly:'⚠️ local only', top5:'Top 5',
+    name:'Name', save:'Save', howToPlay:'How to play',
+    start:'Start Mission', tutorial:'Tutorial', skip:'Skip',
+    continue:'Continue', restart:'Try Again', replay:'Play Again',
+    pause:'Paused', resume:'Resume', mute:'🔇', sound:'🔊',
+    dash:'Dash', interact:'E',
+    m1Dialog:'Escape the hood, Wa Alqar3! Find the passport.',
+    m2Dialog:'Collect cash, Wa Alqar3! Goal: 5000 DH',
+    m3Dialog:'Avoid spotlights, Wa Alqar3! Throw the wig to distract.',
+    transition1:'Well done Wa Alqar3!', transition1t:'You fled the hood, toward the ticket!',
+    transition2:'Well done!', transition2t:'You got the ticket, toward the airport!',
+    victory:'Congrats, no longer bald!', victorySub:'You reached Istanbul ✈️',
+    gameOver:'Dignity fell, Wa Alqar3!', gameOverReason:'You lost',
+    share:'Share Score', daily:'Daily Run',
+    difficulty:'Difficulty', easy:'Easy', normal:'Normal', hard:'Hard',
+    checkpoint:'Continue from last checkpoint',
+    langLabel:'EN',
+    tutorialSteps:['Move to the glowing circle','Use Dash to cross','Press E / Action']
+  }
+};
+function t(key){ const d=I18N[lang]||I18N.dar; return (d[key]!==undefined)?d[key]:(I18N.dar[key]!==undefined?I18N.dar[key]:key); }
+function applyLang(){
+  const rtl = (lang==='dar');
+  document.documentElement.lang = rtl?'ar':(lang==='fr'?'fr':'en');
+  document.documentElement.dir = rtl?'rtl':'ltr';
+  // update static labels
+  try { document.getElementById('missionCard').previousSibling; } catch(e){}
+  // menu title handled in drawMenu canvas (uses t via drawMenu update)
+  const hs=document.getElementById('hs'); if(hs) hs.previousElementSibling && (hs.previousElementSibling.textContent='');
+  // update button labels
+  const sb=document.getElementById('startBtn'); if(sb) sb.textContent=t('start');
+  const tb=document.getElementById('tutorialBtn'); if(tb) tb.textContent=t('tutorial');
+  const sk=document.getElementById('skipTutorialBtn'); if(sk) sk.textContent=t('skip');
+  const cb=document.getElementById('continueBtn'); if(cb) cb.textContent=t('continue');
+  const rb=document.getElementById('restartBtn'); if(rb) rb.textContent=t('restart');
+  const rpb=document.getElementById('replayBtn'); if(rpb) rpb.textContent=t('replay');
+  const db=document.getElementById('dashBtn'); if(db) db.textContent=t('dash');
+  const ab=document.getElementById('actionBtn'); if(ab) ab.textContent=t('interact');
+  // sound/pause keep icons
+  CloudSave.updateSyncPill();
+}
+
+// ---------- Daily seed ----------
+function dateSeed(){ const d=new Date(); const s=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate(); return s; }
+function seededRand(){ dailySeed=(dailySeed*9301+49297)%233280; return dailySeed/233280; }
+// ---------- Checkpoint ----------
+function saveCheckpoint(){ try { const cp={mission, dignity:player.dignity, cash, difficulty, dailyRun, dailySeed, ts:Date.now()}; sessionStorage.setItem('opIstCheckpoint',JSON.stringify(cp)); localStorage.setItem('opIstCheckpoint',JSON.stringify(cp)); } catch(e){} updateCheckpointBtn(); }
+function loadCheckpoint(){ let cp=null; try { cp=JSON.parse(sessionStorage.getItem('opIstCheckpoint')||localStorage.getItem('opIstCheckpoint')||'null'); } catch(e){} if(!cp) return; difficulty=cp.difficulty||difficulty; dailyRun=!!cp.dailyRun; dailySeed=cp.dailySeed||dailySeed; if(cp.mission===2) setupMission2(); else if(cp.mission===3) setupMission3(); else setupMission1(); player.dignity=cp.dignity||player.dignity; cash=cp.cash||cash; }
+function clearCheckpoint(){ try { sessionStorage.removeItem('opIstCheckpoint'); localStorage.removeItem('opIstCheckpoint'); } catch(e){} updateCheckpointBtn(); }
+function updateCheckpointBtn(){ let cp=null; try { cp=JSON.parse(sessionStorage.getItem('opIstCheckpoint')||localStorage.getItem('opIstCheckpoint')||'null'); } catch(e){} const btn=document.getElementById('checkpointBtn'); if(btn) btn.style.display=cp?'inline-block':'none'; }
+// ---------- Share ----------
+function shareScore(){ const score=cash+player.dignity*500; const text=t('victory')+' — '+score+' DH — Operation Istanbul'; if(navigator.share){ navigator.share({title:t('appTitle'),text}).catch(()=>{}); } else { try { navigator.clipboard.writeText(text); } catch(e){} }
+  const toast=document.createElement('div'); toast.textContent='Copied!'; toast.style.cssText='position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#00f5ff;color:#000;padding:8px 12px;border-radius:8px;z-index:9999;'; document.body.appendChild(toast); setTimeout(()=>toast.remove(),1500);
+  trackEvent('share_score',{score}); }
+// ---------- Haptics ----------
+function haptic(kind){ if(!navigator.vibrate) return; if(kind==='coin') navigator.vibrate(30); else if(kind==='dash') navigator.vibrate(50); else if(kind==='damage') navigator.vibrate([60,40,60]); else if(kind==='alert') navigator.vibrate([80,40,80]); }
+// ---------- Gamepad ----------
+let gamepadState={up:false,down:false,left:false,right:false,dash:false,action:false};
+function pollGamepad(){ const gps=navigator.getGamepads?navigator.getGamepads():[]; if(!gps) return; let gp=null; for(let i=0;i<gps.length;i++){ if(gps[i]) {gp=gps[i];break;} } if(!gp) return;
+  const ax=gp.axes[0]||0, ay=gp.axes[1]||0;
+  gamepadState.left = ax<-0.5 || (gp.buttons[14]&&gp.buttons[14].pressed);
+  gamepadState.right = ax>0.5 || (gp.buttons[15]&&gp.buttons[15].pressed);
+  gamepadState.up = ay<-0.5 || (gp.buttons[12]&&gp.buttons[12].pressed);
+  gamepadState.down = ay>0.5 || (gp.buttons[13]&&gp.buttons[13].pressed);
+  const actionNow = !!(gp.buttons[0]&&gp.buttons[0].pressed);
+  if(actionNow && !gamepadState._prevAction) actionPressed=true;
+  gamepadState._prevAction=actionNow;
+  gamepadState.action = actionNow;
+  gamepadState.dash = !!(gp.buttons[1]&&gp.buttons[1].pressed) || !!(gp.buttons[7]&&gp.buttons[7].pressed);
+}
+
 // ---------- Mission Setup ----------
 function resetPlayer(x,y){ player.x=x; player.y=y; player.vx=0; player.vy=0; player.stamina=100; player.dignity=3; player.shine=0; player.invuln=0; player.dir=1; }
+function diffFactor(){ if(difficulty==='easy') return {npc:0.7,stamina:1.3,timer:1.2,score:0.8}; if(difficulty==='hard') return {npc:1.3,stamina:0.7,timer:0.8,score:1.5}; return {npc:1,stamina:1,timer:1,score:1}; }
 function setupMission1(){
   hide('skipTutorialBtn');
-  mission=1; resetPlayer(80,300);
+  mission=1; resetPlayer(80,300); damageTaken=false; missionStartTime=Date.now();
   npcs=[
     {x:250,y:200,type:'friend',vx:0,vy:0,patrol:[{x:200,y:200},{x:320,y:200}],pi:0,speed:40,alert:0,roast:0},
     {x:400,y:150,type:'friend',vx:0,vy:0,patrol:[{x:360,y:150},{x:480,y:150}],pi:0,speed:40,alert:0,roast:0},
@@ -312,17 +505,19 @@ function setupMission1(){
     {x:500,y:100,type:'coin',taken:false}
   ];
   mission1={passport:false};
-  npcs.forEach(n=>{ if(n.type==='friend') n.facing=0; });
-  cash=0; timer=90; combo=1; comboTimer=0;
+  npcs.forEach(n=>{ if(n.type==='friend') n.facing=0; if(n.speed) n.speed*=diffFactor().npc; });
+  cash=0; timer=Math.round(90*diffFactor().timer); combo=1; comboTimer=0;
   state='MISSION_1';
   setDialog('هرب من الحومة وا القرع! ابحث عن الباسبور.',3);
 }
 function setupMission2(){
   mission=2; resetPlayer(100,500);
   items=[]; npcs=[]; m2ItemsArr=[]; m2SpawnTimer=0;
-  cash=0; ticketGoal=5000; timer=75; combo=1; comboTimer=0;
+  cash=0; ticketGoal=5000; timer=Math.round(75*diffFactor().timer); combo=1; comboTimer=0;
+  npcs.forEach(n=>{ if(n.speed) n.speed*=diffFactor().npc; });
   state='MISSION_2';
   setDialog('اجمع الفلوس وا القرع! هدف: 5000 DH',3);
+  saveCheckpoint();
 }
 function setupMission3(){
   mission=3; resetPlayer(80,300);
@@ -336,12 +531,15 @@ function setupMission3(){
     {x:600,y:200,type:'comb',taken:false}
   ];
   mission3={stamp:false,alert:0};
+  npcs.forEach(n=>{ if(n.speed) n.speed*=diffFactor().npc; });
   state='MISSION_3';
   setDialog('تجنب Spotlights وا القرع! ألقِ المشوطة لتشتيت.',3);
+  saveCheckpoint();
 }
 
 // ---------- Update ----------
 function update(dt){
+  pollGamepad();
   if(state==='PAUSED') return;
   if(state==='TUTORIAL'){ updateTutorial(dt); return; }
   if(!state.startsWith('MISSION')) return;
@@ -354,14 +552,14 @@ function update(dt){
   floats=floats.filter(f=>f.life>0);
   // player input
   let ix=0,iy=0;
-  if(keys['arrowleft']||keys['a']||touchDir.left) ix-=1;
-  if(keys['arrowright']||keys['d']||touchDir.right) ix+=1;
-  if(keys['arrowup']||keys['w']||touchDir.up) iy-=1;
-  if(keys['arrowdown']||keys['s']||touchDir.down) iy+=1;
+  if(keys['arrowleft']||keys['a']||touchDir.left||gamepadState.left) ix-=1;
+  if(keys['arrowright']||keys['d']||touchDir.right||gamepadState.right) ix+=1;
+  if(keys['arrowup']||keys['w']||touchDir.up||gamepadState.up) iy-=1;
+  if(keys['arrowdown']||keys['s']||touchDir.down||gamepadState.down) iy+=1;
   const len=Math.hypot(ix,iy)||1; ix/=len; iy/=len;
   let speed=player.speed;
-  if(dashHeld && player.stamina>0){ speed*=1.8; player.stamina-=30*dt; sfx('step'); }
-  else { player.stamina=Math.min(player.maxStamina,player.stamina+20*dt); }
+  if((dashHeld||gamepadState.dash) && player.stamina>0){ speed*=1.8; player.stamina-=30*dt; sfx('step'); if(Math.random()<0.05) haptic('dash'); }
+  else { player.stamina=Math.min(player.maxStamina,player.stamina+20*dt*diffFactor().stamina); }
   player.vx=ix*speed; player.vy=iy*speed;
   player.x+=player.vx*dt; player.y+=player.vy*dt;
   player.x=clamp(player.x,20,W-20); player.y=clamp(player.y,40,H-20);
@@ -394,10 +592,11 @@ function updateHUD(){
 
 function damagePlayer(reason){
   if(player.invuln>0) return;
+  damageTaken=true;
   player.dignity--; player.invuln=1.2;
   spawnParticle(player.x,player.y,'#ff4d6d', REDUCED_MOTION?4:12);
   floatText(player.x,player.y-20,'وا القرع!','#ff4d6d');
-  sfx('womp');
+  sfx('womp'); haptic('damage');
   if(reason) setDialog(reason,2);
 }
 
@@ -448,8 +647,8 @@ function updateM1(dt){
   items.forEach(it=>{
     if(it.taken) return;
     if(dist(it,player)<30){
-      if(it.type==='passport'){ it.taken=true; mission1.passport=true; setDialog('حصلت على الباسبور!',2); sfx('coin'); spawnParticle(it.x,it.y,'#ffd700',10); }
-      if(it.type==='coin'){ it.taken=true; cash+=5; setDialog('+5 DH',1); sfx('coin'); }
+      if(it.type==='passport'){ it.taken=true; mission1.passport=true; setDialog('حصلت على الباسبور!',2); sfx('coin'); haptic('coin'); spawnParticle(it.x,it.y,'#ffd700',10); }
+      if(it.type==='coin'){ it.taken=true; cash+=5; setDialog('+5 DH',1); sfx('coin'); haptic('coin'); }
     }
   });
   // exit taxi
@@ -471,8 +670,9 @@ function updateM2(dt){
   m2SpawnTimer-=dt;
   if(m2SpawnTimer<=0){
     m2SpawnTimer=0.6;
-    const r=Math.random();
-    if(r<0.45) m2ItemsArr.push({x:Math.random()*700+50,y:-20,type:'cash',val:50,vy:120});
+    const rng = dailyRun ? seededRand : Math.random;
+    const r=rng();
+    if(r<0.45) m2ItemsArr.push({x:(dailyRun?seededRand():Math.random())*700+50,y:-20,type:'cash',val:50,vy:120});
     else if(r<0.65) m2ItemsArr.push({x:Math.random()*700+50,y:-20,type:'gag',val:30,vy:120});
     else if(r<(hasMag()?0.70:0.75)) m2ItemsArr.push({x:Math.random()*700+50,y:-20,type:'hazard',val:0,vy:150});
     else if(r<(hasMag()?0.78:0.82)) m2ItemsArr.push({x:Math.random()*700+50,y:-20,type:'flash',val:200,vy:140});
@@ -547,13 +747,29 @@ function transitionTo(m,title,text){
   sfx('power');
 }
 function transitionToVictory(){
+  const score=Math.round((cash+player.dignity*500)*diffFactor().score);
+  function validateScore(s){ return typeof s==='number' && s>=0 && s<=1000000; }
+  if(!validateScore(score)) return;
   state='VICTORY';
-  show('victoryScreen');
-  const score=cash+player.dignity*500;
+  clearCheckpoint();
   if(score>highScore){ highScore=score; try { sessionStorage.setItem('opIstHigh',highScore); } catch(e){ try { localStorage.setItem('opIstHigh',highScore); } catch(e2){} } }
   const lb=saveScoreLB(score); updateLeaderboardUI();
-  // cloud save
-  const cdata=CloudSave.get(); cdata.bestScore=Math.max(cdata.bestScore||0,highScore); cdata.leaderboard=lb; cdata.missionsBeaten=(cdata.missionsBeaten||0)+1; cdata.totalDignitySaved=(cdata.totalDignitySaved||0)+player.dignity; CloudSave.save(cdata);
+  // achievements + cloud save
+  const cdata=CloudSave.get();
+  if(!Array.isArray(cdata.achievements)) cdata.achievements=[];
+  const unlock=(id)=>{ if(!cdata.achievements.includes(id)){ cdata.achievements.push(id); haptic('coin'); } };
+  unlock('tutorial_grad');
+  if(!damageTaken) unlock('zero_damage');
+  if(dailyRun) unlock('daily_winner');
+  if(Date.now()-missionStartTime < 5*60*1000) unlock('speedrunner');
+  if(!Array.isArray(cdata.globalLeaderboard)) cdata.globalLeaderboard=[];
+  cdata.globalLeaderboard.push({name:nickname, score:score, ts:Date.now()});
+  cdata.bestScore=Math.max(cdata.bestScore||0,highScore);
+  cdata.leaderboard=lb;
+  cdata.missionsBeaten=(cdata.missionsBeaten||0)+1;
+  cdata.totalDignitySaved=(cdata.totalDignitySaved||0)+player.dignity;
+  CloudSave.save(cdata);
+  show('victoryScreen');
   sfx('victory');
   spawnParticle(W/2,H/2,'#ffd700',40);
 }
@@ -566,6 +782,20 @@ document.getElementById('continueBtn').addEventListener('click',()=>{
 });
 document.getElementById('startBtn').addEventListener('click',()=>{ ensureAudio(); if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume(); hide('menuScreen'); if(!tutorialCompleted) startTutorial(); else setupMission1(); });
 document.getElementById('tutorialBtn').addEventListener('click',()=>{ ensureAudio(); if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume(); hide('menuScreen'); startTutorial(); });
+// language switcher
+document.getElementById('langDarBtn').addEventListener('click',()=>{ lang='dar'; applyLang(); trackEvent('lang_change',{lang}); });
+document.getElementById('langFrBtn').addEventListener('click',()=>{ lang='fr'; applyLang(); trackEvent('lang_change',{lang}); });
+document.getElementById('langEnBtn').addEventListener('click',()=>{ lang='en'; applyLang(); trackEvent('lang_change',{lang}); });
+// difficulty
+document.getElementById('diffEasyBtn').addEventListener('click',()=>{ difficulty='easy'; trackEvent('difficulty_change',{difficulty}); });
+document.getElementById('diffNormBtn').addEventListener('click',()=>{ difficulty='normal'; trackEvent('difficulty_change',{difficulty}); });
+document.getElementById('diffHardBtn').addEventListener('click',()=>{ difficulty='hard'; trackEvent('difficulty_change',{difficulty}); });
+// daily run
+document.getElementById('dailyBtn').addEventListener('click',()=>{ dailyRun=true; dailySeed=dateSeed(); ensureAudio(); if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume(); hide('menuScreen'); if(!tutorialCompleted) startTutorial(); else setupMission1(); trackEvent('daily_run_start',{}); });
+// checkpoint continue
+document.getElementById('checkpointBtn').addEventListener('click',()=>{ ensureAudio(); if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume(); hide('menuScreen'); loadCheckpoint(); trackEvent('checkpoint_continue',{}); });
+// share
+document.getElementById('shareBtn').addEventListener('click',()=>{ shareScore(); });
 document.getElementById('skipTutorialBtn').addEventListener('click',()=>{ tutorialCompleted=true; const data=CloudSave.get(); data.tutorialCompleted=true; CloudSave.save(data); hide('skipTutorialBtn'); setupMission1(); });
 function saveNickname(val){ nickname=(val||'').trim()||'وا القرع'; const data=CloudSave.get(); data.nickname=nickname; CloudSave.save(data); const i1=document.getElementById('nickInput'); if(i1) i1.value=nickname; const i2=document.getElementById('nickInputV'); if(i2) i2.value=nickname; }
 document.getElementById('saveNickBtn').addEventListener('click',()=>saveNickname(document.getElementById('nickInput').value));
@@ -576,6 +806,7 @@ document.getElementById('replayBtn').addEventListener('click',()=>{ hide('victor
 function triggerGameOver(reason){
   if(state==='GAMEOVER') return;
   state='GAMEOVER';
+  clearCheckpoint();
   document.getElementById('goReason').textContent=reason;
   show('gameoverScreen');
   sfx('womp');
@@ -761,20 +992,21 @@ function completeTutorial(){
   setupMission1();
 }
 function updateTutorial(dt){
+  pollGamepad();
   if(dialogTimer>0){ dialogTimer-=dt; if(dialogTimer<=0) clearDialog(); }
   particles.forEach(p=>{ p.x+=p.vx*dt; p.y+=p.vy*dt; p.life-=dt; });
   particles=particles.filter(p=>p.life>0);
   floats.forEach(f=>{ f.y+=f.vy*dt; f.life-=dt; });
   floats=floats.filter(f=>f.life>0);
   let ix=0,iy=0;
-  if(keys['arrowleft']||keys['a']||touchDir.left) ix-=1;
-  if(keys['arrowright']||keys['d']||touchDir.right) ix+=1;
-  if(keys['arrowup']||keys['w']||touchDir.up) iy-=1;
-  if(keys['arrowdown']||keys['s']||touchDir.down) iy+=1;
+  if(keys['arrowleft']||keys['a']||touchDir.left||gamepadState.left) ix-=1;
+  if(keys['arrowright']||keys['d']||touchDir.right||gamepadState.right) ix+=1;
+  if(keys['arrowup']||keys['w']||touchDir.up||gamepadState.up) iy-=1;
+  if(keys['arrowdown']||keys['s']||touchDir.down||gamepadState.down) iy+=1;
   const len=Math.hypot(ix,iy)||1; ix/=len; iy/=len;
   let speed=player.speed;
-  if(dashHeld && player.stamina>0){ speed*=1.8; player.stamina-=30*dt; }
-  else { player.stamina=Math.min(player.maxStamina,player.stamina+20*dt); }
+  if((dashHeld||gamepadState.dash) && player.stamina>0){ speed*=1.8; player.stamina-=30*dt; }
+  else { player.stamina=Math.min(player.maxStamina,player.stamina+20*dt*diffFactor().stamina); }
   player.vx=ix*speed; player.vy=iy*speed;
   player.x+=player.vx*dt; player.y+=player.vy*dt;
   player.x=clamp(player.x,20,W-20); player.y=clamp(player.y,40,H-20);
@@ -823,6 +1055,11 @@ function loop(ts){
 }
 requestAnimationFrame(loop);
 
+// PWA service worker
+if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')){
+  navigator.serviceWorker.register('/sw.js').catch(()=>{});
+}
+
 // show menu initially
 CloudSave.load().then(data=>{
   if(data){
@@ -831,7 +1068,7 @@ CloudSave.load().then(data=>{
     if(typeof data.bestScore==='number' && data.bestScore>highScore) highScore=data.bestScore;
     if(Array.isArray(data.leaderboard)){ try { sessionStorage.setItem('opIstLB',JSON.stringify(data.leaderboard)); } catch(e){} }
   }
-  updateLeaderboardUI(); updateNicknameUI(); CloudSave.updateSyncPill();
+  updateLeaderboardUI(); updateNicknameUI(); CloudSave.updateSyncPill(); updateCheckpointBtn();
   const hsEl=document.getElementById('hs'); if(hsEl) hsEl.textContent=highScore;
   show('menuScreen');
 }).catch(()=>{ updateLeaderboardUI(); CloudSave.updateSyncPill(); show('menuScreen'); });
