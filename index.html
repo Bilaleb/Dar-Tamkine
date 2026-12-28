@@ -248,6 +248,7 @@ function sizeCanvas(){
   canvas.style.maxWidth = (window.innerWidth - 16) + 'px';
 }
 window.addEventListener('resize', sizeCanvas);
+window.addEventListener('orientationchange', ()=>setTimeout(sizeCanvas,50));
 setTimeout(sizeCanvas, 0);
 const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let state='MENU';
