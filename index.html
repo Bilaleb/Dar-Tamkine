@@ -237,15 +237,21 @@ const canvas=document.getElementById('c');
 const ctx=canvas.getContext('2d');
 let W=canvas.width, H=canvas.height;
 function sizeCanvas(){
-  const hud=document.querySelector('.hud');
-  const touch=document.querySelector('.touch');
-  const hudH = hud ? hud.getBoundingClientRect().height : 0;
-  const touchShown = touch && getComputedStyle(touch).display !== 'none';
-  const touchH = touchShown ? touch.getBoundingClientRect().height : 0;
-  const margin = 24;
-  const maxH = Math.max(200, window.innerHeight - hudH - touchH - margin);
-  canvas.style.maxHeight = maxH + 'px';
-  canvas.style.maxWidth = (window.innerWidth - 16) + 'px';
+  try {
+    const vpH = (window.visualViewport && window.visualViewport.height) ? window.visualViewport.height : window.innerHeight;
+    const vpW = (window.visualViewport && window.visualViewport.width) ? window.visualViewport.width : window.innerWidth;
+    const hud=document.querySelector('.hud');
+    const touch=document.querySelector('.touch');
+    let hudH=0, touchH=0;
+    if(hud){ const r=hud.getBoundingClientRect(); if(r.height>0) hudH=r.height; }
+    if(touch){ const cs=getComputedStyle(touch); if(cs.display!=='none' && cs.visibility!=='hidden'){ const r=touch.getBoundingClientRect(); if(r.height>0) touchH=r.height; } }
+    const margin = 16;
+    let maxH = vpH - hudH - touchH - margin;
+    if(!isFinite(maxH) || maxH < 240) maxH = 240;
+    if(maxH > vpH) maxH = vpH;
+    canvas.style.maxHeight = Math.round(maxH) + 'px';
+    canvas.style.maxWidth = Math.max(200, Math.round(vpW - 16)) + 'px';
+  } catch(e) {}
 }
 window.addEventListener('resize', sizeCanvas);
 window.addEventListener('orientationchange', ()=>setTimeout(sizeCanvas,50));
