@@ -4,6 +4,10 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
 <title>عملية إسطنبول ✈️ - وا القرع</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✈️</text></svg>">
+<meta property="og:title" content="عملية إسطنبول ✈️ - وا القرع">
+<meta property="og:description" content="لعبة 3D mobile-first: 3 مهام للوصول إلى إسطنبول. وا القرع!">
+<meta property="og:type" content="website">
 <style>
   :root {
     --gold:#ffd700;
@@ -21,7 +25,8 @@
   .btn { background:linear-gradient(135deg,#00f5ff,#0066ff); border:none; color:#001; padding:6px 10px; border-radius:8px; font-weight:bold; cursor:pointer; }
   .btn.red { background:linear-gradient(135deg,#ff4d6d,#b00020); color:#fff; }
   .btn.gold { background:linear-gradient(135deg,#ffd700,#ff8c00); color:#000; }
-  .touch { position:absolute; bottom:12px; left:0; right:0; display:flex; justify-content:space-between; padding:0 12px; pointer-events:none; }
+  .touch { position:absolute; bottom:12px; left:0; right:0; display:none; justify-content:space-between; padding:0 12px; pointer-events:none; }
+  @media (pointer: coarse) { .touch { display:flex; } }
   .dpad { width:120px; height:120px; position:relative; pointer-events:auto; }
   .dpad button { position:absolute; width:40px; height:40px; border-radius:50%; border:none; background:rgba(255,255,255,0.15); color:#fff; font-size:18px; backdrop-filter:blur(4px); }
   .dpad .up{top:0;left:40px;} .dpad .down{bottom:0;left:40px;} .dpad .left{top:40px;left:0;} .dpad .right{top:40px;right:0;}
@@ -73,6 +78,14 @@
       <div class="title">عملية إسطنبول ✈️</div>
       <div class="subtitle">وا القرع، وقت الزراعة وصل!</div>
       <p>High Score: <span id="hs">0</span></p>
+      <div style="font-size:12px;margin:6px 0;">Top 5:<br><span id="lbMenu">—</span></div>
+      <div style="font-size:12px;text-align:right;margin:8px 0;line-height:1.6;opacity:0.9;">
+        <b>كيفية اللعب:</b><br>
+        • حركة: WASD / أسهم أو D-pad<br>
+        • Dash: Space/Shift أو زر Dash<br>
+        • تفاعل: E أو زر E<br>
+        • إيقاف: Esc أو ⏸ • صوت: 🔊
+      </div>
       <button class="btn gold" id="startBtn">بدا المهمة</button>
     </div>
   </div>
@@ -95,6 +108,7 @@
       <div class="title">مبروك، ما بقيتيش قرع!</div>
       <p>وصلت إلى إسطنبول ✈️</p>
       <p id="finalRank">بطل إسطنبول</p>
+      <div style="font-size:12px;margin:6px 0;">Top 5:<br><span id="lbVictory">—</span></div>
       <button class="btn gold" id="replayBtn">عاود اللعب</button>
     </div>
   </div>
@@ -156,13 +170,22 @@ let paused=false;
 let mission1={passport:false,exit:false};
 let mission3={stamp:false,alert:0};
 
-let highScore=parseInt(localStorage.getItem('opIstHigh')||'0');
+let highScore=0;
+try { highScore=parseInt((sessionStorage.getItem('opIstHigh')||localStorage.getItem('opIstHigh'))||'0'); } catch(e){}
 
 // ---------- Helpers ----------
 function show(id){ document.getElementById(id).classList.remove('hidden'); }
 function hide(id){ document.getElementById(id).classList.add('hidden'); }
 function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function hasCap(){ return !!(powerup && powerup.type==='cap'); }
+function hasCream(){ return !!(powerup && powerup.type==='cream'); }
+function hasMag(){ return !!(powerup && powerup.type==='mag'); }
+function getLeaderboard(){ try { return JSON.parse(sessionStorage.getItem('opIstLB')||'[]'); } catch(e){ return []; } }
+function saveScoreLB(score){ const lb=getLeaderboard(); lb.push(score); lb.sort((a,b)=>b-a); const top=lb.slice(0,5); try { sessionStorage.setItem('opIstLB',JSON.stringify(top)); } catch(e){} return top; }
+function updateLeaderboardUI(){ const lb=getLeaderboard(); const html=lb.length?lb.map((s,i)=>(i+1)+'. '+s).join('<br>'):'—'; const m=document.getElementById('lbMenu'); if(m) m.innerHTML=html; const v=document.getElementById('lbVictory'); if(v) v.innerHTML=html; }
+const roastLines=['وا القرع!','ما بقى إلا الصلعة!','الشعر طاح وا القرع!','واش هذا قرع ولا مراية؟','صلعة تلمع وا القرع!'];
+function roast(){ return roastLines[Math.floor(Math.random()*roastLines.length)]; }
 function spawnParticle(x,y,color,n=8){ for(let i=0;i<n;i++){ particles.push({x,y,vx:(Math.random()-0.5)*120,vy:(Math.random()-0.5)*120,life:0.6,color}); } }
 function floatText(x,y,text,color='#fff'){ floats.push({x,y,text,color,life:1,vy:-40}); }
 function setDialog(t,dur=2.5){ dialogText=t; dialogTimer=dur; document.getElementById('dialogBox').textContent=t; document.getElementById('dialogBox').classList.remove('hidden'); }
@@ -179,17 +202,21 @@ window.addEventListener('keyup',e=>{
   keys[e.key.toLowerCase()]=false;
   if(e.key===' '||e.key==='Shift') dashHeld=false;
 });
+window.addEventListener('blur',()=>{ dashHeld=false; keys={}; touchDir={up:false,down:false,left:false,right:false}; });
 document.querySelectorAll('.dpad button').forEach(b=>{
   const dir=b.dataset.dir;
   const set=(v)=>{ touchDir[dir]=v; };
   b.addEventListener('touchstart',e=>{e.preventDefault();set(true);});
   b.addEventListener('touchend',e=>{e.preventDefault();set(false);});
+  b.addEventListener('touchcancel',e=>{e.preventDefault();set(false);});
   b.addEventListener('mousedown',()=>set(true));
   b.addEventListener('mouseup',()=>set(false));
   b.addEventListener('mouseleave',()=>set(false));
 });
 document.getElementById('dashBtn').addEventListener('touchstart',e=>{e.preventDefault();dashHeld=true;});
 document.getElementById('dashBtn').addEventListener('touchend',e=>{e.preventDefault();dashHeld=false;});
+document.getElementById('dashBtn').addEventListener('touchcancel',e=>{e.preventDefault();dashHeld=false;});
+document.getElementById('actionBtn').addEventListener('touchcancel',e=>{e.preventDefault();actionPressed=false;});
 document.getElementById('dashBtn').addEventListener('mousedown',()=>dashHeld=true);
 document.getElementById('dashBtn').addEventListener('mouseup',()=>dashHeld=false);
 document.getElementById('actionBtn').addEventListener('touchstart',e=>{e.preventDefault();actionPressed=true;});
@@ -221,7 +248,7 @@ function setupMission1(){
 }
 function setupMission2(){
   mission=2; resetPlayer(100,500);
-  items=[]; npcs=[];
+  items=[]; npcs=[]; m2ItemsArr=[]; m2SpawnTimer=0;
   // spawn initial falling items
   spawnM2Items();
   cash=0; ticketGoal=5000; timer=75; combo=1; comboTimer=0;
@@ -278,6 +305,8 @@ function update(dt){
   if(mission===1) updateM1(dt);
   if(mission===2) updateM2(dt);
   if(mission===3) updateM3(dt);
+  // consume one-shot action press
+  actionPressed=false;
   // powerup timer
   if(powerup){ powerup.timer-=dt; if(powerup.timer<=0){ powerup=null; } }
   // HUD
@@ -309,8 +338,8 @@ function damagePlayer(reason){
 function updateM1(dt){
   let nearLamp=false;
   [[300,100],[500,400]].forEach(l=>{ if(dist(player,l)<60) nearLamp=true; });
-  if(nearLamp && !inventory.cap){ player.shine=Math.min(100,player.shine+40*dt); }
-  else { player.shine=Math.max(0,player.shine-20*dt); }
+  if(nearLamp && !hasCap() && !hasCream()){ player.shine=Math.min(100,player.shine+40*dt); }
+  else { player.shine=Math.max(0,player.shine-(hasCream()?50:20)*dt); }
   if(player.shine>=100){ player.shine=0; // blinding beam alerts
     sfx('ding'); floatText(player.x,player.y-30,'الانعكاس!','#ffd700');
     // alert nearest friend
@@ -322,17 +351,18 @@ function updateM1(dt){
       const t=n.patrol[n.pi];
       const d=dist(n,t);
       if(d<5){ n.pi=(n.pi+1)%n.patrol.length; }
-      else { const ang=Math.atan2(t.y-n.y,t.x-n.x); n.x+=Math.cos(ang)*n.speed*dt; n.y+=Math.sin(ang)*n.speed*dt; }
+      else { const ang=Math.atan2(t.y-n.y,t.x-n.x); n.facing=ang; n.x+=Math.cos(ang)*n.speed*dt; n.y+=Math.sin(ang)*n.speed*dt; }
       if(n.alert>0){ n.alert-=dt; // chase
         const ang=Math.atan2(player.y-n.y,player.x-n.x); n.x+=Math.cos(ang)*n.speed*2.5*dt; n.y+=Math.sin(ang)*n.speed*2.5*dt;
         if(dist(n,player)<25){ damagePlayer('وا القرع فين هو الشعر؟'); n.alert=0; }
       }
       // vision cone check
-      if(!inventory.cap && dist(n,player)<90){
-        // simple: if player in front-ish
-        if(Math.abs(n.x-player.x)<90 && Math.abs(n.y-player.y)<90){
-          // spotted
-          if(n.roast<=0){ n.roast=3; sfx('alert'); floatText(n.x,n.y-20,'وا القرع!','#ff4d6d'); damagePlayer('واش هادي صلعة ولا مراية؟'); }
+      if(!hasCap() && dist(n,player)<90){
+        const angToP=Math.atan2(player.y-n.y,player.x-n.x);
+        const facing=n.facing||0;
+        let diff=Math.abs(((angToP-facing+Math.PI)%(2*Math.PI))-Math.PI);
+        if(diff<0.6){
+          if(n.roast<=0){ n.roast=3; sfx('alert'); floatText(n.x,n.y-20,'وا القرع!','#ff4d6d'); damagePlayer(roast()); }
         }
       }
       if(n.roast>0) n.roast-=dt;
@@ -340,8 +370,10 @@ function updateM1(dt){
     if(n.type==='shop'){
       if(dist(n,player)<50 && actionPressed){
         actionPressed=false;
-        if(!inventory.cap && cash>=20){ cash-=20; inventory.cap=true; setDialog('اشتريت كاسكيطة! stealth مؤقت.',2); sfx('power'); }
-        else { player.dignity=Math.min(player.maxDignity,player.dignity+1); setDialog('أتاي بالنعناع! +1 كرامة',2); sfx('power'); }
+        if(!hasCap() && cash>=20){ cash-=20; powerup={type:'cap',timer:15}; setDialog('اشتريت كاسكيطة! stealth مؤقت 15s.',2); sfx('power'); }
+        else if(!hasCream() && cash>=15){ cash-=15; powerup={type:'cream',timer:8}; setDialog('كريم مطفي! لمعان منخفض 8s.',2); sfx('power'); }
+        else if(cash>=10){ cash-=10; player.dignity=Math.min(player.maxDignity,player.dignity+1); player.stamina=player.maxStamina; setDialog('أتاي بالنعناع! +1 كرامة + stamina',2); sfx('power'); }
+        else { setDialog('لا تملك enough فلوس.',2); }
       }
     }
   });
@@ -375,8 +407,9 @@ function updateM2(dt){
     const r=Math.random();
     if(r<0.45) m2ItemsArr.push({x:Math.random()*700+50,y:-20,type:'cash',val:50,vy:120});
     else if(r<0.65) m2ItemsArr.push({x:Math.random()*700+50,y:-20,type:'gag',val:30,vy:120});
-    else if(r<0.75) m2ItemsArr.push({x:Math.random()*700+50,y:-20,type:'hazard',val:0,vy:150});
-    else if(r<0.82) m2ItemsArr.push({x:Math.random()*700+50,y:-20,type:'flash',val:200,vy:140});
+    else if(r<(hasMag()?0.70:0.75)) m2ItemsArr.push({x:Math.random()*700+50,y:-20,type:'hazard',val:0,vy:150});
+    else if(r<(hasMag()?0.78:0.82)) m2ItemsArr.push({x:Math.random()*700+50,y:-20,type:'flash',val:200,vy:140});
+    else if(r<(hasMag()?0.86:0.88)) m2ItemsArr.push({x:Math.random()*700+50,y:-20,type:'mag',val:0,vy:120});
   }
   // flash sale event
   if(Math.random()<0.002) { setDialog('البرومو ديال الطيارة! حقيبة ذهبية!',2); }
@@ -387,10 +420,12 @@ function updateM2(dt){
       if(it.type==='cash'){ cash+=it.val*combo; comboTimer=2; combo=Math.min(4,combo+0.5); floatText(it.x,it.y,'+'+ (it.val*combo) +' DH','#ffd700'); sfx('coin'); }
       if(it.type==='gag'){ cash+=it.val*combo; floatText(it.x,it.y,'بيعتي المشوطة!','#00f5ff'); sfx('coin'); }
       if(it.type==='flash'){ cash+=it.val; floatText(it.x,it.y,'VIP +200!','#ffd700'); sfx('power'); }
-      if(it.type==='hazard'){ damagePlayer('وا القرع! ضربتك ماكينة!'); }
+      if(it.type==='mag'){ powerup={type:'mag',timer:10}; floatText(it.x,it.y,'🔍 Magnifying!','#9b59b6'); sfx('power'); }
+      if(it.type==='hazard'){ damagePlayer(roast()); combo=1; comboTimer=0; }
       spawnParticle(it.x,it.y,'#fff',6);
     }
   });
+  if(m2ItemsArr.some(it=>!it.collected && it.y>=H+40)){ combo=1; comboTimer=0; }
   m2ItemsArr=m2ItemsArr.filter(it=>!it.collected && it.y<H+40);
   // combo decay
   if(comboTimer>0){ comboTimer-=dt; if(comboTimer<=0) combo=1; }
@@ -402,17 +437,19 @@ function updateM3(dt){
   // spotlights move
   // simple: light positions sweep; if player in light and no cap -> shine up
   const lights=[{x:200+Math.sin(Date.now()/1000)*80,y:150,r:70},{x:500+Math.cos(Date.now()/1200)*100,y:250,r:80},{x:700,y:400,r:60}];
+  const hiding = items.some(it=>!it.taken && (it.type==='plant'||it.type==='cart'||it.type==='pillar') && dist(it,player)<35);
   let inLight=false;
   lights.forEach(l=>{ if(dist(l,player)<l.r){ inLight=true; } });
-  if(inLight && !inventory.cap){ player.shine=Math.min(100,player.shine+50*dt); }
-  else { player.shine=Math.max(0,player.shine-30*dt); }
+  if(inLight && !hasCap() && !hasCream() && !hiding){ player.shine=Math.min(100,player.shine+50*dt); }
+  else { player.shine=Math.max(0,player.shine-(hiding?60:(hasCream()?50:30))*dt); }
+  if(hiding){ mission3.alert=Math.max(0,mission3.alert-15*dt); }
   if(player.shine>=100){ player.shine=0; mission3.alert=Math.min(100,mission3.alert+30); sfx('ding'); floatText(player.x,player.y-20,'الانعكاس! وا القرع!','#ffd700'); }
   // guard
   const g=npcs[0];
   // guard patrols left-right
-  g.x += g.vx*dt; if(g.x<500){g.vx=60;} if(g.x>720){g.vx=-60;} 
+  g.x += g.vx*dt; if(g.x<500){g.vx=60;} if(g.x>720){g.vx=-60;} g.x=clamp(g.x,500,720); 
   // if player near guard and alert high -> damage
-  if(dist(g,player)<60 && mission3.alert>60){ mission3.alert=0; damagePlayer('السيكوريتي راك قرع!'); }
+  if(dist(g,player)<60 && mission3.alert>60){ mission3.alert=0; damagePlayer(roast()); }
   // items interactions
   items.forEach(it=>{
     if(it.taken) return;
@@ -426,7 +463,8 @@ function updateM3(dt){
   });
   // stamp at gate? if player reaches right edge with alert<50
   if(player.x>760 && !mission3.stamp){
-    mission3.stamp=true; transitionToVictory();
+    if(mission3.alert<60){ mission3.stamp=true; transitionToVictory(); }
+    else if(!dialogTimer){ setDialog('التنبيه مرتفع وا القرع! اختبئ أولا.',2); }
   }
   // decay alert
   mission3.alert=Math.max(0,mission3.alert-5*dt);
@@ -445,7 +483,8 @@ function transitionToVictory(){
   state='VICTORY';
   show('victoryScreen');
   const score=cash+player.dignity*500;
-  if(score>highScore){ highScore=score; localStorage.setItem('opIstHigh',highScore); }
+  if(score>highScore){ highScore=score; try { sessionStorage.setItem('opIstHigh',highScore); } catch(e){ try { localStorage.setItem('opIstHigh',highScore); } catch(e2){} } }
+  saveScoreLB(score); updateLeaderboardUI();
   sfx('victory');
   spawnParticle(W/2,H/2,'#ffd700',40);
 }
@@ -456,7 +495,7 @@ document.getElementById('continueBtn').addEventListener('click',()=>{
   if(m===2) setupMission2();
   else if(m===3) setupMission3();
 });
-document.getElementById('startBtn').addEventListener('click',()=>{ hide('menuScreen'); setupMission1(); });
+document.getElementById('startBtn').addEventListener('click',()=>{ ensureAudio(); if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume(); hide('menuScreen'); setupMission1(); });
 document.getElementById('restartBtn').addEventListener('click',()=>{ hide('gameoverScreen'); setupMission1(); });
 document.getElementById('replayBtn').addEventListener('click',()=>{ hide('victoryScreen'); setupMission1(); });
 
@@ -525,13 +564,13 @@ function drawPlayer(){
   ctx.fillStyle = headGrad;
   ctx.beginPath(); ctx.arc(headX, headY, 14, 0, Math.PI*2); ctx.fill();
   // shine sparkles if head is shiny
-  if(!inventory.cap && player.shine>20){
+  if(!hasCap() && player.shine>20){
     const sparkX = headX + (Math.random()-0.5)*8;
     const sparkY = headY + (Math.random()-0.5)*8;
     ctx.fillStyle='rgba(255,255,255,0.9)'; ctx.beginPath(); ctx.arc(sparkX, sparkY, 2+Math.random()*3, 0, Math.PI*2); ctx.fill();
   }
   // cap if equipped
-  if(inventory.cap){
+  if(hasCap()){
     ctx.fillStyle='#333'; ctx.fillRect(headX-14, headY-28, 28, 10);
   }
   // invuln flash
@@ -588,6 +627,7 @@ function drawM2(){
     if(it.type==='gag'){ ctx.fillStyle='#00f5ff'; ctx.fillRect(it.x-8,it.y-8,16,16); }
     if(it.type==='hazard'){ ctx.fillStyle='#ff4d6d'; ctx.beginPath(); ctx.arc(it.x,it.y,8,0,Math.PI*2); ctx.fill(); }
     if(it.type==='flash'){ ctx.fillStyle='#fff'; ctx.fillRect(it.x-10,it.y-10,20,20); }
+    if(it.type==='mag'){ ctx.fillStyle='#9b59b6'; ctx.beginPath(); ctx.arc(it.x,it.y,8,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#fff'; ctx.font='10px sans-serif'; ctx.fillText('🔍',it.x-6,it.y+4); }
   });
   // player fixed y
   player.y=520;
@@ -632,6 +672,7 @@ function loop(ts){
 requestAnimationFrame(loop);
 
 // show menu initially
+updateLeaderboardUI();
 show('menuScreen');
 </script>
 </body>
