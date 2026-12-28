@@ -99,11 +99,6 @@
         <button class="btn" id="saveNickBtn">حفظ</button>
       </div>
       <div id="howToPlayBox" style="font-size:12px;text-align:right;margin:8px 0;line-height:1.6;opacity:0.9;"></div>
-        • حركة: WASD / أسهم أو D-pad<br>
-        • Dash: Space/Shift أو زر Dash<br>
-        • تفاعل: E أو زر E<br>
-        • إيقاف: Esc أو ⏸ • صوت: 🔊
-      </div>
       <div style="margin:6px 0;font-size:12px;">
         <button class="btn" id="langDarBtn">AR</button>
         <button class="btn" id="langFrBtn">FR</button>
@@ -270,7 +265,7 @@ let tutorialTarget={x:220,y:300,r:45};
 let tutorialDummy={x:420,y:300,taken:false};
 
 // cloud profile
-let nickname=t('defaultNick');
+let nickname;
 let lang='dar'; // dar | fr | en
 let difficulty='normal'; // easy | normal | hard
 let dailyRun=false;
@@ -310,7 +305,7 @@ function wireLB(btnLocal, btnGlobal, targetId){
 }
 wireLB('lbLocalBtn','lbGlobalBtn','lbMenu');
 wireLB('lbLocalBtnV','lbGlobalBtnV','lbVictory');
-const roastLines=t('roastLines');
+let roastLines;
 function roast(){ return roastLines[Math.floor(Math.random()*roastLines.length)]; }
 function spawnParticle(x,y,color,n=8){ for(let i=0;i<n;i++){ particles.push({x,y,vx:(Math.random()-0.5)*120,vy:(Math.random()-0.5)*120,life:0.6,color}); } }
 function floatText(x,y,text,color='#fff'){ floats.push({x,y,text,color,life:1,vy:-40}); }
@@ -471,6 +466,8 @@ const I18N = {
   }
 };
 function t(key){ const d=I18N[lang]||I18N.dar; return (d[key]!==undefined)?d[key]:(I18N.dar[key]!==undefined?I18N.dar[key]:key); }
+nickname = t('defaultNick');
+roastLines = t('roastLines');
 function applyLang(){
   const rtl = (lang==='dar');
   document.documentElement.lang = rtl?'ar':(lang==='fr'?'fr':'en');
@@ -678,10 +675,10 @@ function updateM1(dt){
   // NPC patrol
   npcs.forEach(n=>{
     if(n.type==='friend'){
-      const t=n.patrol[n.pi];
-      const d=dist(n,t);
+      const target=n.patrol[n.pi];
+      const d=dist(n,target);
       if(d<5){ n.pi=(n.pi+1)%n.patrol.length; }
-      else { const ang=Math.atan2(t.y-n.y,t.x-n.x); n.facing=ang; n.x+=Math.cos(ang)*n.speed*dt; n.y+=Math.sin(ang)*n.speed*dt; }
+      else { const ang=Math.atan2(target.y-n.y,target.x-n.x); n.facing=ang; n.x+=Math.cos(ang)*n.speed*dt; n.y+=Math.sin(ang)*n.speed*dt; }
       if(n.alert>0){ n.alert-=dt; // chase
         const ang=Math.atan2(player.y-n.y,player.x-n.x); n.facing=ang; n.x+=Math.cos(ang)*n.speed*2.5*dt; n.y+=Math.sin(ang)*n.speed*2.5*dt;
         if(dist(n,player)<25){ damagePlayer(t('reflectionMsg')); n.alert=0; }
@@ -906,12 +903,12 @@ function drawMenu(){
   ctx.fillStyle='#ffd700'; ctx.font='bold 40px sans-serif'; ctx.textAlign='center'; ctx.fillText(t('appTitle'),W/2,120);
   ctx.fillStyle='#00f5ff'; ctx.font='18px sans-serif'; ctx.fillText(t('subtitle'),W/2,160);
   // animated plane
-  const t=Date.now()/1000;
-  ctx.fillStyle='#fff'; ctx.fillRect(100+t*60%W,200,60,20);
-  ctx.fillStyle='#00f5ff'; ctx.fillText('✈️',100+t*60%W+30,215);
+  const now=Date.now()/1000;
+  ctx.fillStyle='#fff'; ctx.fillRect(100+now*60%W,200,60,20);
+  ctx.fillStyle='#00f5ff'; ctx.fillText('✈️',100+now*60%W+30,215);
   // bald silhouette sparkle
   ctx.fillStyle='#ffe0bd'; ctx.beginPath(); ctx.arc(W/2,320,40,0,Math.PI*2); ctx.fill();
-  for(let i=0;i<6;i++){ const a=t+i; ctx.fillStyle='rgba(255,215,0,0.6)'; ctx.beginPath(); ctx.arc(W/2+Math.cos(a)*50,320+Math.sin(a)*50,3,0,Math.PI*2); ctx.fill(); }
+  for(let i=0;i<6;i++){ const a=now+i; ctx.fillStyle='rgba(255,215,0,0.6)'; ctx.beginPath(); ctx.arc(W/2+Math.cos(a)*50,320+Math.sin(a)*50,3,0,Math.PI*2); ctx.fill(); }
 }
 
 function drawPaused(){
