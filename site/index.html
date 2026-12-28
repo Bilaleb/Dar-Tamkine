@@ -50,7 +50,7 @@
   .dpad button,.act,.btn { min-width:44px; min-height:44px; }
   .touch { padding: max(12px, env(safe-area-inset-bottom)) 12px; }
   :focus-visible { outline:3px solid var(--cyan); outline-offset:2px; }
-  @media (max-width:400px){ .dpad{width:100px;height:100px;} .dpad button{width:34px;height:34px;font-size:16px;} .dpad .up{left:33px;} .dpad .down{left:33px;} .act{width:56px;height:56px;} }
+  @media (max-width:400px){ .hud .card{font-size:11px;padding:4px 6px;} }
   @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
   @media (prefers-contrast: more) { .card,.panel,.dialog { border-width:2px; } .btn { outline:2px solid #fff; } }
 </style>
@@ -380,6 +380,11 @@ const I18N = {
     m1Dialog:'هرب من الحومة وا القرع! ابحث عن الباسبور.',
     m2Dialog:'اجمع الفلوس وا القرع! هدف: 5000 DH',
     m3Dialog:'تجنب Spotlights وا القرع! ألقِ المشوطة لتشتيت.',
+    m1ShopCap:'اشتريت كاسكيطة! stealth مؤقت 15s.', m1ShopCream:'كريم مطفي! لمعان منخفض 8s.', m1ShopTea:'أتاي بالنعناع! +1 كرامة + stamina', m1NoMoney:'لا تملك enough فلوس.',
+    m1Passport:'حصلت على الباسبور!', m1Coin:'+5 DH',
+    m2Promo:'البرومو ديال الطيارة! حقيبة ذهبية!',
+    m3Comb:'ألقيت المشوطة! السيكوريتي التفت.', m3Hide:'اختبأت في الظل.', m3AlertHigh:'التنبيه مرتفع وا القرع! اختبئ أولا.',
+    tutStart:'تحرك هنا باش تبدا...', tutMove:'تحرك هنا باش تبدا... (WASD/أسهم/D-pad)', tutDash:'دير داش قبل ما يفيقو بيك! (Space/Shift/Dash)', tutInteract:'كليكي E باش تاخد الكاسكيطة!',
     transition1:'مبروك وا القرع!', transition1t:'هربتي من الحومة، نحو التذكرة!',
     transition2:'مبروك!', transition2t:'حصلت على التذكرة، نحو المطار!',
     victory:'مبروك، ما بقيتيش قرع!', victorySub:'وصلت إلى إسطنبول ✈️',
@@ -402,6 +407,11 @@ const I18N = {
     m1Dialog:'Fuis le quartier, Wa Alqar3 ! Cherche le passeport.',
     m2Dialog:'Ramasse l\'argent, Wa Alqar3 ! Objectif : 5000 DH',
     m3Dialog:'Évite les projecteurs, Wa Alqar3 ! Lance la perruque pour distraire.',
+    m1ShopCap:'Casquette achetée ! stealth 15s.', m1ShopCream:'Crème ! brillance basse 8s.', m1ShopTea:'Thé à la menthe ! +1 dignité + stamina', m1NoMoney:'Pas assez d\'argent.',
+    m1Passport:'Passeport obtenu !', m1Coin:'+5 DH',
+    m2Promo:'Promo avion ! Sac doré !',
+    m3Comb:'Perruque lancée ! Sécurité distraite.', m3Hide:'Caché dans l\'ombre.', m3AlertHigh:'Alerte élevée, Wa Alqar3 ! Cache-toi d\'abord.',
+    tutStart:'Bouge ici pour commencer...', tutMove:'Bouge ici pour commencer... (WASD/flèches/D-pad)', tutDash:'Dash avant qu\'ils ne te voient ! (Espace/Maj/Dash)', tutInteract:'Clique E pour prendre la casquette !',
     transition1:'Bravo Wa Alqar3 !', transition1t:'Tu as fui le quartier, vers le billet !',
     transition2:'Bravo !', transition2t:'Tu as le billet, vers l\'aéroport !',
     victory:'Bravo, tu n\'es plus chauve !', victorySub:'Tu es arrivé à Istanbul ✈️',
@@ -424,6 +434,11 @@ const I18N = {
     m1Dialog:'Escape the hood, Wa Alqar3! Find the passport.',
     m2Dialog:'Collect cash, Wa Alqar3! Goal: 5000 DH',
     m3Dialog:'Avoid spotlights, Wa Alqar3! Throw the wig to distract.',
+    m1ShopCap:'Cap bought! stealth 15s.', m1ShopCream:'Cream! low shine 8s.', m1ShopTea:'Mint tea! +1 dignity + stamina', m1NoMoney:'Not enough money.',
+    m1Passport:'Passport obtained!', m1Coin:'+5 DH',
+    m2Promo:'Plane promo! Golden bag!',
+    m3Comb:'Wig thrown! Security distracted.', m3Hide:'Hidden in shadow.', m3AlertHigh:'Alert high, Wa Alqar3! Hide first.',
+    tutStart:'Move here to start...', tutMove:'Move here to start... (WASD/arrows/D-pad)', tutDash:'Dash before they notice! (Space/Shift/Dash)', tutInteract:'Press E to take the cap!',
     transition1:'Well done Wa Alqar3!', transition1t:'You fled the hood, toward the ticket!',
     transition2:'Well done!', transition2t:'You got the ticket, toward the airport!',
     victory:'Congrats, no longer bald!', victorySub:'You reached Istanbul ✈️',
@@ -508,7 +523,7 @@ function setupMission1(){
   npcs.forEach(n=>{ if(n.type==='friend') n.facing=0; if(n.speed) n.speed*=diffFactor().npc; });
   cash=0; timer=Math.round(90*diffFactor().timer); combo=1; comboTimer=0;
   state='MISSION_1';
-  setDialog('هرب من الحومة وا القرع! ابحث عن الباسبور.',3);
+  setDialog(t('m1Dialog'),3);
 }
 function setupMission2(){
   mission=2; resetPlayer(100,500);
@@ -516,7 +531,7 @@ function setupMission2(){
   cash=0; ticketGoal=5000; timer=Math.round(75*diffFactor().timer); combo=1; comboTimer=0;
   npcs.forEach(n=>{ if(n.speed) n.speed*=diffFactor().npc; });
   state='MISSION_2';
-  setDialog('اجمع الفلوس وا القرع! هدف: 5000 DH',3);
+  setDialog(t('m2Dialog'),3);
   saveCheckpoint();
 }
 function setupMission3(){
@@ -533,7 +548,7 @@ function setupMission3(){
   mission3={stamp:false,alert:0};
   npcs.forEach(n=>{ if(n.speed) n.speed*=diffFactor().npc; });
   state='MISSION_3';
-  setDialog('تجنب Spotlights وا القرع! ألقِ المشوطة لتشتيت.',3);
+  setDialog(t('m3Dialog'),3);
   saveCheckpoint();
 }
 
@@ -636,10 +651,10 @@ function updateM1(dt){
     if(n.type==='shop'){
       if(dist(n,player)<50 && actionPressed){
         actionPressed=false;
-        if(!hasCap() && cash>=20){ cash-=20; powerup={type:'cap',timer:15}; setDialog('اشتريت كاسكيطة! stealth مؤقت 15s.',2); sfx('power'); }
-        else if(!hasCream() && cash>=15){ cash-=15; powerup={type:'cream',timer:8}; setDialog('كريم مطفي! لمعان منخفض 8s.',2); sfx('power'); }
-        else if(cash>=10){ cash-=10; player.dignity=Math.min(player.maxDignity,player.dignity+1); player.stamina=player.maxStamina; setDialog('أتاي بالنعناع! +1 كرامة + stamina',2); sfx('power'); }
-        else { setDialog('لا تملك enough فلوس.',2); }
+        if(!hasCap() && cash>=20){ cash-=20; powerup={type:'cap',timer:15}; setDialog(t('m1ShopCap'),2); sfx('power'); }
+        else if(!hasCream() && cash>=15){ cash-=15; powerup={type:'cream',timer:8}; setDialog(t('m1ShopCream'),2); sfx('power'); }
+        else if(cash>=10){ cash-=10; player.dignity=Math.min(player.maxDignity,player.dignity+1); player.stamina=player.maxStamina; setDialog(t('m1ShopTea'),2); sfx('power'); }
+        else { setDialog(t('m1NoMoney'),2); }
       }
     }
   });
@@ -647,13 +662,13 @@ function updateM1(dt){
   items.forEach(it=>{
     if(it.taken) return;
     if(dist(it,player)<30){
-      if(it.type==='passport'){ it.taken=true; mission1.passport=true; setDialog('حصلت على الباسبور!',2); sfx('coin'); haptic('coin'); spawnParticle(it.x,it.y,'#ffd700',10); }
-      if(it.type==='coin'){ it.taken=true; cash+=5; setDialog('+5 DH',1); sfx('coin'); haptic('coin'); }
+      if(it.type==='passport'){ it.taken=true; mission1.passport=true; setDialog(t('m1Passport'),2); sfx('coin'); haptic('coin'); spawnParticle(it.x,it.y,'#ffd700',10); }
+      if(it.type==='coin'){ it.taken=true; cash+=5; setDialog(t('m1Coin'),1); sfx('coin'); haptic('coin'); }
     }
   });
   // exit taxi
   if(mission1.passport && dist(player,{x:720,y:300})<40){
-    transitionTo(2,'مبروك وا القرع!','هربتي من الحومة، نحو التذكرة!');
+    transitionTo(2,t('transition1'),t('transition1t'));
   }
 }
 
@@ -663,7 +678,7 @@ let m2ItemsArr=[];
 function updateM2(dt){
   timer-=dt;
   if(timer<=0){ triggerGameOver('انتهى الوقت وا القرع!'); return; }
-  if(cash>=ticketGoal){ transitionTo(3,'مبروك!','حصلت على التذكرة، نحو المطار!'); return; }
+  if(cash>=ticketGoal){ transitionTo(3,t('transition2'),t('transition2t')); return; }
   // horizontal movement only
   player.y=520;
   // spawn items/hazards
@@ -679,7 +694,7 @@ function updateM2(dt){
     else if(r<(hasMag()?0.86:0.88)) m2ItemsArr.push({x:Math.random()*700+50,y:-20,type:'mag',val:0,vy:120});
   }
   // flash sale event
-  if(Math.random()<0.002) { setDialog('البرومو ديال الطيارة! حقيبة ذهبية!',2); }
+  if(Math.random()<0.002) { setDialog(t('m2Promo'),2); }
   m2ItemsArr.forEach(it=>{
     it.y+=it.vy*dt;
     if(dist(it,player)<35){
@@ -722,16 +737,16 @@ function updateM3(dt){
     if(it.taken) return;
     if(dist(it,player)<30 && actionPressed){
       actionPressed=false;
-      if(it.type==='comb'){ it.taken=true; setDialog('ألقيت المشوطة! السيكوريتي التفت.',2); sfx('power'); // distract guard
+      if(it.type==='comb'){ it.taken=true; setDialog(t('m3Comb'),2); sfx('power'); // distract guard
         g.vx*=-1; mission3.alert=Math.max(0,mission3.alert-40);
       }
-      if(it.type==='plant'||it.type==='cart'||it.type==='pillar'){ /* hiding spot, just message */ setDialog('اختبأت في الظل.',1.5); }
+      if(it.type==='plant'||it.type==='cart'||it.type==='pillar'){ /* hiding spot, just message */ setDialog(t('m3Hide'),1.5); }
     }
   });
   // stamp at gate? if player reaches right edge with alert<50
   if(player.x>760 && !mission3.stamp){
     if(mission3.alert<=60){ mission3.stamp=true; transitionToVictory(); }
-    else if(!dialogTimer){ setDialog('التنبيه مرتفع وا القرع! اختبئ أولا.',2); }
+    else if(!dialogTimer){ setDialog(t('m3AlertHigh'),2); }
   }
   // decay alert
   mission3.alert=Math.max(0,mission3.alert-5*dt);
@@ -983,7 +998,7 @@ function startTutorial(){
   tutorialDummy={x:420,y:300,taken:false};
   state='TUTORIAL';
   show('skipTutorialBtn');
-  setDialog('تحرك هنا باش تبدا...', 999);
+  setDialog(t('tutStart'), 999);
 }
 function completeTutorial(){
   tutorialCompleted=true;
@@ -1012,14 +1027,14 @@ function updateTutorial(dt){
   player.x=clamp(player.x,20,W-20); player.y=clamp(player.y,40,H-20);
   if(ix!==0){ player.dir=ix>0?1:-1; }
   if(tutorialStep===1){
-    setDialog('تحرك هنا باش تبدا... (WASD/أسهم/D-pad)', 999);
-    if(dist(player,tutorialTarget)<tutorialTarget.r){ tutorialStep=2; setDialog('دير داش قبل ما يفيقو بيك! (Space/Shift/Dash)', 999); }
+    setDialog(t('tutMove'), 999);
+    if(dist(player,tutorialTarget)<tutorialTarget.r){ tutorialStep=2; setDialog(t('tutDash'), 999); }
   } else if(tutorialStep===2){
-    setDialog('دير داش قبل ما يفيقو بيك! (Space/Shift/Dash)', 999);
+    setDialog(t('tutDash'), 999);
     if(dashHeld) tutorialDashTriggered=true;
-    if(tutorialDashTriggered && player.x>350){ tutorialStep=3; setDialog('كليكي E باش تاخد الكاسكيطة!', 999); }
+    if(tutorialDashTriggered && player.x>350){ tutorialStep=3; setDialog(t('tutInteract'), 999); }
   } else if(tutorialStep===3){
-    setDialog('كليكي E باش تاخد الكاسكيطة!', 999);
+    setDialog(t('tutInteract'), 999);
     if(!tutorialDummy.taken && dist(player,tutorialDummy)<35 && actionPressed){
       tutorialDummy.taken=true; actionPressed=false; floatText(tutorialDummy.x,tutorialDummy.y-10,'+كاسكيطة!','#ffd700'); sfx('coin');
       completeTutorial();
