@@ -8,6 +8,7 @@
 <meta property="og:title" content="عملية إسطنبول ✈️ - وا القرع">
 <meta property="og:description" content="لعبة 3D mobile-first: 3 مهام للوصول إلى إسطنبول. وا القرع!">
 <meta property="og:type" content="website">
+<meta property="og:image" content="/og.png">
 <style>
   :root {
     --gold:#ffd700;
@@ -206,13 +207,24 @@ window.addEventListener('blur',()=>{ dashHeld=false; keys={}; touchDir={up:false
 document.querySelectorAll('.dpad button').forEach(b=>{
   const dir=b.dataset.dir;
   const set=(v)=>{ touchDir[dir]=v; };
-  b.addEventListener('touchstart',e=>{e.preventDefault();set(true);});
-  b.addEventListener('touchend',e=>{e.preventDefault();set(false);});
-  b.addEventListener('touchcancel',e=>{e.preventDefault();set(false);});
   b.addEventListener('mousedown',()=>set(true));
   b.addEventListener('mouseup',()=>set(false));
   b.addEventListener('mouseleave',()=>set(false));
 });
+const dpadEl=document.querySelector('.dpad');
+const dpadDirs=['up','down','left','right'];
+function dpadReset(){ dpadDirs.forEach(d=>touchDir[d]=false); }
+function dpadFromTouch(t){
+  dpadReset();
+  const el=document.elementFromPoint(t.clientX,t.clientY);
+  if(el && el.dataset && el.dataset.dir){ touchDir[el.dataset.dir]=true; }
+}
+if(dpadEl){
+  dpadEl.addEventListener('touchstart',e=>{ e.preventDefault(); if(e.touches.length) dpadFromTouch(e.touches[0]); }, {passive:false});
+  dpadEl.addEventListener('touchmove',e=>{ e.preventDefault(); if(e.touches.length) dpadFromTouch(e.touches[0]); }, {passive:false});
+  dpadEl.addEventListener('touchend',e=>{ e.preventDefault(); if(e.touches.length) dpadFromTouch(e.touches[0]); else dpadReset(); }, {passive:false});
+  dpadEl.addEventListener('touchcancel',e=>{ e.preventDefault(); dpadReset(); }, {passive:false});
+}
 document.getElementById('dashBtn').addEventListener('touchstart',e=>{e.preventDefault();dashHeld=true;});
 document.getElementById('dashBtn').addEventListener('touchend',e=>{e.preventDefault();dashHeld=false;});
 document.getElementById('dashBtn').addEventListener('touchcancel',e=>{e.preventDefault();dashHeld=false;});
