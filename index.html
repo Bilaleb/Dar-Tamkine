@@ -85,21 +85,20 @@
   </div>
   <div class="overlay hidden" id="menuScreen">
     <div class="panel">
-      <div class="title">عملية إسطنبول ✈️</div>
-      <div class="subtitle">وا القرع، وقت الزراعة وصل!</div>
-      <p>High Score: <span id="hs">0</span></p>
+      <div class="title" id="menuTitle">عملية إسطنبول ✈️</div>
+      <div class="subtitle" id="menuSubtitle">وا القرع، وقت الزراعة وصل!</div>
+      <p><span id="hsLabel">High Score:</span> <span id="hs">0</span></p>
       <div class="syncPill" style="font-size:11px;margin:4px 0;">⚠️ محلي فقط</div>
-      <div style="font-size:12px;margin:6px 0;">Top 5:<br><span id="lbMenu">—</span></div>
+      <div style="font-size:12px;margin:6px 0;"><span id="top5Label">Top 5:</span><br><span id="lbMenu">—</span></div>
       <div style="font-size:11px;margin:4px 0;">
         <button class="btn" id="lbLocalBtn">محلي</button>
         <button class="btn" id="lbGlobalBtn">عالمي</button>
       </div>
       <div style="margin:6px 0;font-size:12px;">
-        الاسم: <input id="nickInput" value="وا القرع" style="width:120px;padding:4px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.3);color:#fff;">
+        <span id="nameLabel">الاسم:</span> <input id="nickInput" value="وا القرع" style="width:120px;padding:4px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.3);color:#fff;">
         <button class="btn" id="saveNickBtn">حفظ</button>
       </div>
-      <div style="font-size:12px;text-align:right;margin:8px 0;line-height:1.6;opacity:0.9;">
-        <b>كيفية اللعب:</b><br>
+      <div id="howToPlayBox" style="font-size:12px;text-align:right;margin:8px 0;line-height:1.6;opacity:0.9;"></div>
         • حركة: WASD / أسهم أو D-pad<br>
         • Dash: Space/Shift أو زر Dash<br>
         • تفاعل: E أو زر E<br>
@@ -111,7 +110,7 @@
         <button class="btn" id="langEnBtn">EN</button>
       </div>
       <div style="margin:6px 0;font-size:12px;">
-        <span>Difficulty:</span>
+        <span id="diffLabel">Difficulty:</span>
         <button class="btn" id="diffEasyBtn">سهل</button>
         <button class="btn" id="diffNormBtn">عادي</button>
         <button class="btn" id="diffHardBtn">صعيب</button>
@@ -131,24 +130,24 @@
   </div>
   <div class="overlay hidden" id="gameoverScreen">
     <div class="panel">
-      <div class="title">طاحت الكرامة وا القرع!</div>
+      <div class="title" id="goTitle">طاحت الكرامة وا القرع!</div>
       <p id="goReason">لقد خسرت</p>
       <button class="btn red" id="restartBtn">جرب تاني</button>
     </div>
   </div>
   <div class="overlay hidden" id="victoryScreen">
     <div class="panel">
-      <div class="title">مبروك، ما بقيتيش قرع!</div>
-      <p>وصلت إلى إسطنبول ✈️</p>
+      <div class="title" id="vicTitle">مبروك، ما بقيتيش قرع!</div>
+      <p id="vicSub">وصلت إلى إسطنبول ✈️</p>
       <p id="finalRank">بطل إسطنبول</p>
       <div class="syncPill" style="font-size:11px;margin:4px 0;">⚠️ محلي فقط</div>
-      <div style="font-size:12px;margin:6px 0;">Top 5:<br><span id="lbVictory">—</span></div>
+      <div style="font-size:12px;margin:6px 0;"><span id="top5LabelV">Top 5:</span><br><span id="lbVictory">—</span></div>
       <div style="font-size:11px;margin:4px 0;">
         <button class="btn" id="lbLocalBtnV">محلي</button>
         <button class="btn" id="lbGlobalBtnV">عالمي</button>
       </div>
       <div style="margin:6px 0;font-size:12px;">
-        الاسم: <input id="nickInputV" value="وا القرع" style="width:120px;padding:4px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.3);color:#fff;">
+        <span id="nameLabelV">الاسم:</span> <input id="nickInputV" value="وا القرع" style="width:120px;padding:4px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.3);color:#fff;">
         <button class="btn" id="saveNickBtnV">حفظ</button>
       </div>
       <button class="btn" id="shareBtn" style="margin-top:6px;">شارك النتيجة / Share Score</button>
@@ -190,7 +189,7 @@ const CloudSave = (() => {
   const KEY = 'opIstCloudV1';
   let memory = null;
   let status = 'local';
-  function defaultData(){ return { nickname:'وا القرع', bestScore:0, leaderboard:[], tutorialCompleted:false, unlocks:{caps:[],hats:[]}, missionsBeaten:0, totalDignitySaved:0 }; }
+  function defaultData(){ return { nickname:t('defaultNick'), bestScore:0, leaderboard:[], tutorialCompleted:false, unlocks:{caps:[],hats:[]}, missionsBeaten:0, totalDignitySaved:0 }; }
   function loadLocal(){ try { const raw = sessionStorage.getItem(KEY) || localStorage.getItem(KEY); if(raw) return JSON.parse(raw); } catch(e){} return null; }
   function saveLocal(data){ const s=JSON.stringify(data); try { sessionStorage.setItem(KEY,s); } catch(e){} try { localStorage.setItem(KEY,s); } catch(e){} }
   function mergeData(local,remote){
@@ -232,7 +231,7 @@ const CloudSave = (() => {
   }
   function get(){ return memory || loadLocal() || defaultData(); }
   function set(patch){ const d = Object.assign(get(), patch||{}); memory=d; saveLocal(d); if(CLOUD_SAVE_URL){ save(d); } else { status='local'; updateSyncPill(); } return d; }
-  function updateSyncPill(){ const pills=document.querySelectorAll('.syncPill'); const txt = status==='cloud' ? '☁️ محفوظ' : '⚠️ محلي فقط'; pills.forEach(p=>{ p.textContent=txt; }); }
+  function updateSyncPill(){ const pills=document.querySelectorAll('.syncPill'); const txt = status==='cloud' ? t('cloudSaved') : (status==='pending'?t('cloudPending'): (status==='error'?t('cloudError'):t('localOnly'))); pills.forEach(p=>{ p.textContent=txt; }); }
   return { load, save, get, set, updateSyncPill };
 })();
 
@@ -271,14 +270,14 @@ let tutorialTarget={x:220,y:300,r:45};
 let tutorialDummy={x:420,y:300,taken:false};
 
 // cloud profile
-let nickname='وا القرع';
+let nickname=t('defaultNick');
 let lang='dar'; // dar | fr | en
 let difficulty='normal'; // easy | normal | hard
 let dailyRun=false;
 let dailySeed=0;
 let damageTaken=false;
 let missionStartTime=0;
-const ACHIEVEMENTS=[{id:'tutorial_grad',name:'Tutorial Grad'},{id:'ghost',name:'Ghost / بلا ما يفيقو بيك'},{id:'speedrunner',name:'Speedrunner'},{id:'zero_damage',name:'Zero Damage'},{id:'daily_winner',name:'Daily Winner'}];
+const ACHIEVEMENTS=[{id:'tutorial_grad',name:'Tutorial Grad'},{id:'ghost',name:'Ghost'},{id:'speedrunner',name:'Speedrunner'},{id:'zero_damage',name:'Zero Damage'},{id:'daily_winner',name:'Daily Winner'}];
 const ANALYTICS_ENDPOINT=''; // set to Plausible/custom endpoint
 function trackEvent(name,props){ try { const payload={name,props:props||{},ts:Date.now()}; if(ANALYTICS_ENDPOINT){ fetch(ANALYTICS_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).catch(()=>{}); } if(window.console) console.debug('[analytics]',name,props||{}); } catch(e){} }
 
@@ -311,7 +310,7 @@ function wireLB(btnLocal, btnGlobal, targetId){
 }
 wireLB('lbLocalBtn','lbGlobalBtn','lbMenu');
 wireLB('lbLocalBtnV','lbGlobalBtnV','lbVictory');
-const roastLines=['وا القرع!','ما بقى إلا الصلعة!','الشعر طاح وا القرع!','واش هذا قرع ولا مراية؟','صلعة تلمع وا القرع!'];
+const roastLines=t('roastLines');
 function roast(){ return roastLines[Math.floor(Math.random()*roastLines.length)]; }
 function spawnParticle(x,y,color,n=8){ for(let i=0;i<n;i++){ particles.push({x,y,vx:(Math.random()-0.5)*120,vy:(Math.random()-0.5)*120,life:0.6,color}); } }
 function floatText(x,y,text,color='#fff'){ floats.push({x,y,text,color,life:1,vy:-40}); }
@@ -393,6 +392,13 @@ const I18N = {
     difficulty:'الصعوبة', easy:'سهل', normal:'عادي', hard:'صعيب',
     checkpoint:'كمّل من آخر نقطة / Continue',
     langLabel:'AR/دارجة',
+    defaultNick:'وا القرع', cloudSaved:'☁️ محفوظ', cloudPending:'⏳ معلق', cloudError:'❌ خطأ', localOnly:'⚠️ محلي فقط',
+    reflection:'الانعكاس!', reflectionMsg:'وا القرع فين هو الشعر؟', timeUp:'انتهى الوقت وا القرع!', wigSold:'بيعتي المشوطة!', reflection2:'الانعكاس! وا القرع!',
+    taxi:'طاكسي', shop:'حانوت', ticket:'التذكرة: ', time:'الوقت: ', gate:'بوابة', istanbul:'إسطنبول', alertLabel:'التنبيه', plusCap:'+كاسكيطة!', cap:'كاسكيطة',
+    finalRank:'بطل إسطنبول', highScoreLabel:'High Score', top5:'Top 5', difficultyLabel:'الصعوبة',
+    localBtn:'محلي', globalBtn:'عالمي',
+    howToPlayHtml:'<b>كيفية اللعب:</b><br>• حركة: WASD / أسهم أو D-pad<br>• Dash: Space/Shift أو زر Dash<br>• تفاعل: E أو زر E<br>• إيقاف: Esc أو ⏸ • صوت: 🔊',
+    roastLines:['وا القرع!','ما بقى إلا الصلعة!','الشعر طاح وا القرع!','واش هذا قرع ولا مراية؟','صلعة تلمع وا القرع!'],
     tutorialSteps:['تحرك إلى الدائرة المضيئة','استخدم Dash للعبور','اضغط E / Action']
   },
   fr: {
@@ -420,6 +426,13 @@ const I18N = {
     difficulty:'Difficulté', easy:'Facile', normal:'Normal', hard:'Difficile',
     checkpoint:'Continuer depuis le dernier point',
     langLabel:'FR',
+    defaultNick:'Wa Alqar3', cloudSaved:'☁️ sauvegardé', cloudPending:'⏳ en attente', cloudError:'❌ erreur', localOnly:'⚠️ local uniquement',
+    reflection:'Réflexion !', reflectionMsg:'Wa Alqar3, où est le cheveu ?', timeUp:'Temps écoulé, Wa Alqar3 !', wigSold:'Perruque vendue !', reflection2:'Réflexion ! Wa Alqar3 !',
+    taxi:'Taxi', shop:'Boutique', ticket:'Billet : ', time:'Temps : ', gate:'Porte', istanbul:'Istanbul', alertLabel:'Alerte', plusCap:'+casquette !', cap:'casquette',
+    finalRank:'Héros d\'Istanbul', highScoreLabel:'Meilleur score', top5:'Top 5', difficultyLabel:'Difficulté',
+    localBtn:'Local', globalBtn:'Global',
+    howToPlayHtml:'<b>Comment jouer :</b><br>• Mouvement : WASD / flèches ou D-pad<br>• Dash : Espace/Maj ou bouton Dash<br>• Interaction : E ou bouton E<br>• Pause : Esc ou ⏸ • Son : 🔊',
+    roastLines:['Wa Alqar3 !','Plus que la calvitie !','Les cheveux tombent, Wa Alqar3 !','C\'est un miroir ou une calvitie ?','Calvitie brillante, Wa Alqar3 !'],
     tutorialSteps:['Va vers le cercle lumineux','Utilise Dash pour traverser','Appuie sur E / Action']
   },
   en: {
@@ -447,6 +460,13 @@ const I18N = {
     difficulty:'Difficulty', easy:'Easy', normal:'Normal', hard:'Hard',
     checkpoint:'Continue from last checkpoint',
     langLabel:'EN',
+    defaultNick:'Wa Alqar3', cloudSaved:'☁️ saved', cloudPending:'⏳ pending', cloudError:'❌ error', localOnly:'⚠️ local only',
+    reflection:'Reflection!', reflectionMsg:'Wa Alqar3, where is the hair?', timeUp:'Time up, Wa Alqar3!', wigSold:'Wig sold!', reflection2:'Reflection! Wa Alqar3!',
+    taxi:'Taxi', shop:'Shop', ticket:'Ticket: ', time:'Time: ', gate:'Gate', istanbul:'Istanbul', alertLabel:'Alert', plusCap:'+cap!', cap:'cap',
+    finalRank:'Istanbul Hero', highScoreLabel:'High Score', top5:'Top 5', difficultyLabel:'Difficulty',
+    localBtn:'Local', globalBtn:'Global',
+    howToPlayHtml:'<b>How to play:</b><br>• Move: WASD / arrows or D-pad<br>• Dash: Space/Shift or Dash button<br>• Interact: E or E button<br>• Pause: Esc or ⏸ • Sound: 🔊',
+    roastLines:['Wa Alqar3!','Nothing but baldness!','Hair fell, Wa Alqar3!','Mirror or bald head?','Shiny baldness, Wa Alqar3!'],
     tutorialSteps:['Move to the glowing circle','Use Dash to cross','Press E / Action']
   }
 };
@@ -459,6 +479,16 @@ function applyLang(){
   try { document.getElementById('missionCard').previousSibling; } catch(e){}
   // menu title handled in drawMenu canvas (uses t via drawMenu update)
   const hs=document.getElementById('hs'); if(hs) hs.previousElementSibling && (hs.previousElementSibling.textContent='');
+  // how-to-play box
+  const htp=document.getElementById('howToPlayBox'); if(htp) htp.innerHTML=t('howToPlayHtml');
+  const mt=document.getElementById('menuTitle'); if(mt) mt.textContent=t('appTitle');
+  const ms=document.getElementById('menuSubtitle'); if(ms) ms.textContent=t('subtitle');
+  const gt=document.getElementById('goTitle'); if(gt) gt.textContent=t('gameOver');
+  const gr=document.getElementById('goReason'); if(gr && !gr.textContent) gr.textContent=t('gameOverReason');
+  const vt=document.getElementById('vicTitle'); if(vt) vt.textContent=t('victory');
+  const vs=document.getElementById('vicSub'); if(vs) vs.textContent=t('victorySub');
+  const fr=document.getElementById('finalRank'); if(fr) fr.textContent=t('finalRank');
+  const trt=document.getElementById('transTitle'); if(trt) trt.textContent=t('transition1');
   // update button labels
   const sb=document.getElementById('startBtn'); if(sb) sb.textContent=t('start');
   const tb=document.getElementById('tutorialBtn'); if(tb) tb.textContent=t('tutorial');
@@ -468,6 +498,25 @@ function applyLang(){
   const rpb=document.getElementById('replayBtn'); if(rpb) rpb.textContent=t('replay');
   const db=document.getElementById('dashBtn'); if(db) db.textContent=t('dash');
   const ab=document.getElementById('actionBtn'); if(ab) ab.textContent=t('interact');
+  const daily=document.getElementById('dailyBtn'); if(daily) daily.textContent=t('daily');
+  const cp=document.getElementById('checkpointBtn'); if(cp) cp.textContent=t('checkpoint');
+  const diffE=document.getElementById('diffEasyBtn'); if(diffE) diffE.textContent=t('easy');
+  const diffN=document.getElementById('diffNormBtn'); if(diffN) diffN.textContent=t('normal');
+  const diffH=document.getElementById('diffHardBtn'); if(diffH) diffH.textContent=t('hard');
+  const dl=document.getElementById('diffLabel'); if(dl) dl.textContent=t('difficulty')+':';
+  const hsl=document.getElementById('hsLabel'); if(hsl) hsl.textContent=t('highScoreLabel')+':';
+  const t5=document.getElementById('top5Label'); if(t5) t5.textContent=t('top5')+':';
+  const t5v=document.getElementById('top5LabelV'); if(t5v) t5v.textContent=t('top5')+':';
+  const nl=document.getElementById('nameLabel'); if(nl) nl.textContent=t('name')+':';
+  const nlv=document.getElementById('nameLabelV'); if(nlv) nlv.textContent=t('name')+':';
+  const sn=document.getElementById('saveNickBtn'); if(sn) sn.textContent=t('save');
+  const snv=document.getElementById('saveNickBtnV'); if(snv) snv.textContent=t('save');
+  const lll=document.getElementById('lbLocalBtn'); if(lll) lll.textContent=t('localBtn');
+  const llv=document.getElementById('lbLocalBtnV'); if(llv) llv.textContent=t('localBtn');
+  const glb=document.getElementById('lbGlobalBtn'); if(glb) glb.textContent=t('globalBtn');
+  const glbv=document.getElementById('lbGlobalBtnV'); if(glbv) glbv.textContent=t('globalBtn');
+  const sh=document.getElementById('shareBtn'); if(sh) sh.textContent=t('share');
+  const sk2=document.getElementById('skipTutorialBtn'); if(sk2) sk2.textContent=t('skip');
   // sound/pause keep icons
   CloudSave.updateSyncPill();
 }
@@ -592,16 +641,16 @@ function update(dt){
   // HUD
   updateHUD();
   // check game over
-  if(player.dignity<=0){ triggerGameOver('طاحت الكرامة وا القرع!'); }
+  if(player.dignity<=0){ triggerGameOver(t('gameOver')); }
 }
 
 function updateHUD(){
-  document.getElementById('missionCard').textContent='المهمة: '+mission;
+  document.getElementById('missionCard').textContent=t('mission')+': '+mission;
   let hearts=''; for(let i=0;i<player.maxDignity;i++){ hearts += (i<player.dignity)?'♥':'♡'; }
-  document.getElementById('hpCard').textContent='الكرامة: '+hearts;
-  document.getElementById('shineCard').innerHTML='اللمعان: <div class="bar" style="width:80px;display:inline-block;vertical-align:middle"><div id="shineBar" style="width:'+player.shine+'%"></div></div>';
-  document.getElementById('cashCard').textContent='الفلوس: '+cash+' DH';
-  document.getElementById('powerCard').textContent='قوة: '+(powerup?powerup.type+' '+Math.ceil(powerup.timer):'—');
+  document.getElementById('hpCard').textContent=t('dignity')+': '+hearts;
+  document.getElementById('shineCard').innerHTML=t('shine')+': <div class="bar" style="width:80px;display:inline-block;vertical-align:middle"><div id="shineBar" style="width:'+player.shine+'%"></div></div>';
+  document.getElementById('cashCard').textContent=t('cash')+': '+cash+' DH';
+  document.getElementById('powerCard').textContent=t('power')+': '+(powerup?powerup.type+' '+Math.ceil(powerup.timer):'—');
   document.getElementById('hs').textContent=highScore;
 }
 
@@ -610,7 +659,7 @@ function damagePlayer(reason){
   damageTaken=true;
   player.dignity--; player.invuln=1.2;
   spawnParticle(player.x,player.y,'#ff4d6d', REDUCED_MOTION?4:12);
-  floatText(player.x,player.y-20,'وا القرع!','#ff4d6d');
+  floatText(player.x,player.y-20,t('roastLines')[0],'#ff4d6d');
   sfx('womp'); haptic('damage');
   if(reason) setDialog(reason,2);
 }
@@ -622,7 +671,7 @@ function updateM1(dt){
   if(nearLamp && !hasCap() && !hasCream()){ player.shine=Math.min(100,player.shine+40*dt); }
   else { player.shine=Math.max(0,player.shine-(hasCream()?50:20)*dt); }
   if(player.shine>=100){ player.shine=0; // blinding beam alerts
-    sfx('ding'); floatText(player.x,player.y-30,'الانعكاس!','#ffd700');
+    sfx('ding'); floatText(player.x,player.y-30,t('reflection'),'#ffd700');
     // alert nearest friend
     npcs.forEach(n=>{ if(n.type==='friend' && dist(n,player)<200){ n.alert=2; } });
   }
@@ -643,7 +692,7 @@ function updateM1(dt){
         const facing=n.facing||0;
         let diff=Math.abs(((angToP-facing+Math.PI)%(2*Math.PI))-Math.PI);
         if(diff<0.6){
-          if(n.roast<=0){ n.roast=3; sfx('alert'); floatText(n.x,n.y-20,'وا القرع!','#ff4d6d'); damagePlayer(roast()); }
+          if(n.roast<=0){ n.roast=3; sfx('alert'); floatText(n.x,n.y-20,t('roastLines')[0],'#ff4d6d'); damagePlayer(roast()); }
         }
       }
       if(n.roast>0) n.roast-=dt;
@@ -677,7 +726,7 @@ let m2SpawnTimer=0;
 let m2ItemsArr=[];
 function updateM2(dt){
   timer-=dt;
-  if(timer<=0){ triggerGameOver('انتهى الوقت وا القرع!'); return; }
+  if(timer<=0){ triggerGameOver(t('timeUp')); return; }
   if(cash>=ticketGoal){ transitionTo(3,t('transition2'),t('transition2t')); return; }
   // horizontal movement only
   player.y=520;
@@ -700,7 +749,7 @@ function updateM2(dt){
     if(dist(it,player)<35){
       it.collected=true;
       if(it.type==='cash'){ cash+=it.val*combo; comboTimer=2; combo=Math.min(4,combo+0.5); floatText(it.x,it.y,'+'+ (it.val*combo) +' DH','#ffd700'); sfx('coin'); }
-      if(it.type==='gag'){ cash+=it.val*combo; floatText(it.x,it.y,'بيعتي المشوطة!','#00f5ff'); sfx('coin'); }
+      if(it.type==='gag'){ cash+=it.val*combo; floatText(it.x,it.y,t('wigSold'),'#00f5ff'); sfx('coin'); }
       if(it.type==='flash'){ cash+=it.val; floatText(it.x,it.y,'VIP +200!','#ffd700'); sfx('power'); }
       if(it.type==='mag'){ powerup={type:'mag',timer:10}; floatText(it.x,it.y,'🔍 Magnifying!','#9b59b6'); sfx('power'); }
       if(it.type==='hazard'){ damagePlayer(roast()); combo=1; comboTimer=0; }
@@ -725,7 +774,7 @@ function updateM3(dt){
   if(inLight && !hasCap() && !hasCream() && !hiding){ player.shine=Math.min(100,player.shine+50*dt); }
   else { player.shine=Math.max(0,player.shine-(hiding?60:(hasCream()?50:30))*dt); }
   if(hiding){ mission3.alert=Math.max(0,mission3.alert-15*dt); }
-  if(player.shine>=100){ player.shine=0; mission3.alert=Math.min(100,mission3.alert+30); sfx('ding'); floatText(player.x,player.y-20,'الانعكاس! وا القرع!','#ffd700'); }
+  if(player.shine>=100){ player.shine=0; mission3.alert=Math.min(100,mission3.alert+30); sfx('ding'); floatText(player.x,player.y-20,t('reflection2'),'#ffd700'); }
   // guard
   const g=npcs[0];
   // guard patrols left-right
@@ -812,7 +861,7 @@ document.getElementById('checkpointBtn').addEventListener('click',()=>{ ensureAu
 // share
 document.getElementById('shareBtn').addEventListener('click',()=>{ shareScore(); });
 document.getElementById('skipTutorialBtn').addEventListener('click',()=>{ tutorialCompleted=true; const data=CloudSave.get(); data.tutorialCompleted=true; CloudSave.save(data); hide('skipTutorialBtn'); setupMission1(); });
-function saveNickname(val){ nickname=(val||'').trim()||'وا القرع'; const data=CloudSave.get(); data.nickname=nickname; CloudSave.save(data); const i1=document.getElementById('nickInput'); if(i1) i1.value=nickname; const i2=document.getElementById('nickInputV'); if(i2) i2.value=nickname; }
+function saveNickname(val){ nickname=(val||'').trim()||t('defaultNick'); const data=CloudSave.get(); data.nickname=nickname; CloudSave.save(data); const i1=document.getElementById('nickInput'); if(i1) i1.value=nickname; const i2=document.getElementById('nickInputV'); if(i2) i2.value=nickname; }
 document.getElementById('saveNickBtn').addEventListener('click',()=>saveNickname(document.getElementById('nickInput').value));
 document.getElementById('saveNickBtnV').addEventListener('click',()=>saveNickname(document.getElementById('nickInputV').value));
 document.getElementById('restartBtn').addEventListener('click',()=>{ hide('gameoverScreen'); setupMission1(); });
@@ -854,8 +903,8 @@ function draw(){
 }
 
 function drawMenu(){
-  ctx.fillStyle='#ffd700'; ctx.font='bold 40px sans-serif'; ctx.textAlign='center'; ctx.fillText('عملية إسطنبول ✈️',W/2,120);
-  ctx.fillStyle='#00f5ff'; ctx.font='18px sans-serif'; ctx.fillText('وا القرع، وقت الزراعة وصل!',W/2,160);
+  ctx.fillStyle='#ffd700'; ctx.font='bold 40px sans-serif'; ctx.textAlign='center'; ctx.fillText(t('appTitle'),W/2,120);
+  ctx.fillStyle='#00f5ff'; ctx.font='18px sans-serif'; ctx.fillText(t('subtitle'),W/2,160);
   // animated plane
   const t=Date.now()/1000;
   ctx.fillStyle='#fff'; ctx.fillRect(100+t*60%W,200,60,20);
@@ -867,7 +916,7 @@ function drawMenu(){
 
 function drawPaused(){
   ctx.fillStyle='rgba(0,0,0,0.6)'; ctx.fillRect(0,0,W,H);
-  ctx.fillStyle='#fff'; ctx.font='bold 32px sans-serif'; ctx.textAlign='center'; ctx.fillText('متوقف',W/2,H/2);
+  ctx.fillStyle='#fff'; ctx.font='bold 32px sans-serif'; ctx.textAlign='center'; ctx.fillText(t('pause'),W/2,H/2);
 }
 
 function drawMission(){
@@ -916,7 +965,7 @@ function drawM1(){
   // lamps
   [[300,100],[500,400]].forEach(l=>{ ctx.fillStyle='#ffd700'; ctx.beginPath(); ctx.arc(l[0],l[1],6,0,Math.PI*2); ctx.fill(); ctx.strokeStyle='rgba(255,215,0,0.3)'; ctx.beginPath(); ctx.arc(l[0],l[1],60,0,Math.PI*2); ctx.stroke(); });
   // taxi exit
-  ctx.fillStyle='#00f5ff'; ctx.fillRect(700,280,60,40); ctx.fillStyle='#000'; ctx.font='10px sans-serif'; ctx.fillText('طاكسي',715,305);
+  ctx.fillStyle='#00f5ff'; ctx.fillRect(700,280,60,40); ctx.fillStyle='#000'; ctx.font='10px sans-serif'; ctx.fillText(t('taxi'),715,305);
   // items
   items.forEach(it=>{
     if(it.taken) return;
@@ -933,7 +982,7 @@ function drawM1(){
       ctx.restore();
     }
     if(n.type==='shop'){
-      ctx.fillStyle='#00f5ff'; ctx.fillRect(n.x-12,n.y-12,24,24); ctx.fillStyle='#000'; ctx.font='9px sans-serif'; ctx.fillText('حانوت',n.x-12,n.y+20);
+      ctx.fillStyle='#00f5ff'; ctx.fillRect(n.x-12,n.y-12,24,24); ctx.fillStyle='#000'; ctx.font='9px sans-serif'; ctx.fillText(t('shop'),n.x-12,n.y+20);
     }
   });
 }
@@ -946,9 +995,9 @@ function drawM2(){
   // progress bar top
   ctx.fillStyle='rgba(0,0,0,0.5)'; ctx.fillRect(100,20,600,12);
   ctx.fillStyle='#ffd700'; ctx.fillRect(100,20,600*(cash/ticketGoal),12);
-  ctx.fillStyle='#fff'; ctx.font='12px sans-serif'; ctx.textAlign='left'; ctx.fillText('التذكرة: '+cash+'/'+ticketGoal+' DH',100,50);
+  ctx.fillStyle='#fff'; ctx.font='12px sans-serif'; ctx.textAlign='left'; ctx.fillText(t('ticket')+cash+'/'+ticketGoal+' DH',100,50);
   ctx.fillText('Combo x'+combo.toFixed(1),600,50);
-  ctx.fillText('الوقت: '+Math.ceil(timer),100,70);
+  ctx.fillText(t('time')+Math.ceil(timer),100,70);
   // items
   m2ItemsArr.forEach(it=>{
     if(it.type==='cash'){ ctx.fillStyle='#ffd700'; ctx.fillRect(it.x-8,it.y-8,16,16); }
@@ -980,12 +1029,12 @@ function drawM3(){
   // guard
   const g=npcs[0]; ctx.fillStyle='#ff4d6d'; ctx.fillRect(g.x-12,g.y-12,24,24);
   // gate
-  ctx.fillStyle='#00f5ff'; ctx.fillRect(760,260,30,80); ctx.fillStyle='#000'; ctx.font='9px sans-serif'; ctx.fillText('بوابة',762,300);
-  ctx.fillText('إسطنبول',762,312);
+  ctx.fillStyle='#00f5ff'; ctx.fillRect(760,260,30,80); ctx.fillStyle='#000'; ctx.font='9px sans-serif'; ctx.fillText(t('gate'),762,300);
+  ctx.fillText(t('istanbul'),762,312);
   // alert meter
   ctx.fillStyle='rgba(0,0,0,0.5)'; ctx.fillRect(10,10,120,10);
   ctx.fillStyle='#ff4d6d'; ctx.fillRect(10,10,120*(mission3.alert/100),10);
-  ctx.fillStyle='#fff'; ctx.font='10px sans-serif'; ctx.fillText('التنبيه',10,32);
+  ctx.fillStyle='#fff'; ctx.font='10px sans-serif'; ctx.fillText(t('alertLabel'),10,32);
 }
 
 // ---------- Tutorial ----------
@@ -1036,7 +1085,7 @@ function updateTutorial(dt){
   } else if(tutorialStep===3){
     setDialog(t('tutInteract'), 999);
     if(!tutorialDummy.taken && dist(player,tutorialDummy)<35 && actionPressed){
-      tutorialDummy.taken=true; actionPressed=false; floatText(tutorialDummy.x,tutorialDummy.y-10,'+كاسكيطة!','#ffd700'); sfx('coin');
+      tutorialDummy.taken=true; actionPressed=false; floatText(tutorialDummy.x,tutorialDummy.y-10,t('plusCap'),'#ffd700'); sfx('coin');
       completeTutorial();
     }
   }
@@ -1052,11 +1101,11 @@ function drawTutorial(){
   ctx.strokeStyle='#ffd700'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(260,280); ctx.lineTo(260,320); ctx.moveTo(360,280); ctx.lineTo(360,320); ctx.stroke();
   ctx.fillStyle='rgba(255,215,0,0.1)'; ctx.fillRect(260,280,100,40);
   // dummy pickup
-  if(!tutorialDummy.taken){ ctx.fillStyle='#ffd700'; ctx.fillRect(tutorialDummy.x-10,tutorialDummy.y-6,20,12); ctx.fillStyle='#000'; ctx.font='8px sans-serif'; ctx.fillText('كاسكيطة',tutorialDummy.x-18,tutorialDummy.y+20); }
+  if(!tutorialDummy.taken){ ctx.fillStyle='#ffd700'; ctx.fillRect(tutorialDummy.x-10,tutorialDummy.y-6,20,12); ctx.fillStyle='#000'; ctx.font='8px sans-serif'; ctx.fillText(t('cap'),tutorialDummy.x-18,tutorialDummy.y+20); }
   ctx.fillStyle='#fff'; ctx.font='bold 16px sans-serif'; ctx.textAlign='center';
-  if(tutorialStep===1) ctx.fillText('تحرك إلى الدائرة المضيئة', W/2, 60);
-  if(tutorialStep===2) ctx.fillText('استخدم Dash للعبور', W/2, 60);
-  if(tutorialStep===3) ctx.fillText('اضغط E / Action', W/2, 60);
+  if(tutorialStep===1) ctx.fillText(t('tutorialSteps')[0], W/2, 60);
+  if(tutorialStep===2) ctx.fillText(t('tutorialSteps')[1], W/2, 60);
+  if(tutorialStep===3) ctx.fillText(t('tutorialSteps')[2], W/2, 60);
 }
 
 // ---------- Main Loop ----------
