@@ -236,6 +236,19 @@ const CloudSave = (() => {
 const canvas=document.getElementById('c');
 const ctx=canvas.getContext('2d');
 let W=canvas.width, H=canvas.height;
+function sizeCanvas(){
+  const hud=document.querySelector('.hud');
+  const touch=document.querySelector('.touch');
+  const hudH = hud ? hud.getBoundingClientRect().height : 0;
+  const touchShown = touch && getComputedStyle(touch).display !== 'none';
+  const touchH = touchShown ? touch.getBoundingClientRect().height : 0;
+  const margin = 24;
+  const maxH = Math.max(200, window.innerHeight - hudH - touchH - margin);
+  canvas.style.maxHeight = maxH + 'px';
+  canvas.style.maxWidth = (window.innerWidth - 16) + 'px';
+}
+window.addEventListener('resize', sizeCanvas);
+setTimeout(sizeCanvas, 0);
 const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let state='MENU';
 let lastTime=0;
