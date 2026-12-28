@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>عملية إسطنبول ✈️ - وا القرع</title>
+<style>
+  :root {
+    --gold:#ffd700;
+    --cyan:#00f5ff;
+    --red:#ff4d6d;
+    --glass:rgba(20,25,45,0.55);
+  }
+  * { box-sizing:border-box; }
+  html,body { margin:0; padding:0; height:100%; font-family:'Segoe UI',Tahoma,sans-serif; background:#0b1020; color:#fff; overflow:hidden; }
+  #wrap { position:relative; width:100vw; height:100vh; display:flex; align-items:center; justify-content:center; }
+  canvas { background:#0b1020; border-radius:12px; box-shadow:0 0 40px rgba(0,245,255,0.15); touch-action:none; max-width:100vw; max-height:100vh; object-fit:contain; }
+  .hud { position:absolute; top:8px; left:8px; right:8px; display:flex; gap:8px; justify-content:space-between; pointer-events:none; }
+  .card { background:var(--glass); backdrop-filter:blur(8px); border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:6px 10px; font-size:12px; pointer-events:auto; }
+  .hud-left,.hud-right { display:flex; gap:8px; flex-wrap:wrap; }
+  .btn { background:linear-gradient(135deg,#00f5ff,#0066ff); border:none; color:#001; padding:6px 10px; border-radius:8px; font-weight:bold; cursor:pointer; }
+  .btn.red { background:linear-gradient(135deg,#ff4d6d,#b00020); color:#fff; }
+  .btn.gold { background:linear-gradient(135deg,#ffd700,#ff8c00); color:#000; }
+  .touch { position:absolute; bottom:12px; left:0; right:0; display:flex; justify-content:space-between; padding:0 12px; pointer-events:none; }
+  .dpad { width:120px; height:120px; position:relative; pointer-events:auto; }
+  .dpad button { position:absolute; width:40px; height:40px; border-radius:50%; border:none; background:rgba(255,255,255,0.15); color:#fff; font-size:18px; backdrop-filter:blur(4px); }
+  .dpad .up{top:0;left:40px;} .dpad .down{bottom:0;left:40px;} .dpad .left{top:40px;left:0;} .dpad .right{top:40px;right:0;}
+  .actions { display:flex; gap:10px; align-items:flex-end; pointer-events:auto; }
+  .act { width:64px; height:64px; border-radius:50%; border:none; font-weight:bold; color:#fff; }
+  .act.dash{background:linear-gradient(135deg,#ff8c00,#ff4d6d);}
+  .act.action{background:linear-gradient(135deg,#00f5ff,#0066ff);}
+  .overlay { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(5,8,20,0.75); backdrop-filter:blur(6px); }
+  .panel { background:var(--glass); border:1px solid rgba(255,255,255,0.15); border-radius:16px; padding:20px; max-width:90vw; text-align:center; }
+  .title { font-size:28px; color:var(--gold); text-shadow:0 0 12px var(--gold); }
+  .subtitle { color:var(--cyan); margin:6px 0 14px; }
+  .dialog { position:absolute; bottom:90px; left:50%; transform:translateX(-50%); background:var(--glass); border:1px solid rgba(255,255,255,0.2); border-radius:12px; padding:10px 14px; max-width:80vw; text-align:center; }
+  .hidden { display:none !important; }
+  .bar { height:8px; background:rgba(255,255,255,0.1); border-radius:4px; overflow:hidden; }
+  .bar>div { height:100%; background:linear-gradient(90deg,var(--cyan),var(--gold)); }
+  .muted { opacity:0.5; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="c" width="800" height="600"></canvas>
+  <div class="hud">
+    <div class="hud-left">
+      <div class="card" id="missionCard">المهمة: —</div>
+      <div class="card" id="hpCard">الكرامة: ♥♥♥</div>
+      <div class="card" id="shineCard">اللمعان: <div class="bar" style="width:80px;display:inline-block;vertical-align:middle"><div id="shineBar" style="width:0%"></div></div></div>
+    </div>
+    <div class="hud-right">
+      <div class="card" id="cashCard">الفلوس: 0 DH</div>
+      <div class="card" id="powerCard">قوة: —</div>
+      <button class="btn" id="soundBtn">🔊</button>
+      <button class="btn" id="pauseBtn">⏸</button>
+    </div>
+  </div>
+  <div class="touch" id="touchControls">
+    <div class="dpad">
+      <button class="up" data-dir="up">▲</button>
+      <button class="down" data-dir="down">▼</button>
+      <button class="left" data-dir="left">◀</button>
+      <button class="right" data-dir="right">▶</button>
+    </div>
+    <div class="actions">
+      <button class="act dash" id="dashBtn">Dash</button>
+      <button class="act action" id="actionBtn">E</button>
+    </div>
+  </div>
+  <div class="overlay hidden" id="menuScreen">
+    <div class="panel">
+      <div class="title">عملية إسطنبول ✈️</div>
+      <div class="subtitle">وا القرع، وقت الزراعة وصل!</div>
+      <p>High Score: <span id="hs">0</span></p>
+      <button class="btn gold" id="startBtn">بدا المهمة</button>
+    </div>
+  </div>
+  <div class="overlay hidden" id="transitionScreen">
+    <div class="panel">
+      <div class="title" id="transTitle">مبروك وا القرع!</div>
+      <p id="transText">هربتي من الحومة!</p>
+      <button class="btn gold" id="continueBtn">كمل الطريق</button>
+    </div>
+  </div>
+  <div class="overlay hidden" id="gameoverScreen">
+    <div class="panel">
+      <div class="title">طاحت الكرامة وا القرع!</div>
+      <p id="goReason">لقد خسرت</p>
+      <button class="btn red" id="restartBtn">جرب تاني</button>
+    </div>
+  </div>
+  <div class="overlay hidden" id="victoryScreen">
+    <div class="panel">
+      <div class="title">مبروك، ما بقيتيش قرع!</div>
+      <p>وصلت إلى إسطنبول ✈️</p>
+      <p id="finalRank">بطل إسطنبول</p>
+      <button class="btn gold" id="replayBtn">عاود اللعب</button>
+    </div>
+  </div>
+  <div class="dialog hidden" id="dialogBox"></div>
+</div>
+
+<script>
+// ---------- Audio ----------
+let audioCtx=null, muted=false;
+function ensureAudio(){ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); }
+function tone(freq=440,dur=0.1,type='sine',gain=0.12){
+  if(muted) return; ensureAudio();
+  const o=audioCtx.createOscillator(); const g=audioCtx.createGain();
+  o.type=type; o.frequency.value=freq; g.gain.value=gain;
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(); g.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+dur);
+  o.stop(audioCtx.currentTime+dur);
+}
+function sfx(name){
+  if(muted) return;
+  switch(name){
+    case 'step': tone(120,0.05,'square',0.05); break;
+    case 'coin': tone(880,0.1,'sine',0.12); setTimeout(()=>tone(1320,0.1,'sine',0.1),100); break;
+    case 'alert': tone(600,0.15,'sawtooth',0.15); setTimeout(()=>tone(400,0.15,'sawtooth',0.15),150); break;
+    case 'ding': tone(1200,0.2,'sine',0.18); break;
+    case 'womp': tone(220,0.25,'triangle',0.15); setTimeout(()=>tone(160,0.3,'triangle',0.15),200); break;
+    case 'power': tone(523,0.1,'sine',0.12); setTimeout(()=>tone(659,0.1,'sine',0.12),100); setTimeout(()=>tone(784,0.15,'sine',0.12),200); break;
+    case 'victory': [523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,0.2,'sine',0.15),i*150)); break;
+  }
+}
+
+// ---------- State ----------
+const canvas=document.getElementById('c');
+const ctx=canvas.getContext('2d');
+let W=canvas.width, H=canvas.height;
+let state='MENU';
+let lastTime=0;
+let keys={};
+let touchDir={up:false,down:false,left:false,right:false};
+let dashHeld=false, actionPressed=false;
+
+const player={x:100,y:300,vx:0,vy:0,speed:120,stamina:100,maxStamina:100,dignity:3,maxDignity:3,shine:0,invuln:0,dir:1,animFrame:0,animTimer:0,dashParticles:[]};
+let mission=1;
+let cash=0;
+let ticketGoal=5000;
+let timer=60;
+let combo=1;
+let comboTimer=0;
+let shineMeter=0;
+let powerup=null; // {type,timer}
+let inventory={cap:false,cream:false};
+let npcs=[];
+let items=[];
+let particles=[];
+let floats=[];
+let dialogTimer=0;
+let dialogText='';
+let paused=false;
+let mission1={passport:false,exit:false};
+let mission3={stamp:false,alert:0};
+
+let highScore=parseInt(localStorage.getItem('opIstHigh')||'0');
+
+// ---------- Helpers ----------
+function show(id){ document.getElementById(id).classList.remove('hidden'); }
+function hide(id){ document.getElementById(id).classList.add('hidden'); }
+function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function spawnParticle(x,y,color,n=8){ for(let i=0;i<n;i++){ particles.push({x,y,vx:(Math.random()-0.5)*120,vy:(Math.random()-0.5)*120,life:0.6,color}); } }
+function floatText(x,y,text,color='#fff'){ floats.push({x,y,text,color,life:1,vy:-40}); }
+function setDialog(t,dur=2.5){ dialogText=t; dialogTimer=dur; document.getElementById('dialogBox').textContent=t; document.getElementById('dialogBox').classList.remove('hidden'); }
+function clearDialog(){ dialogTimer=0; document.getElementById('dialogBox').classList.add('hidden'); }
+
+// ---------- Input ----------
+window.addEventListener('keydown',e=>{
+  keys[e.key.toLowerCase()]=true;
+  if(e.key===' '||e.key==='Shift') dashHeld=true;
+  if(e.key.toLowerCase()==='e') actionPressed=true;
+  if(e.key==='Escape'){ if(state==='PAUSED'){state='MISSION_'+mission;} else if(state.startsWith('MISSION')){state='PAUSED';} }
+});
+window.addEventListener('keyup',e=>{
+  keys[e.key.toLowerCase()]=false;
+  if(e.key===' '||e.key==='Shift') dashHeld=false;
+});
+document.querySelectorAll('.dpad button').forEach(b=>{
+  const dir=b.dataset.dir;
+  const set=(v)=>{ touchDir[dir]=v; };
+  b.addEventListener('touchstart',e=>{e.preventDefault();set(true);});
+  b.addEventListener('touchend',e=>{e.preventDefault();set(false);});
+  b.addEventListener('mousedown',()=>set(true));
+  b.addEventListener('mouseup',()=>set(false));
+  b.addEventListener('mouseleave',()=>set(false));
+});
+document.getElementById('dashBtn').addEventListener('touchstart',e=>{e.preventDefault();dashHeld=true;});
+document.getElementById('dashBtn').addEventListener('touchend',e=>{e.preventDefault();dashHeld=false;});
+document.getElementById('dashBtn').addEventListener('mousedown',()=>dashHeld=true);
+document.getElementById('dashBtn').addEventListener('mouseup',()=>dashHeld=false);
+document.getElementById('actionBtn').addEventListener('touchstart',e=>{e.preventDefault();actionPressed=true;});
+document.getElementById('actionBtn').addEventListener('mousedown',()=>actionPressed=true);
+
+document.getElementById('soundBtn').addEventListener('click',()=>{ muted=!muted; document.getElementById('soundBtn').textContent=muted?'🔇':'🔊'; document.getElementById('soundBtn').classList.toggle('muted',muted); });
+document.getElementById('pauseBtn').addEventListener('click',()=>{ if(state.startsWith('MISSION')) state='PAUSED'; else if(state==='PAUSED') state='MISSION_'+mission; });
+
+// ---------- Mission Setup ----------
+function resetPlayer(x,y){ player.x=x; player.y=y; player.vx=0; player.vy=0; player.stamina=100; player.dignity=3; player.shine=0; player.invuln=0; player.dir=1; }
+function setupMission1(){
+  mission=1; resetPlayer(80,300);
+  npcs=[
+    {x:250,y:200,type:'friend',vx:0,vy:0,patrol:[{x:200,y:200},{x:320,y:200}],pi:0,speed:40,alert:0,roast:0},
+    {x:400,y:150,type:'friend',vx:0,vy:0,patrol:[{x:360,y:150},{x:480,y:150}],pi:0,speed:40,alert:0,roast:0},
+    {x:520,y:380,type:'friend',vx:0,vy:0,patrol:[{x:480,y:380},{x:600,y:380}],pi:0,speed:40,alert:0,roast:0},
+    {x:650,y:260,type:'shop',speed:0}
+  ];
+  items=[
+    {x:150,y:260,type:'passport',taken:false},
+    {x:100,y:420,type:'coin',taken:false},
+    {x:300,y:420,type:'coin',taken:false},
+    {x:500,y:100,type:'coin',taken:false}
+  ];
+  mission1={passport:false,exit:false};
+  cash=0; timer=90; combo=1; comboTimer=0;
+  state='MISSION_1';
+  setDialog('هرب من الحومة وا القرع! ابحث عن الباسبور.',3);
+}
+function setupMission2(){
+  mission=2; resetPlayer(100,500);
+  items=[]; npcs=[];
+  // spawn initial falling items
+  spawnM2Items();
+  cash=0; ticketGoal=5000; timer=75; combo=1; comboTimer=0;
+  state='MISSION_2';
+  setDialog('اجمع الفلوس وا القرع! هدف: 5000 DH',3);
+}
+function spawnM2Items(){
+  // will spawn periodically in update
+}
+function setupMission3(){
+  mission=3; resetPlayer(80,300);
+  npcs=[
+    {x:700,y:300,type:'guard',vx:-60,vy:0,speed:60,alert:0}
+  ];
+  items=[
+    {x:400,y:150,type:'plant',taken:false},
+    {x:520,y:450,type:'cart',taken:false},
+    {x:300,y:450,type:'pillar',taken:false},
+    {x:600,y:200,type:'comb',taken:false}
+  ];
+  mission3={stamp:false,alert:0};
+  state='MISSION_3';
+  setDialog('تجنب Spotlights وا القرع! ألقِ المشوطة لتشتيت.',3);
+}
+
+// ---------- Update ----------
+function update(dt){
+  if(state==='PAUSED') return;
+  if(!state.startsWith('MISSION')) return;
+  // dialog timer
+  if(dialogTimer>0){ dialogTimer-=dt; if(dialogTimer<=0) clearDialog(); }
+  // particles
+  particles.forEach(p=>{ p.x+=p.vx*dt; p.y+=p.vy*dt; p.life-=dt; });
+  particles=particles.filter(p=>p.life>0);
+  floats.forEach(f=>{ f.y+=f.vy*dt; f.life-=dt; });
+  floats=floats.filter(f=>f.life>0);
+  // player input
+  let ix=0,iy=0;
+  if(keys['arrowleft']||keys['a']||touchDir.left) ix-=1;
+  if(keys['arrowright']||keys['d']||touchDir.right) ix+=1;
+  if(keys['arrowup']||keys['w']||touchDir.up) iy-=1;
+  if(keys['arrowdown']||keys['s']||touchDir.down) iy+=1;
+  const len=Math.hypot(ix,iy)||1; ix/=len; iy/=len;
+  let speed=player.speed;
+  if(dashHeld && player.stamina>0){ speed*=1.8; player.stamina-=30*dt; sfx('step'); }
+  else { player.stamina=Math.min(player.maxStamina,player.stamina+20*dt); }
+  player.vx=ix*speed; player.vy=iy*speed;
+  player.x+=player.vx*dt; player.y+=player.vy*dt;
+  player.x=clamp(player.x,20,W-20); player.y=clamp(player.y,40,H-20);
+  if(ix!==0) { player.dir=ix>0?1:-1; player.animTimer+=dt; if(player.animTimer>0.1){ player.animTimer=0; player.animFrame=(player.animFrame+1)%2; } } else { player.animFrame=0; } if(player.invuln>0) player.invuln-=dt;
+  // shine
+  player.shine=clamp(player.shine,0,100);
+  // mission specific
+  if(mission===1) updateM1(dt);
+  if(mission===2) updateM2(dt);
+  if(mission===3) updateM3(dt);
+  // powerup timer
+  if(powerup){ powerup.timer-=dt; if(powerup.timer<=0){ powerup=null; } }
+  // HUD
+  updateHUD();
+  // check game over
+  if(player.dignity<=0){ triggerGameOver('طاحت الكرامة وا القرع!'); }
+}
+
+function updateHUD(){
+  document.getElementById('missionCard').textContent='المهمة: '+mission;
+  let hearts=''; for(let i=0;i<player.maxDignity;i++){ hearts += (i<player.dignity)?'♥':'♡'; }
+  document.getElementById('hpCard').textContent='الكرامة: '+hearts;
+  document.getElementById('shineCard').innerHTML='اللمعان: <div class="bar" style="width:80px;display:inline-block;vertical-align:middle"><div id="shineBar" style="width:'+player.shine+'%"></div></div>';
+  document.getElementById('cashCard').textContent='الفلوس: '+cash+' DH';
+  document.getElementById('powerCard').textContent='قوة: '+(powerup?powerup.type+' '+Math.ceil(powerup.timer):'—');
+  document.getElementById('hs').textContent=highScore;
+}
+
+function damagePlayer(reason){
+  if(player.invuln>0) return;
+  player.dignity--; player.invuln=1.2;
+  spawnParticle(player.x,player.y,'#ff4d6d',12);
+  floatText(player.x,player.y-20,'وا القرع!','#ff4d6d');
+  sfx('womp');
+  if(reason) setDialog(reason,2);
+}
+
+// Mission 1
+function updateM1(dt){
+  let nearLamp=false;
+  [[300,100],[500,400]].forEach(l=>{ if(dist(player,l)<60) nearLamp=true; });
+  if(nearLamp && !inventory.cap){ player.shine=Math.min(100,player.shine+40*dt); }
+  else { player.shine=Math.max(0,player.shine-20*dt); }
+  if(player.shine>=100){ player.shine=0; // blinding beam alerts
+    sfx('ding'); floatText(player.x,player.y-30,'الانعكاس!','#ffd700');
+    // alert nearest friend
+    npcs.forEach(n=>{ if(n.type==='friend' && dist(n,player)<200){ n.alert=2; } });
+  }
+  // NPC patrol
+  npcs.forEach(n=>{
+    if(n.type==='friend'){
+      const t=n.patrol[n.pi];
+      const d=dist(n,t);
+      if(d<5){ n.pi=(n.pi+1)%n.patrol.length; }
+      else { const ang=Math.atan2(t.y-n.y,t.x-n.x); n.x+=Math.cos(ang)*n.speed*dt; n.y+=Math.sin(ang)*n.speed*dt; }
+      if(n.alert>0){ n.alert-=dt; // chase
+        const ang=Math.atan2(player.y-n.y,player.x-n.x); n.x+=Math.cos(ang)*n.speed*2.5*dt; n.y+=Math.sin(ang)*n.speed*2.5*dt;
+        if(dist(n,player)<25){ damagePlayer('وا القرع فين هو الشعر؟'); n.alert=0; }
+      }
+      // vision cone check
+      if(!inventory.cap && dist(n,player)<90){
+        // simple: if player in front-ish
+        if(Math.abs(n.x-player.x)<90 && Math.abs(n.y-player.y)<90){
+          // spotted
+          if(n.roast<=0){ n.roast=3; sfx('alert'); floatText(n.x,n.y-20,'وا القرع!','#ff4d6d'); damagePlayer('واش هادي صلعة ولا مراية؟'); }
+        }
+      }
+      if(n.roast>0) n.roast-=dt;
+    }
+    if(n.type==='shop'){
+      if(dist(n,player)<50 && actionPressed){
+        actionPressed=false;
+        if(!inventory.cap && cash>=20){ cash-=20; inventory.cap=true; setDialog('اشتريت كاسكيطة! stealth مؤقت.',2); sfx('power'); }
+        else { player.dignity=Math.min(player.maxDignity,player.dignity+1); setDialog('أتاي بالنعناع! +1 كرامة',2); sfx('power'); }
+      }
+    }
+  });
+  // items
+  items.forEach(it=>{
+    if(it.taken) return;
+    if(dist(it,player)<30){
+      if(it.type==='passport'){ it.taken=true; mission1.passport=true; setDialog('حصلت على الباسبور!',2); sfx('coin'); spawnParticle(it.x,it.y,'#ffd700',10); }
+      if(it.type==='coin'){ it.taken=true; cash+=5; setDialog('+5 DH',1); sfx('coin'); }
+    }
+  });
+  // exit taxi
+  if(mission1.passport && dist(player,{x:720,y:300})<40){
+    mission1.exit=true; transitionTo(2,'مبروك وا القرع!','هربتي من الحومة، نحو التذكرة!');
+  }
+}
+
+// Mission 2 (arcade runner / collector)
+let m2SpawnTimer=0;
+let m2ItemsArr=[];
+function updateM2(dt){
+  timer-=dt;
+  if(timer<=0){ triggerGameOver('انتهى الوقت وا القرع!'); return; }
+  if(cash>=ticketGoal){ transitionTo(3,'مبروك!','حصلت على التذكرة، نحو المطار!'); return; }
+  // horizontal movement only
+  player.y=520;
+  // spawn items/hazards
+  m2SpawnTimer-=dt;
+  if(m2SpawnTimer<=0){
+    m2SpawnTimer=0.6;
+    const r=Math.random();
+    if(r<0.45) m2ItemsArr.push({x:Math.random()*700+50,y:-20,type:'cash',val:50,vy:120});
+    else if(r<0.65) m2ItemsArr.push({x:Math.random()*700+50,y:-20,type:'gag',val:30,vy:120});
+    else if(r<0.75) m2ItemsArr.push({x:Math.random()*700+50,y:-20,type:'hazard',val:0,vy:150});
+    else if(r<0.82) m2ItemsArr.push({x:Math.random()*700+50,y:-20,type:'flash',val:200,vy:140});
+  }
+  // flash sale event
+  if(Math.random()<0.002) { setDialog('البرومو ديال الطيارة! حقيبة ذهبية!',2); }
+  m2ItemsArr.forEach(it=>{
+    it.y+=it.vy*dt;
+    if(dist(it,player)<35){
+      it.collected=true;
+      if(it.type==='cash'){ cash+=it.val*combo; comboTimer=2; combo=Math.min(4,combo+0.5); floatText(it.x,it.y,'+'+ (it.val*combo) +' DH','#ffd700'); sfx('coin'); }
+      if(it.type==='gag'){ cash+=it.val*combo; floatText(it.x,it.y,'بيعتي المشوطة!','#00f5ff'); sfx('coin'); }
+      if(it.type==='flash'){ cash+=it.val; floatText(it.x,it.y,'VIP +200!','#ffd700'); sfx('power'); }
+      if(it.type==='hazard'){ damagePlayer('وا القرع! ضربتك ماكينة!'); }
+      spawnParticle(it.x,it.y,'#fff',6);
+    }
+  });
+  m2ItemsArr=m2ItemsArr.filter(it=>!it.collected && it.y<H+40);
+  // combo decay
+  if(comboTimer>0){ comboTimer-=dt; if(comboTimer<=0) combo=1; }
+  // powerup tea? none
+}
+
+// Mission 3
+function updateM3(dt){
+  // spotlights move
+  // simple: light positions sweep; if player in light and no cap -> shine up
+  const lights=[{x:200+Math.sin(Date.now()/1000)*80,y:150,r:70},{x:500+Math.cos(Date.now()/1200)*100,y:250,r:80},{x:700,y:400,r:60}];
+  let inLight=false;
+  lights.forEach(l=>{ if(dist(l,player)<l.r){ inLight=true; } });
+  if(inLight && !inventory.cap){ player.shine=Math.min(100,player.shine+50*dt); }
+  else { player.shine=Math.max(0,player.shine-30*dt); }
+  if(player.shine>=100){ player.shine=0; mission3.alert=Math.min(100,mission3.alert+30); sfx('ding'); floatText(player.x,player.y-20,'الانعكاس! وا القرع!','#ffd700'); }
+  // guard
+  const g=npcs[0];
+  // guard patrols left-right
+  g.x += g.vx*dt; if(g.x<500){g.vx=60;} if(g.x>720){g.vx=-60;} 
+  // if player near guard and alert high -> damage
+  if(dist(g,player)<60 && mission3.alert>60){ mission3.alert=0; damagePlayer('السيكوريتي راك قرع!'); }
+  // items interactions
+  items.forEach(it=>{
+    if(it.taken) return;
+    if(dist(it,player)<30 && actionPressed){
+      actionPressed=false;
+      if(it.type==='comb'){ it.taken=true; setDialog('ألقيت المشوطة! السيكوريتي التفت.',2); sfx('power'); // distract guard
+        g.vx*=-1; mission3.alert=Math.max(0,mission3.alert-40);
+      }
+      if(it.type==='plant'||it.type==='cart'||it.type==='pillar'){ /* hiding spot, just message */ setDialog('اختبأت في الظل.',1.5); }
+    }
+  });
+  // stamp at gate? if player reaches right edge with alert<50
+  if(player.x>760 && !mission3.stamp){
+    mission3.stamp=true; transitionToVictory();
+  }
+  // decay alert
+  mission3.alert=Math.max(0,mission3.alert-5*dt);
+}
+
+function transitionTo(m,title,text){
+  state='TRANSITION';
+  document.getElementById('transTitle').textContent=title;
+  document.getElementById('transText').textContent=text;
+  show('transitionScreen');
+  // store which next mission
+  window._nextMission=m;
+  sfx('power');
+}
+function transitionToVictory(){
+  state='VICTORY';
+  show('victoryScreen');
+  const score=cash+player.dignity*500;
+  if(score>highScore){ highScore=score; localStorage.setItem('opIstHigh',highScore); }
+  sfx('victory');
+  spawnParticle(W/2,H/2,'#ffd700',40);
+}
+
+document.getElementById('continueBtn').addEventListener('click',()=>{
+  hide('transitionScreen');
+  const m=window._nextMission;
+  if(m===2) setupMission2();
+  else if(m===3) setupMission3();
+});
+document.getElementById('startBtn').addEventListener('click',()=>{ hide('menuScreen'); setupMission1(); });
+document.getElementById('restartBtn').addEventListener('click',()=>{ hide('gameoverScreen'); setupMission1(); });
+document.getElementById('replayBtn').addEventListener('click',()=>{ hide('victoryScreen'); setupMission1(); });
+
+function triggerGameOver(reason){
+  if(state==='GAMEOVER') return;
+  state='GAMEOVER';
+  document.getElementById('goReason').textContent=reason;
+  show('gameoverScreen');
+  sfx('womp');
+}
+
+// ---------- Render ----------
+function draw(){
+  ctx.fillStyle='#0b1020'; ctx.fillRect(0,0,W,H);
+  // background gradient
+  const g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#0b1020'); g.addColorStop(1,'#1a1f3a');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  if(state==='MENU'){ drawMenu(); return; }
+  if(state==='PAUSED'){ drawPaused(); return; }
+  if(state.startsWith('MISSION')){ drawMission(); }
+  // particles
+  particles.forEach(p=>{ ctx.globalAlpha=Math.max(0,p.life); ctx.fillStyle=p.color; ctx.beginPath(); ctx.arc(p.x,p.y,3,0,Math.PI*2); ctx.fill(); });
+  ctx.globalAlpha=1;
+  // floats
+  floats.forEach(f=>{ ctx.globalAlpha=Math.max(0,f.life); ctx.fillStyle=f.color; ctx.font='bold 16px sans-serif'; ctx.textAlign='center'; ctx.fillText(f.text,f.x,f.y); });
+  ctx.globalAlpha=1;
+  // dialog
+  if(dialogTimer>0){ /* already DOM */ }
+}
+
+function drawMenu(){
+  ctx.fillStyle='#ffd700'; ctx.font='bold 40px sans-serif'; ctx.textAlign='center'; ctx.fillText('عملية إسطنبول ✈️',W/2,120);
+  ctx.fillStyle='#00f5ff'; ctx.font='18px sans-serif'; ctx.fillText('وا القرع، وقت الزراعة وصل!',W/2,160);
+  // animated plane
+  const t=Date.now()/1000;
+  ctx.fillStyle='#fff'; ctx.fillRect(100+t*60%W,200,60,20);
+  ctx.fillStyle='#00f5ff'; ctx.fillText('✈️',100+t*60%W+30,215);
+  // bald silhouette sparkle
+  ctx.fillStyle='#ffe0bd'; ctx.beginPath(); ctx.arc(W/2,320,40,0,Math.PI*2); ctx.fill();
+  for(let i=0;i<6;i++){ const a=t+i; ctx.fillStyle='rgba(255,215,0,0.6)'; ctx.beginPath(); ctx.arc(W/2+Math.cos(a)*50,320+Math.sin(a)*50,3,0,Math.PI*2); ctx.fill(); }
+}
+
+function drawPaused(){
+  ctx.fillStyle='rgba(0,0,0,0.6)'; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#fff'; ctx.font='bold 32px sans-serif'; ctx.textAlign='center'; ctx.fillText('متوقف',W/2,H/2);
+}
+
+function drawMission(){
+  if(mission===1) drawM1();
+  if(mission===2) drawM2();
+  if(mission===3) drawM3();
+  drawPlayer();
+}
+
+function drawPlayer(){
+  // body
+  ctx.fillStyle='#4a90d9'; ctx.fillRect(player.x-12,player.y-8,24,24);
+  // head position with slight walk offset
+  const headX = player.x + (player.animFrame ? (player.dir*3) : 0);
+  const headY = player.y - 16;
+  // head (bald shiny) with glow when shining
+  const headGrad = ctx.createRadialGradient(headX, headY-6, 0, headX, headY, 14);
+  headGrad.addColorStop(0, player.shine>30 ? '#ffd700' : '#ffe0bd');
+  headGrad.addColorStop(1, player.shine>30 ? '#ff8c00' : '#ffe0bd');
+  ctx.fillStyle = headGrad;
+  ctx.beginPath(); ctx.arc(headX, headY, 14, 0, Math.PI*2); ctx.fill();
+  // shine sparkles if head is shiny
+  if(!inventory.cap && player.shine>20){
+    const sparkX = headX + (Math.random()-0.5)*8;
+    const sparkY = headY + (Math.random()-0.5)*8;
+    ctx.fillStyle='rgba(255,255,255,0.9)'; ctx.beginPath(); ctx.arc(sparkX, sparkY, 2+Math.random()*3, 0, Math.PI*2); ctx.fill();
+  }
+  // cap if equipped
+  if(inventory.cap){
+    ctx.fillStyle='#333'; ctx.fillRect(headX-14, headY-28, 28, 10);
+  }
+  // invuln flash
+  if(player.invuln>0){
+    ctx.strokeStyle='#ff4d6d'; ctx.lineWidth=2; ctx.strokeRect(headX-16, headY-20, 32, 40);
+  }
+  // stamina bar
+  ctx.fillStyle='rgba(0,0,0,0.4)'; ctx.fillRect(headX-20, player.y+18, 40, 4);
+  ctx.fillStyle='#00f5ff'; ctx.fillRect(headX-20, player.y+18, 40*(player.stamina/player.maxStamina), 4);
+}
+
+function drawM1(){
+  // street
+  ctx.fillStyle='#2a2f45'; ctx.fillRect(0,0,W,H);
+  // shaded zones
+  ctx.fillStyle='rgba(0,0,0,0.35)'; ctx.fillRect(0,260,200,120); ctx.fillRect(400,100,200,120);
+  // lamps
+  [[300,100],[500,400]].forEach(l=>{ ctx.fillStyle='#ffd700'; ctx.beginPath(); ctx.arc(l[0],l[1],6,0,Math.PI*2); ctx.fill(); ctx.strokeStyle='rgba(255,215,0,0.3)'; ctx.beginPath(); ctx.arc(l[0],l[1],60,0,Math.PI*2); ctx.stroke(); });
+  // taxi exit
+  ctx.fillStyle='#00f5ff'; ctx.fillRect(700,280,60,40); ctx.fillStyle='#000'; ctx.font='10px sans-serif'; ctx.fillText('طاكسي',715,305);
+  // items
+  items.forEach(it=>{
+    if(it.taken) return;
+    if(it.type==='passport'){ ctx.fillStyle='#ffd700'; ctx.fillRect(it.x-10,it.y-6,20,12); }
+    if(it.type==='coin'){ ctx.fillStyle='#ffd700'; ctx.beginPath(); ctx.arc(it.x,it.y,6,0,Math.PI*2); ctx.fill(); }
+  });
+  // npcs
+  npcs.forEach(n=>{
+    if(n.type==='friend'){
+      ctx.fillStyle='#ff8c00'; ctx.fillRect(n.x-10,n.y-10,20,20);
+      // vision cone
+      ctx.fillStyle='rgba(255,0,0,0.15)'; ctx.beginPath(); ctx.moveTo(n.x,n.y); ctx.arc(n.x,n.y,90,-0.6,0.6); ctx.closePath(); ctx.fill();
+    }
+    if(n.type==='shop'){
+      ctx.fillStyle='#00f5ff'; ctx.fillRect(n.x-12,n.y-12,24,24); ctx.fillStyle='#000'; ctx.font='9px sans-serif'; ctx.fillText('حانوت',n.x-12,n.y+20);
+    }
+  });
+}
+
+function drawM2(){
+  // sunset gradient
+  const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#ff8c00'); g.addColorStop(1,'#4a1a00'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  // ground
+  ctx.fillStyle='#3a2a1a'; ctx.fillRect(0,540,W,60);
+  // progress bar top
+  ctx.fillStyle='rgba(0,0,0,0.5)'; ctx.fillRect(100,20,600,12);
+  ctx.fillStyle='#ffd700'; ctx.fillRect(100,20,600*(cash/ticketGoal),12);
+  ctx.fillStyle='#fff'; ctx.font='12px sans-serif'; ctx.textAlign='left'; ctx.fillText('التذكرة: '+cash+'/'+ticketGoal+' DH',100,50);
+  ctx.fillText('Combo x'+combo.toFixed(1),600,50);
+  ctx.fillText('الوقت: '+Math.ceil(timer),100,70);
+  // items
+  m2ItemsArr.forEach(it=>{
+    if(it.type==='cash'){ ctx.fillStyle='#ffd700'; ctx.fillRect(it.x-8,it.y-8,16,16); }
+    if(it.type==='gag'){ ctx.fillStyle='#00f5ff'; ctx.fillRect(it.x-8,it.y-8,16,16); }
+    if(it.type==='hazard'){ ctx.fillStyle='#ff4d6d'; ctx.beginPath(); ctx.arc(it.x,it.y,8,0,Math.PI*2); ctx.fill(); }
+    if(it.type==='flash'){ ctx.fillStyle='#fff'; ctx.fillRect(it.x-10,it.y-10,20,20); }
+  });
+  // player fixed y
+  player.y=520;
+}
+
+function drawM3(){
+  ctx.fillStyle='#1a2035'; ctx.fillRect(0,0,W,H);
+  // lights
+  const lights=[{x:200+Math.sin(Date.now()/1000)*80,y:150,r:70},{x:500+Math.cos(Date.now()/1200)*100,y:250,r:80},{x:700,y:400,r:60}];
+  lights.forEach(l=>{
+    ctx.fillStyle='rgba(255,255,200,0.12)'; ctx.beginPath(); ctx.arc(l.x,l.y,l.r,0,Math.PI*2); ctx.fill();
+  });
+  // hiding spots
+  items.forEach(it=>{
+    if(it.taken) return;
+    ctx.fillStyle='#2d5a27'; 
+    if(it.type==='plant') ctx.fillRect(it.x-15,it.y-20,30,40);
+    if(it.type==='cart') ctx.fillStyle='#888'; ctx.fillRect(it.x-20,it.y-10,40,20);
+    if(it.type==='pillar') ctx.fillStyle='#666'; ctx.fillRect(it.x-8,it.y-30,16,60);
+    if(it.type==='comb'){ ctx.fillStyle='#ffd700'; ctx.fillRect(it.x-8,it.y-4,16,8); }
+  });
+  // guard
+  const g=npcs[0]; ctx.fillStyle='#ff4d6d'; ctx.fillRect(g.x-12,g.y-12,24,24);
+  // gate
+  ctx.fillStyle='#00f5ff'; ctx.fillRect(760,260,30,80); ctx.fillStyle='#000'; ctx.font='9px sans-serif'; ctx.fillText('بوابة',762,300);
+  ctx.fillText('إسطنبول',762,312);
+  // alert meter
+  ctx.fillStyle='rgba(0,0,0,0.5)'; ctx.fillRect(10,10,120,10);
+  ctx.fillStyle='#ff4d6d'; ctx.fillRect(10,10,120*(mission3.alert/100),10);
+  ctx.fillStyle='#fff'; ctx.font='10px sans-serif'; ctx.fillText('التنبيه',10,32);
+}
+
+// ---------- Main Loop ----------
+function loop(ts){
+  if(!lastTime) lastTime=ts;
+  const dt=Math.min(0.033,(ts-lastTime)/1000);
+  lastTime=ts;
+  if(!paused) update(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+// show menu initially
+show('menuScreen');
+</script>
+</body>
+</html>
