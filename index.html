@@ -296,7 +296,7 @@ function init3D(){
     road.rotation.x=-Math.PI/2; road.position.y=0; scene.add(road);
     const bcolors=[0xd9c7a3,0xc9b28a,0xb8a07a,0xd0d0d0,0xbfa98a];
     for(let i=0;i<10;i++){
-      const side=i<5?-1:1, bx=side*430, bz=-300+((i%5)*150), h=55+((i*17)%60);
+      const side=i<5?-1:1, bx=side*600, bz=-320+((i%5)*80), h=55+((i*17)%60);
       addBox(scene,bx,h/2,bz,80,h,70,bcolors[i%bcolors.length]);
       addBox(scene,bx,h+10,bz,60,20,50,0x8a7a60);
     }
