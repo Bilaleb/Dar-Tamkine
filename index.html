@@ -288,7 +288,7 @@ const TextureFactory={
   asphalt(){
     if(this._c.asphalt) return this._c.asphalt;
     const s=512,c=this._canvas(s),x=c.getContext('2d');
-    x.fillStyle='#2b2e33'; x.fillRect(0,0,s,s);
+    x.fillStyle='#3d434b'; x.fillRect(0,0,s,s);
     for(let i=0;i<14000;i++){ const v=40+Math.random()*45|0; x.fillStyle='rgba('+v+','+v+','+(v+4)+','+(0.25+Math.random()*0.4)+')'; const r=Math.random()*2+0.5; x.fillRect(Math.random()*s,Math.random()*s,r,r); }
     x.fillStyle='rgba(15,16,20,0.45)'; x.fillRect(s*0.28,0,s*0.12,s); x.fillRect(s*0.6,0,s*0.12,s);
     x.strokeStyle='rgba(230,230,230,0.7)'; x.lineWidth=5; x.setLineDash([34,30]); x.beginPath(); x.moveTo(s/2,0); x.lineTo(s/2,s); x.stroke(); x.setLineDash([]);
@@ -501,7 +501,7 @@ function init3D(){
     r.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
     r.setSize(800,600,false);
     r.toneMapping=THREE.ACESFilmicToneMapping;
-    r.toneMappingExposure=1.12;
+    r.toneMappingExposure=1.22;
     if('outputColorSpace' in r) r.outputColorSpace=THREE.SRGBColorSpace;
     r.shadowMap.enabled=true; r.shadowMap.type=THREE.PCFSoftShadowMap;
     r.domElement.id='c3d';
@@ -518,8 +518,9 @@ function init3D(){
     }));
     scene.add(sky);
     const cam=new THREE.PerspectiveCamera(60,4/3,1,4000);
-    scene.add(new THREE.HemisphereLight(0xffe4c4,0x444c5c,0.85));
-    const sun=new THREE.DirectionalLight(0xffd9a0,1.15);
+    scene.add(new THREE.HemisphereLight(0xffe4c4,0x444c5c,1.1));
+    scene.add(new THREE.AmbientLight(0xffffff,0.22));
+    const sun=new THREE.DirectionalLight(0xffd9a0,1.6);
     sun.position.set(180,300,120); sun.castShadow=true;
     const isMobile = Math.min(window.innerWidth,window.innerHeight)<520;
     sun.shadow.mapSize.set(isMobile?1024:2048,isMobile?1024:2048);
@@ -610,11 +611,11 @@ function render3D(){
   t3.dust.forEach(function(p){ if(p.life>0){ p.life-=dt; p.m.material.opacity=Math.max(0,p.life*0.6); p.m.scale.multiplyScalar(1+dt*1.5); if(p.life<=0) p.m.visible=false; } });
   if((Math.abs(player.vx)+Math.abs(player.vy))>150 && Math.random()<0.3) spawnDust3D(player.x,player.y);
   const leadX=px+(player.vx||0)*0.25, leadZ=pz+(player.vy||0)*0.25;
-  const targetX=px, targetY=250, targetZ=pz+310;
+  const targetX=px, targetY=175, targetZ=pz+215;
   const damp=1-Math.exp(-6*dt);
   t3.camPos.x+=(targetX-t3.camPos.x)*damp; t3.camPos.y+=(targetY-t3.camPos.y)*damp; t3.camPos.z+=(targetZ-t3.camPos.z)*damp;
   t3.cam.position.copy(t3.camPos);
-  t3.camLook.set(leadX,35,leadZ);
+  t3.camLook.set(leadX,28,leadZ);
   t3.cam.lookAt(t3.camLook);
   const wantFov=dashHeld?67:60; t3.cam.fov+=(wantFov-t3.cam.fov)*damp; t3.cam.updateProjectionMatrix();
   t3.sun.position.set(px+180,300,pz+120); t3.sun.target.position.set(px,0,pz);
