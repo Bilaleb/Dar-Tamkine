@@ -155,6 +155,7 @@
   <div class="dialog hidden" id="dialogBox"></div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script>
 // ---------- Audio ----------
 let audioCtx=null, muted=false;
@@ -251,11 +252,110 @@ function sizeCanvas(){
     if(maxH > vpH) maxH = vpH;
     canvas.style.maxHeight = Math.round(maxH) + 'px';
     canvas.style.maxWidth = Math.max(200, Math.round(vpW - 16)) + 'px';
+    if(three3D) resize3D();
   } catch(e) {}
 }
 window.addEventListener('resize', sizeCanvas);
 window.addEventListener('orientationchange', ()=>setTimeout(sizeCanvas,50));
 setTimeout(sizeCanvas, 0);
+
+// ---------- 3D low-poly world (Three.js) ----------
+let three3D=null, dynamicGroup=null, lastDyn=-1;
+function addBox(parent,x,y,z,w,h,d,color){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d), new THREE.MeshLambertMaterial({color}));
+  m.position.set(x,y,z); parent.add(m); return m;
+}
+function makePerson(bodyColor,skinColor){
+  const g=new THREE.Group();
+  addBox(g,0,24,0,18,26,12,bodyColor);
+  addBox(g,-11,24,0,5,22,5,bodyColor); addBox(g,11,24,0,5,22,5,bodyColor);
+  addBox(g,-5,7,0,7,14,7,0x2a2a3a); addBox(g,5,7,0,7,14,7,0x2a2a3a);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(8,10,8), new THREE.MeshLambertMaterial({color:skinColor}));
+  head.position.set(0,44,0); g.add(head);
+  return g;
+}
+function init3D(){
+  if(!window.THREE) return;
+  try{
+    const r=new THREE.WebGLRenderer({antialias:false});
+    r.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+    r.setSize(800,600,false);
+    r.domElement.id='c3d';
+    r.domElement.style.cssText='border-radius:12px;box-shadow:0 0 40px rgba(0,245,255,0.15);touch-action:none;display:block;';
+    canvas.parentNode.insertBefore(r.domElement, canvas);
+    canvas.style.display='none';
+    const scene=new THREE.Scene();
+    scene.background=new THREE.Color(0x9ec8f0);
+    scene.fog=new THREE.Fog(0x9ec8f0,900,1800);
+    const cam=new THREE.PerspectiveCamera(55,4/3,1,4000);
+    scene.add(new THREE.HemisphereLight(0xffffff,0x556677,1.0));
+    const sun=new THREE.DirectionalLight(0xffffff,0.9); sun.position.set(300,600,200); scene.add(sun);
+    const ground=new THREE.Mesh(new THREE.PlaneGeometry(1400,1200), new THREE.MeshLambertMaterial({color:0x6f8058}));
+    ground.rotation.x=-Math.PI/2; ground.position.y=-0.5; scene.add(ground);
+    const road=new THREE.Mesh(new THREE.PlaneGeometry(900,180), new THREE.MeshLambertMaterial({color:0x3a3f4a}));
+    road.rotation.x=-Math.PI/2; road.position.y=0; scene.add(road);
+    const bcolors=[0xd9c7a3,0xc9b28a,0xb8a07a,0xd0d0d0,0xbfa98a];
+    for(let i=0;i<10;i++){
+      const bx=-430+i*96, bz=(i%2?-260:260), h=90+((i*37)%120);
+      addBox(scene,bx,h/2,bz,80,h,70,bcolors[i%bcolors.length]);
+      addBox(scene,bx,h+10,bz,60,20,50,0x8a7a60);
+    }
+    addBox(scene,-300,30,120,70,60,60,0x00a0c0);
+    addBox(scene,300,30,120,70,60,60,0x00a0c0);
+    const taxi=new THREE.Group();
+    addBox(taxi,0,18,0,70,30,36,0xffd23f); addBox(taxi,0,36,0,36,16,30,0x2a2a2a);
+    taxi.position.set(260,0,0); scene.add(taxi);
+    const p=makePerson(0x2f6fd0,0xffe0bd); scene.add(p);
+    dynamicGroup=new THREE.Group(); scene.add(dynamicGroup);
+    three3D={r,scene,cam,p,taxi};
+    window.__THREE3D=three3D;
+    resize3D();
+    window.addEventListener('resize',resize3D);
+    window.addEventListener('orientationchange',()=>setTimeout(resize3D,60));
+  }catch(e){ console.warn('3D init failed',e); }
+}
+function resize3D(){
+  if(!three3D) return;
+  const maxH=canvas.style.maxHeight?parseInt(canvas.style.maxHeight):600;
+  const maxW=canvas.style.maxWidth?parseInt(canvas.style.maxWidth):800;
+  const h=Math.min(maxH,maxW*0.75), w=h/0.75;
+  three3D.r.domElement.style.width=w+'px'; three3D.r.domElement.style.height=h+'px';
+  three3D.r.setSize(w,h,false);
+  three3D.cam.aspect=w/h; three3D.cam.updateProjectionMatrix();
+}
+function rebuildDynamic3D(){
+  if(!three3D) return;
+  while(dynamicGroup.children.length) dynamicGroup.remove(dynamicGroup.children[0]);
+  npcs.forEach(n=>{
+    const col=n.type==='shop'?0x00c0e0:(n.type==='friend'?0xd06020:0x888888);
+    const m=makePerson(col,0xe0b090);
+    m.position.set(n.x-400,0,n.y-300); m.scale.set(1.2,1.2,1.2);
+    dynamicGroup.add(m); n._mesh=m;
+  });
+  items.forEach(it=>{
+    if(it.taken) return;
+    let m;
+    if(it.type==='coin'||it.type==='cash'){ m=new THREE.Mesh(new THREE.CylinderGeometry(6,6,4,10), new THREE.MeshLambertMaterial({color:0xffd700})); m.position.set(it.x-400,14,it.y-300); m.rotation.z=Math.PI/2; }
+    else { m=new THREE.Mesh(new THREE.BoxGeometry(16,12,8), new THREE.MeshLambertMaterial({color:0xffd700})); m.position.set(it.x-400,10,it.y-300); }
+    dynamicGroup.add(m); it._mesh=m;
+  });
+  lastDyn=npcs.length+items.length;
+}
+function render3D(){
+  if(!three3D) return;
+  const t3=three3D;
+  const total=npcs.length+items.length;
+  if(total!==lastDyn) rebuildDynamic3D();
+  t3.p.position.set(player.x-400,0,player.y-300);
+  t3.p.rotation.y=player.dir>0?Math.PI/2:-Math.PI/2;
+  t3.p.rotation.z=player.animFrame?0.05:0;
+  npcs.forEach(n=>{ if(n._mesh){ n._mesh.position.set(n.x-400,0,n.y-300); n._mesh.rotation.y=n.facing||0; } });
+  const cx=player.x-400, cz=player.y-300;
+  t3.cam.position.set(cx,230,cz+260);
+  t3.cam.lookAt(cx,20,cz);
+  t3.r.render(t3.scene,t3.cam);
+}
+init3D();
 const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let state='MENU';
 let lastTime=0;
@@ -897,6 +997,7 @@ function triggerGameOver(reason){
 
 // ---------- Render ----------
 function draw(){
+  if(window.__THREE3D){ render3D(); return; }
   ctx.fillStyle='#0b1020'; ctx.fillRect(0,0,W,H);
   // background gradient
   const g=ctx.createLinearGradient(0,0,0,H);
