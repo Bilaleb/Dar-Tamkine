@@ -1866,7 +1866,7 @@ function owSetupMission1(){
 function owSetupMission2(){
   owResetWorldState();
   state='MISSION_2'; mission=2; resetPlayer(0,0); damageTaken=false; missionStartTime=Date.now();
-  cash=0; ticketGoal=5000; timer=Math.round(85*diffFactor().timer); combo=1; comboTimer=0; powerup=null;
+  cash=0; ticketGoal=5000; timer=Math.round(65*diffFactor().timer); combo=1; comboTimer=0; powerup=null;
   owSetPlayer(-555,-555, 0);
   const blocks=[[2,0],[3,0],[1,1],[2,1]];
   let idx=0; OW.bagList=[];
