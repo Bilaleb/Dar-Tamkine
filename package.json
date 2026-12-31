@@ -1,5 +1,12 @@
 {
+  "scripts": {
+    "test": "node scripts/check-game.mjs",
+    "balance": "node scripts/balance-test.mjs"
+  },
   "dependencies": {
     "jsdom": "^31.3.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1"
   }
 }

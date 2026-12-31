@@ -26,6 +26,7 @@
   .hud { position:absolute; top:8px; left:8px; right:8px; display:flex; gap:6px; justify-content:space-between; flex-wrap:wrap; pointer-events:none; }
   .card { background:var(--glass); backdrop-filter:blur(8px); border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:6px 10px; font-size:12px; pointer-events:auto; }
   .hud-left,.hud-right { display:flex; gap:8px; flex-wrap:wrap; }
+  .hud button { pointer-events:auto; }
   .btn { background:linear-gradient(135deg,#00f5ff,#0066ff); border:none; color:#001; padding:6px 10px; border-radius:8px; font-weight:bold; cursor:pointer; }
   .btn.red { background:linear-gradient(135deg,#ff4d6d,#b00020); color:#fff; }
   .btn.gold { background:linear-gradient(135deg,#ffd700,#ff8c00); color:#000; }
@@ -62,6 +63,31 @@
   .act.honk { background:linear-gradient(135deg,#ffd700,#ff8c00); color:#001; }
   @media (max-width:400px){ .actions { gap:6px; } .act { width:56px; height:56px; font-size:11px; } }
   @media (max-height:500px){ #promptBox { bottom:96px; font-size:12px; padding:6px 10px; } .minimap-wrap { top:40px; } }
+  #c3d.fullbleed { position:absolute !important; inset:0; width:100vw !important; height:100dvh !important; max-width:none !important; max-height:none !important; border-radius:0 !important; box-shadow:none !important; z-index:1; }
+  .hud { z-index:14; } .minimap-wrap { z-index:12; } #promptBox { z-index:13; } .touch { z-index:15; } .dialog { z-index:16; } #skipTutorialBtn { z-index:22 !important; } .overlay { z-index:30; }
+  .pause-panel .qrow { display:flex; gap:8px; justify-content:center; margin:6px 0 10px; }
+  .pause-panel .qbtn.on { outline:3px solid var(--gold); }
+  .fps-badge { font-size:11px; opacity:0.85; margin:4px 0 10px; }
+  /* Landscape phones: the 3D canvas fills the viewport behind translucent floating touch controls */
+  @media (orientation: landscape) and (max-height: 500px) {
+    .hud { top: max(4px, env(safe-area-inset-top)); left: max(6px, env(safe-area-inset-left)); right: max(6px, env(safe-area-inset-right)); gap:4px; }
+    .hud-left, .hud-right { gap:4px; }
+    .hud .card { font-size:10px; padding:2px 6px; }
+    .hud .card .bar { width:52px; }
+    #shineCard { display:none; }
+    .hud .btn { padding:4px 8px; }
+    .minimap-wrap { top: max(40px, calc(env(safe-area-inset-top) + 36px)); right: max(6px, env(safe-area-inset-right)); width:88px; height:88px; border-radius:10px; opacity:0.92; }
+    .touch { bottom: max(6px, env(safe-area-inset-bottom)); padding: 0 max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left)); }
+    .dpad { width:132px; height:132px; opacity:0.78; }
+    .dpad button { width:44px; height:44px; font-size:17px; background:rgba(10,16,32,0.42); border:1px solid rgba(255,255,255,0.22); }
+    .dpad .up{top:0;left:44px;} .dpad .down{bottom:0;left:44px;} .dpad .left{top:44px;left:0;} .dpad .right{top:44px;right:0;}
+    .act { width:56px; height:56px; opacity:0.82; }
+    .act.dash { background:linear-gradient(135deg, rgba(255,140,0,0.72), rgba(255,77,109,0.68)); }
+    .act.action { background:linear-gradient(135deg, rgba(0,245,255,0.72), rgba(0,102,255,0.68)); }
+    .act.honk { background:linear-gradient(135deg, rgba(255,215,0,0.74), rgba(255,140,0,0.7)); }
+    .dialog { bottom: max(84px, calc(env(safe-area-inset-bottom) + 78px)); font-size:12px; padding:6px 10px; max-width:70vw; }
+    #promptBox { bottom: max(70px, calc(env(safe-area-inset-bottom) + 64px)); font-size:11px; padding:4px 10px; }
+  }
   @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
   @media (prefers-contrast: more) { .card,.panel,.dialog { border-width:2px; } .btn { outline:2px solid #fff; } }
 </style>
@@ -78,6 +104,7 @@
     <div class="hud-right">
       <div class="card" id="cashCard">الفلوس: 0 DH</div>
       <div class="card" id="powerCard">قوة: —</div>
+      <button class="btn" id="fsBtn" aria-label="Fullscreen">⛶</button>
       <button class="btn" id="soundBtn" aria-label="Sound">🔊</button>
       <button class="btn" id="pauseBtn" aria-label="Pause">⏸</button>
     </div>
@@ -163,6 +190,19 @@
       <button class="btn gold" id="replayBtn">عاود اللعب</button>
     </div>
   </div>
+  <div class="overlay hidden" id="pauseMenu">
+    <div class="panel pause-panel">
+      <div class="title" id="pauseTitle">⏸ متوقف</div>
+      <div style="font-size:12px;margin:8px 0 2px;"><span id="qualityLabel">الجودة:</span></div>
+      <div class="qrow">
+        <button class="btn qbtn" id="qAutoBtn">تلقائي</button>
+        <button class="btn qbtn" id="qHighBtn">عالية</button>
+        <button class="btn qbtn" id="qLowBtn">منخفضة</button>
+      </div>
+      <div class="fps-badge" id="fpsBadge">FPS: —</div>
+      <button class="btn gold" id="resumeBtn">كمل</button>
+    </div>
+  </div>
   <button id="skipTutorialBtn" class="btn hidden" style="position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:20;">تخطي / Skip</button>
   <div class="dialog hidden" id="dialogBox"></div>
 </div>
@@ -193,12 +233,33 @@ function sfx(name){
   }
 }
 
-// ---------- Ambient city bed ----------
-let ambientSrc=null, ambientGain=null;
+// ---------- Ambient city bed (procedural, zero files: soft filtered wind + distant street hum) ----------
+let ambientSrc=null, ambientGain=null, ambientHum=null, ambientHumGain=null, ambientStarted=false;
+function ambientActiveGain(){ return (muted || (typeof document!=='undefined' && document.hidden)) ? 0 : 0.022; }
+function refreshAmbient(){ try{ const v=ambientActiveGain(); if(ambientGain) ambientGain.gain.value=v; if(ambientHumGain) ambientHumGain.gain.value=v*0.8; }catch(e){} }
 function startAmbient(){
-  if(ambientSrc) { if(ambientGain) ambientGain.gain.value = muted?0:0.03; return; }
-  try{ ensureAudio(); if(!audioCtx) return; const sr=audioCtx.sampleRate, buf=audioCtx.createBuffer(1,sr*2,sr), d=buf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*0.18; const src=audioCtx.createBufferSource(); src.buffer=buf; src.loop=true; const f=audioCtx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=420; const g=audioCtx.createGain(); g.gain.value=muted?0:0.03; src.connect(f); f.connect(g); g.connect(audioCtx.destination); src.start(); ambientSrc=src; ambientGain=g; }catch(e){}
+  if(ambientStarted){ refreshAmbient(); return; }
+  try{
+    ensureAudio(); if(!audioCtx) return;
+    const sr=audioCtx.sampleRate, buf=audioCtx.createBuffer(1,sr*2,sr), d=buf.getChannelData(0);
+    for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*0.14;
+    const src=audioCtx.createBufferSource(); src.buffer=buf; src.loop=true;
+    const f=audioCtx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=340; f.Q.value=0.6;
+    const f2=audioCtx.createBiquadFilter(); f2.type='bandpass'; f2.frequency.value=520; f2.Q.value=0.4;
+    const g=audioCtx.createGain(); g.gain.value=ambientActiveGain();
+    src.connect(f); f.connect(f2); f2.connect(g); g.connect(audioCtx.destination); src.start();
+    // distant street hum: two soft low oscillators through a lowpass
+    const hum=audioCtx.createOscillator(); hum.type='sine'; hum.frequency.value=58;
+    const hum2=audioCtx.createOscillator(); hum2.type='triangle'; hum2.frequency.value=87;
+    const hf=audioCtx.createBiquadFilter(); hf.type='lowpass'; hf.frequency.value=160;
+    const hg=audioCtx.createGain(); hg.gain.value=ambientActiveGain()*0.8;
+    hum.connect(hf); hum2.connect(hf); hf.connect(hg); hg.connect(audioCtx.destination); hum.start(); hum2.start();
+    ambientSrc=src; ambientGain=g; ambientHum=hum; ambientHumGain=hg; ambientStarted=true;
+  }catch(e){}
 }
+// audio only starts after the first user interaction (browser autoplay rules)
+window.addEventListener('pointerdown', function(){ if(!ambientStarted){ ensureAudio(); startAmbient(); if(audioCtx && audioCtx.state==='suspended'){ try{ audioCtx.resume(); }catch(e){} } } }, {once:true, passive:true});
+window.addEventListener('keydown', function(){ if(!ambientStarted){ ensureAudio(); startAmbient(); if(audioCtx && audioCtx.state==='suspended'){ try{ audioCtx.resume(); }catch(e){} } } }, {once:true});
 
 // ---------- Cloud Save ----------
 const CLOUD_SAVE_URL = '';
@@ -1339,11 +1400,17 @@ function buildAirport(root, batch, decals, pools){
   [-40,-120,-200,-290].forEach(function(px){ addBox(pivot, px, 0, 0, 34, 8, 8, 0xc0392b); });
   addBox(pivot, -180, 0, 0, 360, 2, 8, 0x2a2d31).castShadow=false;
   OW.gatePivot=pivot;
-  const ring=new THREE.Mesh(new THREE.RingGeometry(96,114,48), new THREE.MeshBasicMaterial({color:0x4dffb0,transparent:true,opacity:0.8,side:THREE.DoubleSide,depthWrite:false}));
+  const ring=new THREE.Mesh(new THREE.RingGeometry(96,128,56), new THREE.MeshBasicMaterial({color:0x4dffb0,transparent:true,opacity:0.9,side:THREE.DoubleSide,depthWrite:false}));
   ring.rotation.x=-Math.PI/2; ring.position.set(0,0.16,-2420); ring.renderOrder=3; root.add(ring);
-  const disc=new THREE.Mesh(new THREE.CircleGeometry(96,40), new THREE.MeshBasicMaterial({color:0x35e39a,transparent:true,opacity:0.2,depthWrite:false}));
+  const disc=new THREE.Mesh(new THREE.CircleGeometry(96,40), new THREE.MeshBasicMaterial({color:0x35e39a,transparent:true,opacity:0.28,depthWrite:false}));
   disc.rotation.x=-Math.PI/2; disc.position.set(0,0.14,-2420); disc.renderOrder=3; root.add(disc);
-  OW.gateRing=ring; OW.gateDisc=disc;
+  // inner safe-zone ring so the drop-off radius reads clearly from the road
+  const ring2=new THREE.Mesh(new THREE.RingGeometry(236,264,64), new THREE.MeshBasicMaterial({color:0x4dffb0,transparent:true,opacity:0.42,side:THREE.DoubleSide,depthWrite:false}));
+  ring2.rotation.x=-Math.PI/2; ring2.position.set(0,0.12,-2420); ring2.renderOrder=3; root.add(ring2);
+  // tall pulsing extraction beam above the gate
+  const gbeam=new THREE.Mesh(new THREE.CylinderGeometry(54,150,2600,12,1,true), new THREE.MeshBasicMaterial({map:TextureFactory.beam(),color:0x4dffb0,transparent:true,opacity:0.3,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
+  gbeam.position.set(0,1300,-2420); gbeam.visible=false; root.add(gbeam);
+  OW.gateRing=ring; OW.gateDisc=disc; OW.gateRing2=ring2; OW.gateBeam=gbeam;
   for(let cx=-100; cx<=100; cx+=28) batch.box(cx, 0.09, -2420, 16, 0.5, 96, 0xe6e0d0);
   // forecourt dressing: palms, planters, benches, luggage carts, flag poles
   [-1,1].forEach(function(sd){
@@ -1379,8 +1446,11 @@ const OW = {
   mission1:{passport:false}, mission3:{alert:0,comb:false,combTaken:false,alertMsgT:0},
   walkSpeed:140, capSkin:null, capOwned:[], vehPaintIdx:0, menuT:0, camMode:'menu',
   engine:null, popped:[], sparks:[], puffs:[], dust:null, dustArr:null,
-  gateOpen:0, _budget:0, _prevHadPassport:false
+  gateOpen:0, _budget:0, _prevHadPassport:false,
+  coinBase:[], gateBeam:null, gateSign:null, roastLog:[], dailyMod:null,
+  perf:{tier:2, auto:true, acc:0, frames:0, avg:60, lowT:0, highT:0, cool:0, warm:2}
 };
+function owLandscapePhone(){ try{ return window.matchMedia('(orientation: landscape) and (max-height: 500px)').matches; }catch(e){ return false; } }
 function owActive(){ return !!three3D; }
 function groundAt(x,z){
   if(z < -OWW.HALF){
@@ -1537,6 +1607,7 @@ function owPedsSetup(){
 }
 function owCoinsSetup(){
   const spots=OW.coinSpots.slice();
+  OW.coinBase=spots.map(function(s){ return {x:s.x, z:s.z}; });
   const N=spots.length;
   if(!GEO_CACHE.coinGeo){ const cg=new THREE.CylinderGeometry(16,16,6,20); cg.rotateZ(Math.PI/2); GEO_CACHE.coinGeo=cg; }
   const coinMat=new THREE.MeshStandardMaterial({map:TextureFactory.coin(),color:0xffffff,metalness:0.55,roughness:0.3,emissive:0x7a5200,emissiveIntensity:0.6});
@@ -1669,7 +1740,9 @@ function init3D(){
     sun.shadow.camera.near=120; sun.shadow.camera.far=2600; sun.shadow.bias=-0.0005; sun.shadow.normalBias=1.8;
     sun.shadow.camera.updateProjectionMatrix();
     sun.castShadow=true; scene.add(sun); scene.add(sun.target);
+    const shadowBase=isMobile?1024:2048;
     three3D={ r:r, scene:scene, cam:cam, sun:sun, sky:sky, last:0, camPos:new THREE.Vector3(), camLook:new THREE.Vector3(), snap:true,
+      shadowBase:shadowBase, fogBase:0.00024,
       matAlert:new THREE.SpriteMaterial({map:TextureFactory.badge('!','#e02b20'),transparent:true,depthWrite:false}),
       matSus:new THREE.SpriteMaterial({map:TextureFactory.badge('?','#e08a12'),transparent:true,depthWrite:false}),
       lampLights:[], gateLight:null, playerRig:null };
@@ -1721,6 +1794,16 @@ function resize3D(){
   if(!three3D) return;
   const maxH=canvas.style.maxHeight?parseInt(canvas.style.maxHeight):600;
   const maxW=canvas.style.maxWidth?parseInt(canvas.style.maxWidth):800;
+  // landscape phones: the 3D canvas fills the whole viewport behind the floating touch controls
+  if(owLandscapePhone()){
+    const vw=Math.round(window.innerWidth||844), vh=Math.round(window.innerHeight||390);
+    const el=three3D.r.domElement;
+    if(el){ el.classList.add('fullbleed'); el.style.width=''; el.style.height=''; }
+    three3D.r.setSize(vw,vh,false);
+    three3D.cam.aspect=vw/vh; three3D.cam.updateProjectionMatrix();
+    return;
+  }
+  three3D.r.domElement.classList.remove('fullbleed');
   // portrait phones get a taller view; landscape keeps a wide 16:10 view
   const AR=(maxH>maxW)?0.8:1.6;
   let w=Math.min(maxW, maxH*AR), h=w/AR;
@@ -1733,23 +1816,57 @@ function resize3D(){
 
 // ---------- Open-world gameplay: audio, missions, driving, rendering, minimap ----------
 function turnToward(cur,target,maxStep){ let d=((target-cur+Math.PI*3)%(Math.PI*2))-Math.PI; if(Math.abs(d)<=maxStep) return target; return cur+Math.sign(d)*maxStep; }
+function owDailyRng(seed){
+  let s=((seed>>>0)||1);
+  return function(){ s=(Math.imul(s,1664525)+1013904223)>>>0; return s/4294967296; };
+}
+// Respawn collected 3D coins (reuses the same InstancedMesh: zero new meshes, zero leaks).
+// With a seed (Daily Run), coin spots are jittered deterministically from the date seed.
+function respawnCoins(seed){
+  if(!three3D || !OW.coins || !OW.coins.length) return 0;
+  const rng=seed?owDailyRng(seed):null;
+  for(let i=0;i<OW.coins.length;i++){
+    const c=OW.coins[i], base=OW.coinBase[i]||c;
+    let x=base.x, z=base.z;
+    if(rng){
+      const nx=base.x+(rng()-0.5)*260, nz=base.z+(rng()-0.5)*260;
+      const col=resolveCircle(nx,nz,26);
+      if(Math.abs(col.x-nx)<1 && Math.abs(col.z-nz)<1 && Math.abs(groundAt(nx,nz)-groundAt(base.x,base.z))<1){ x=nx; z=nz; }
+    }
+    c.x=x; c.z=z; c.y=groundAt(x,z)+46; c.taken=false;
+  }
+  OW.totalCoins=0;
+  if(OW.coinIM){ OW.coinIM.count=OW.coins.length; OW.coinIM.instanceMatrix.needsUpdate=true; }
+  return OW.coins.length;
+}
+function ensureGateSign(){
+  if(!three3D || OW.gateSign) return;
+  try{
+    const mat=new THREE.SpriteMaterial({map:TextureFactory.popup('⬇ '+t('owObjGate'),'#6dffc6'),transparent:true,depthWrite:false,depthTest:false});
+    const s=new THREE.Sprite(mat); s.scale.set(360,90,1); s.position.set(0,372,-2420); s.visible=false; s.renderOrder=6;
+    three3D.scene.add(s); OW.gateSign=s;
+  }catch(e){}
+}
+function owParticleBudget(){ const tier=OW.perf?OW.perf.tier:2; let k=tier===0?0.45:(tier===1?0.75:1); if(REDUCED_MOTION) k*=0.5; return k; }
 function owCoinSound(mult){ const base=740*Math.pow(1.22,mult-1); tone(base,0.07,'sine',0.12); setTimeout(function(){ tone(base*1.25,0.08,'sine',0.11); },65); setTimeout(function(){ tone(base*1.6,0.1,'sine',0.1); },130); }
 function owStartEngine(){
   if(muted) return;
   try{
     ensureAudio(); if(!audioCtx || OW.engine) return;
-    const o=audioCtx.createOscillator(), o2=audioCtx.createOscillator(), g=audioCtx.createGain(), f=audioCtx.createBiquadFilter();
-    o.type='sawtooth'; o.frequency.value=52; o2.type='square'; o2.frequency.value=26; f.type='lowpass'; f.frequency.value=280; g.gain.value=0;
-    o.connect(f); o2.connect(f); f.connect(g); g.connect(audioCtx.destination); o.start(); o2.start();
+    const o=audioCtx.createOscillator(), o2=audioCtx.createOscillator(), g=audioCtx.createGain(), f=audioCtx.createBiquadFilter(), g2=audioCtx.createGain();
+    o.type='triangle'; o.frequency.value=38; o2.type='sawtooth'; o2.frequency.value=19; f.type='lowpass'; f.frequency.value=170; f.Q.value=0.7; g.gain.value=0; g2.gain.value=0.35;
+    o.connect(f); o2.connect(g2); g2.connect(f); f.connect(g); g.connect(audioCtx.destination); o.start(); o2.start();
     OW.engine={o:o,o2:o2,g:g,f:f};
   }catch(e){ OW.engine=null; }
 }
 function owUpdateEngine(speed){
   const e=OW.engine; if(!e) return;
   try{
-    const sp=Math.abs(speed), target=muted?0:(0.016+Math.min(0.045, sp*0.00006));
-    e.g.gain.value += (target-e.g.gain.value)*0.18;
-    const fr=46+sp*0.12; e.o.frequency.value=fr; e.o2.frequency.value=fr*0.5; e.f.frequency.value=260+sp*0.5;
+    const sp=Math.abs(speed), target=muted?0:(0.010+Math.min(0.028, sp*0.000045));
+    e.g.gain.value += (target-e.g.gain.value)*0.12;
+    const fr=38+sp*0.07;
+    e.o.frequency.value += (fr-e.o.frequency.value)*0.15; e.o2.frequency.value += (fr*0.5-e.o2.frequency.value)*0.15;
+    const fc=170+sp*0.32; e.f.frequency.value += (fc-e.f.frequency.value)*0.12;
   }catch(e2){}
 }
 function owStopEngine(){ const e=OW.engine; if(!e) return; try{ e.o.stop(); e.o2.stop(); }catch(e2){} OW.engine=null; }
@@ -1773,7 +1890,7 @@ function owPopup(text, x, y, z, color){
   p.life=1.15; p.max=1.15; p.s.position.set(x,y,z); p.s.visible=true; p.mat.opacity=1;
 }
 function owSparkle(x,y,z,n,color){
-  let made=0;
+  let made=0; n=Math.max(1,Math.round(n*owParticleBudget()));
   for(let i=0;i<OW.sparks.length && made<n;i++){
     const p=OW.sparks[i]; if(p.life>0) continue;
     p.life=p.max=0.45+Math.random()*0.25; p.x=x; p.y=y; p.z=z;
@@ -1783,7 +1900,7 @@ function owSparkle(x,y,z,n,color){
   }
 }
 function owPuff(x,y,z,n,size){
-  let made=0;
+  let made=0; n=Math.max(1,Math.round(n*owParticleBudget()));
   for(let i=0;i<OW.puffs.length && made<n;i++){
     const p=OW.puffs[i]; if(p.life>0) continue;
     p.life=p.max=0.55+Math.random()*0.3; p.x=x; p.y=y; p.z=z;
@@ -1802,7 +1919,7 @@ function owDamage(reason){
   damageTaken=true; player.dignity--; player.invuln=1.3;
   owSparkle(OW.px, groundAt(OW.px,OW.pz)+50, OW.pz, 6, 0xff4d6d);
   owPopup('- ♥', OW.px, groundAt(OW.px,OW.pz)+120, OW.pz, '#ff4d6d');
-  sfx('womp'); haptic('damage');
+  sfx('womp'); haptic('damage'); playRoast('caught');
   if(reason) setDialog(reason,2);
 }
 function owRefreshDriveUI(){
@@ -1853,7 +1970,8 @@ function owSetPlayer(x,z,face){
 function owSetupMission1(){
   owResetWorldState();
   state='MISSION_1'; mission=1; resetPlayer(0,0); damageTaken=false; missionStartTime=Date.now();
-  cash=0; timer=Math.round(150*diffFactor().timer); combo=1; comboTimer=0; powerup=null;
+  cash=0; timer=Math.round(MISSION_CONFIG.m1.time*diffFactor().timer); combo=1; comboTimer=0; powerup=null;
+  OW.dailyMod=null; respawnCoins(dailyRun?dailySeed:0);
   OW.mission1={passport:false};
   owSetPlayer(-1665,-1110, Math.PI/2);
   OW.shop={x:-905, z:-905, idx:0};
@@ -1866,14 +1984,25 @@ function owSetupMission1(){
 function owSetupMission2(){
   owResetWorldState();
   state='MISSION_2'; mission=2; resetPlayer(0,0); damageTaken=false; missionStartTime=Date.now();
-  cash=0; ticketGoal=5000; timer=Math.round(65*diffFactor().timer); combo=1; comboTimer=0; powerup=null;
+  const cfg=MISSION_CONFIG.m2;
+  cash=0; ticketGoal=cfg.goal; timer=Math.round(cfg.time*diffFactor().timer); combo=1; comboTimer=0; powerup=null;
+  OW.dailyMod={id:'none', timerMul:1, valueMul:1};
+  let blocks=[[2,0],[3,0],[1,1],[2,1]];
+  let loc=[[0,-200,150],[0,0,200],[0,200,150],[-345,0,150],[345,0,200],[0,-345,150],[0,345,200],[-345,-190,150],[345,190,200],[-345,190,150]];
+  if(dailyRun){
+    const rng=owDailyRng((dailySeed||1)+13);
+    const mods=[{id:'calm',timerMul:1,valueMul:1},{id:'rich',timerMul:1,valueMul:1.2},{id:'rush',timerMul:0.92,valueMul:1.1}];
+    OW.dailyMod=mods[Math.floor(rng()*mods.length)];
+    const rot=Math.floor(rng()*4);
+    for(let k=0;k<rot;k++) loc=loc.map(function(l){ return [l[1],-l[0],l[2]]; });
+    timer=Math.round(cfg.time*diffFactor().timer*OW.dailyMod.timerMul);
+  }
+  respawnCoins(dailyRun?dailySeed:0);
   owSetPlayer(-555,-555, 0);
-  const blocks=[[2,0],[3,0],[1,1],[2,1]];
   let idx=0; OW.bagList=[];
   blocks.forEach(function(b){
     const bx=blockC(b[0]), bz=blockC(b[1]);
-    const loc=[[0,-200,150],[0,0,200],[0,200,150],[-345,0,150],[345,0,200],[0,-345,150],[0,345,200],[-345,-190,150],[345,190,200],[-345,190,150]];
-    loc.forEach(function(l){ OW.bagList.push({x:bx+l[0], z:bz+l[1], val:l[2], taken:false, ph:(idx++)*0.9}); });
+    loc.forEach(function(l){ OW.bagList.push({x:bx+l[0], z:bz+l[1], val:Math.round(l[2]*(OW.dailyMod?OW.dailyMod.valueMul:1)), taken:false, ph:(idx++)*0.9}); });
   });
   OW.bagIM.count=OW.bagList.length; OW._bagT=0; owUpdateBagObjective();
   setDialog(t('owM2Dialog'),3.6);
@@ -1883,9 +2012,14 @@ function owSetupMission3(){
   owResetWorldState();
   state='MISSION_3'; mission=3; resetPlayer(0,0); damageTaken=false; missionStartTime=Date.now();
   cash=0; timer=0; combo=1; comboTimer=0; powerup=null;
+  OW.dailyMod=null; respawnCoins(dailyRun?dailySeed:0);
   OW.mission3={alert:0, comb:false, combTaken:false, alertMsgT:0};
   mission3={stamp:false, alert:0};
+  // airport guards follow the difficulty multiplier (easy 0.7 / normal 1 / hard 1.3)
+  const npcMul=diffFactor().npc;
+  OW.peds.forEach(function(p){ if(p.kind==='guard' && p.zone==='airport'){ if(p.baseSpeed===undefined) p.baseSpeed=p.speed; p.speed=p.baseSpeed*npcMul; } });
   owSetPlayer(-1110,-555, Math.PI);
+  ensureGateSign();
   owMakePickup('plant', -860, -2028);
   owMakePickup('cart', -420, -2028);
   owMakePickup('pillar', 340, -2028);
@@ -1898,6 +2032,7 @@ function owStartTutorial(){
   owResetWorldState();
   mission=0; resetPlayer(0,0); damageTaken=false;
   state='TUTORIAL'; tutorialStep=1; tutorialDashTriggered=false;
+  OW.dailyMod=null; respawnCoins(dailyRun?dailySeed:0);
   owSetPlayer(-1665,-1110, Math.PI/2);
   OW.tutorial={step:1, target:{x:-1320,z:-1110}, taken:false, dummy:null};
   owSetObjective(-1320,-1110, 0x00e5ff);
@@ -2012,6 +2147,7 @@ function owWalk(dt, ix, iz, dash){
   OW.px=cx; OW.pz=cz;
   if(moving){ OW.face=turnToward(OW.face, Math.atan2(vx,vz), dt*10); OW.camYaw=turnToward(OW.camYaw, OW.face, dt*2.6); }
   OW.wasMoving=moving; OW.dashVis=dashVis;
+  if(dashVis && OW._chase) playRoast('dash_escape');
   if(dashVis && !REDUCED_MOTION && Math.random()<0.35) owPuff(OW.px, groundAt(OW.px,OW.pz)+8, OW.pz, 1, 46);
 }
 
@@ -2061,17 +2197,17 @@ function owCheckCoins(){
       const amt=10*mult; cash+=amt; OW.pendingSave+=amt;
       owCoinSound(mult);
       owPopup('+'+amt+' DH', c.x, c.y+16, c.z, mult>1?'#ffe066':'#ffd700');
-      owSparkle(c.x, c.y, c.z, 10, 0xffd766); haptic('coin');
+      owSparkle(c.x, c.y, c.z, 10, 0xffd766); haptic('coin'); playRoast('pickup');
     }
   }
 }
 function owLogicM1(dt){
-  const m1=OW.mission1;
+  const m1=OW.mission1; OW._chase=false;
   if(!m1.passport && OW.passport && !OW.passport.taken){
     const p=OW.passport, dx=OW.px-p.x, dz=OW.pz-p.z;
     if(dx*dx+dz*dz<74*74){
       p.taken=true; p.mesh.visible=false; m1.passport=true;
-      sfx('coin'); haptic('coin'); owSparkle(p.x, 70, p.z, 14, 0xffd700); owPopup(t('owObjPassport')+' ✓', p.x, 100, p.z, '#ffd700');
+      sfx('coin'); haptic('coin'); owSparkle(p.x, 70, p.z, 14, 0xffd700); owPopup(t('owObjPassport')+' ✓', p.x, 100, p.z, '#ffd700'); playRoast('pickup');
       setDialog(t('m1Passport'),2.6);
       owSetObjective(OW.exitTaxi.x, OW.exitTaxi.z, 0x35e3ff);
     }
@@ -2086,6 +2222,7 @@ function owLogicM1(dt){
       if(g.alert<=0){ g.alert=2.4; g.chasing=true; sfx('alert'); owl_roastPop(g); }
     }
     if(g.chasing){
+      OW._chase=true;
       const dx=OW.px-g.x, dz=OW.pz-g.z;
       if(dx*dx+dz*dz<52*52 && !(g.cool>0)){ g.cool=1.7; g.alert=0.6; owDamage(roast()); }
     }
@@ -2096,7 +2233,7 @@ function owLogicM1(dt){
   }
 }
 function owl_roastPop(g){
-  const line=roast(); owPopup('!', g.x, groundAt(g.x,g.z)+110, g.z, '#ff5a4a'); setDialog(line,1.8);
+  const line=roast(); playRoast('alert_spotted'); owPopup('!', g.x, groundAt(g.x,g.z)+110, g.z, '#ff5a4a'); setDialog(line,1.8);
 }
 function owUpdateBagObjective(){
   let best=null, bd=1e18; const px=OW.px, pz=OW.pz;
@@ -2113,11 +2250,11 @@ function owLogicM2(dt){
     const b=OW.bagList[i]; if(b.taken) continue;
     const dx=px-b.x, dz=pz-b.z;
     if(dx*dx+dz*dz<r2){
-      b.taken=true; took=true; OW.comboCount++; OW.comboTimer=4.5;
-      const mult=OW.comboCount>=6?3:(OW.comboCount>=3?2:1);
+      b.taken=true; took=true; OW.comboCount++; OW.comboTimer=MISSION_CONFIG.m2.comboWindow;
+      const mult=OW.comboCount>=MISSION_CONFIG.m2.combo3?3:(OW.comboCount>=MISSION_CONFIG.m2.combo2?2:1);
       const amt=b.val*mult; cash+=amt; OW.pendingSave+=Math.round(amt*0.25);
       owPopup('+'+amt+' DH', b.x, groundAt(b.x,b.z)+74, b.z, '#ffe066'); owSparkle(b.x, groundAt(b.x,b.z)+50, b.z, 12, 0xffd766);
-      owCoinSound(mult); haptic('coin');
+      owCoinSound(mult); haptic('coin'); playRoast('pickup');
     }
   }
   OW._bagT=(OW._bagT||0)-dt;
@@ -2137,8 +2274,14 @@ function owLogicM3(dt){
     if(!hidden && !atGate && inCone(g, px, pz, 340, 0.55)){ seen=true; g.hot=true; } else g.hot=false;
   }
   for(let i=0;i<OW.spots.length;i++){ const sp=OW.spots[i]; if(!hidden && !atGate && inCone(sp, px, pz, sp.range, sp.half)) seen=true; }
-  if(seen && !hasCap() && !hasCream()) m3.alert=Math.min(100, m3.alert+46*dt);
-  else m3.alert=Math.max(0, m3.alert-(hidden?36:(atGate?24:13))*dt);
+  const m3cfg=MISSION_CONFIG.m3;
+  if(seen && !hasCap() && !hasCream()){
+    if(m3.alert<=0 && !m3.seenMsg){ m3.seenMsg=1; playRoast('alert_spotted'); }
+    m3.alert=Math.min(100, m3.alert+m3cfg.alertRate*dt*diffFactor().npc);
+  } else {
+    if(m3.alert<=0) m3.seenMsg=0;
+    m3.alert=Math.max(0, m3.alert-(hidden?m3cfg.hideDecay:(atGate?m3cfg.safeDecay:m3cfg.alertDecay))*dt);
+  }
   if(m3.alert>80 && nearGuard<170*170){ if(!OW._m3cool || OW.time>OW._m3cool){ OW._m3cool=OW.time+3.4; owDamage(roast()); m3.alert=42; } }
   for(let i=0;i<OW.items.length;i++){
     const it=OW.items[i]; if(it.taken||it.type!=='comb') continue;
@@ -2151,15 +2294,20 @@ function owLogicM3(dt){
   if(hidden && m3.alert>0 && !OW._hideMsgT){ OW._hideMsgT=1; }
   const dx=px-0, dz=pz+2420, dr2=dx*dx+dz*dz;
   if(dr2<112*112){
-    if(m3.alert<=60 && !mission3.stamp){ mission3.stamp=true; m3.stamp=true; owFlushCash(true); transitionToVictory(); }
-    else if(m3.alert>60 && m3.alertMsgT<=0){ m3.alertMsgT=2.6; setDialog(t('m3AlertHigh'),2); }
+    if(m3.alert<=m3cfg.winAlert && !mission3.stamp){ mission3.stamp=true; m3.stamp=true; owFlushCash(true); transitionToVictory(); }
   }
+  // crisp hint when the player reaches the gate while the alert is still too high
+  if(dr2<420*420 && m3.alert>m3cfg.winAlert && m3.alertMsgT<=0){ m3.alertMsgT=2.6; setDialog(t('m3AlertHigh'),2); }
   if(m3.alertMsgT>0) m3.alertMsgT-=dt;
   mission3.alert=m3.alert;
 }
 
 // ---------- Main open-world update ----------
 function owUpdateMain(dt){
+  if(state.startsWith('MISSION')){
+    checkDailyReset();
+    OW._cpT=(OW._cpT||0)-dt; if(OW._cpT<=0){ OW._cpT=1.5; saveCheckpoint(); }
+  }
   if(dialogTimer>0){ dialogTimer-=dt; if(dialogTimer<=0) clearDialog(); }
   const inGame = state.startsWith('MISSION') || state==='TUTORIAL';
   let ix=0, iz=0;
@@ -2270,10 +2418,81 @@ function owCamBlocked(x,z){
   }
   return false;
 }
+// Target camera FOV. Reduced motion removes the speed / dash FOV kicks.
+function owWantFov(stateName, driving, spd, dashVis){
+  if(REDUCED_MOTION) return stateName==='MENU'?55:60;
+  if(stateName==='MENU') return 55;
+  if(driving) return 60+Math.min(11, spd*0.014);
+  return dashVis?67:60;
+}
+// ---------- Adaptive quality (tier 2 high / 1 medium / 0 low) ----------
+const OW_QUALITY={
+  2:{ pr:2,    shadows:true,  shadowMul:1,    fogMul:1,    far:11000 },
+  1:{ pr:1.25, shadows:true,  shadowMul:0.5,  fogMul:1.15, far:8800 },
+  0:{ pr:1,    shadows:false, shadowMul:0.25, fogMul:1.35, far:6800 }
+};
+function owApplyQuality(tier){
+  if(!three3D) return;
+  const p=OW.perf||(OW.perf={tier:2,auto:true,acc:0,frames:0,avg:60,lowT:0,highT:0,cool:0,warm:2});
+  tier=Math.max(0,Math.min(2,tier|0));
+  p.tier=tier;
+  try{
+    const q=OW_QUALITY[tier];
+    three3D.r.setPixelRatio(Math.min(window.devicePixelRatio||1, q.pr));
+    if(typeof resize3D==='function') resize3D();
+    const wantShadow=q.shadows && !REDUCED_MOTION;
+    if(three3D.r.shadowMap.enabled!==wantShadow){
+      three3D.r.shadowMap.enabled=wantShadow;
+      try{ three3D.scene.traverse(function(o){ if(o.isMesh && o.material){ const ms=Array.isArray(o.material)?o.material:[o.material]; for(let i=0;i<ms.length;i++){ if(ms[i]) ms[i].needsUpdate=true; } } }); }catch(e2){}
+    }
+    if(three3D.sun){
+      three3D.sun.castShadow=wantShadow;
+      const base=three3D.shadowBase||2048;
+      const sz=Math.max(512, Math.round(base*q.shadowMul));
+      if(three3D.sun.shadow.mapSize.x!==sz){
+        if(three3D.sun.shadow.map){ try{ three3D.sun.shadow.map.dispose(); }catch(e3){} three3D.sun.shadow.map=null; }
+        three3D.sun.shadow.mapSize.set(sz,sz);
+      }
+    }
+    if(three3D.scene && three3D.scene.fog) three3D.scene.fog.density=(three3D.fogBase||0.00024)*q.fogMul;
+    if(three3D.cam){ three3D.cam.far=q.far; three3D.cam.updateProjectionMatrix(); }
+  }catch(e){}
+}
+// One decision per ~2s FPS window. Hysteresis: downgrade once, then cooldown; upgrade only after 3 fast windows.
+function owPerfDecision(fps){
+  const perf=OW.perf; if(!perf) return 2;
+  if(!perf.auto) return perf.tier;
+  if(perf.warm>0){ perf.warm--; return perf.tier; }
+  if(perf.cool>0) return perf.tier;
+  if(fps<20){ if(perf.tier>0){ owApplyQuality(0); perf.cool=8; perf.highT=0; } return perf.tier; }
+  if(fps<28){ if(perf.tier===2){ owApplyQuality(1); perf.cool=6; perf.highT=0; } return perf.tier; }
+  if(fps>46){ perf.highT=(perf.highT||0)+1; if(perf.highT>=3 && perf.tier<2){ owApplyQuality(perf.tier+1); perf.highT=0; perf.cool=8; } }
+  else perf.highT=0;
+  return perf.tier;
+}
+function owSetQualityPref(mode){
+  const perf=OW.perf||(OW.perf={tier:2,auto:true,acc:0,frames:0,avg:60,lowT:0,highT:0,cool:0,warm:2});
+  mode=(mode==='high'||mode==='low')?mode:'auto';
+  perf.auto=(mode==='auto');
+  perf.acc=0; perf.frames=0; perf.cool=0; perf.highT=0; perf.warm=(mode==='auto')?2:0;
+  owApplyQuality(mode==='low'?0:2);
+  perf.lock=mode;
+  try{ const cs=CloudSave.get(); cs.quality=mode; CloudSave.set({quality:mode}); }catch(e){}
+  return mode;
+}
 function render3D(){
   if(!three3D) return;
   const t3=three3D, now=performance.now()/1000, dt=t3.last?Math.min(0.05,now-t3.last):0.016; t3.last=now;
   OW.time=now;
+  // FPS monitor: rolling ~2s windows, paused / hidden frames ignored
+  const perf=OW.perf||(OW.perf={tier:2,auto:true,acc:0,frames:0,avg:60,lowT:0,highT:0,cool:0,warm:2});
+  const rdt=Math.min(0.5, Math.max(0, now-(t3._pLast||now))); t3._pLast=now;
+  if(state==='PAUSED' || (typeof document!=='undefined' && document.hidden)){ perf.acc=0; perf.frames=0; perf.warm=Math.max(perf.warm||0,1); }
+  else if(rdt>0){
+    if(perf.cool>0) perf.cool=Math.max(0, perf.cool-rdt);
+    perf.acc+=rdt; perf.frames++;
+    if(perf.acc>=2){ const fps=perf.frames/perf.acc; perf.acc=0; perf.frames=0; perf.avg=fps; owPerfDecision(fps); }
+  }
   t3.sky.material.uniforms.uTime.value=now;
   owRenderPeds(dt, now);
   // ambient traffic on the outer avenue
@@ -2328,9 +2547,9 @@ function render3D(){
   }
   // waypoint beacon pulse
   if(OW.beacon && OW.beacon.visible){
-    const u=OW.beacon.userData; const s=1+Math.sin(now*3.2)*0.08;
-    u.ring.scale.set(s,s,1); u.ring.material.opacity=0.62+0.26*Math.sin(now*3.2); u.disc.material.opacity=0.14+0.06*Math.sin(now*3.2);
-    u.icon.material.rotation=now*0.8; u.beam.material.opacity=0.20+0.06*Math.sin(now*2.4);
+    const u=OW.beacon.userData; const pk=REDUCED_MOTION?0.25:1; const s=1+Math.sin(now*3.2)*0.08*pk;
+    u.ring.scale.set(s,s,1); u.ring.material.opacity=0.72+0.18*Math.sin(now*3.2)*pk; u.disc.material.opacity=0.15+0.05*Math.sin(now*3.2)*pk;
+    u.icon.material.rotation=REDUCED_MOTION?0:(now*0.8); u.beam.material.opacity=0.24+0.05*Math.sin(now*2.4)*pk;
   }
   // gate boom + extraction zone
   const inM3 = (mission===3 && state.startsWith('MISSION') && OW.mission3);
@@ -2338,10 +2557,15 @@ function render3D(){
   OW.gateOpen += (wantOpen-OW.gateOpen)*Math.min(1, dt*4);
   if(OW.gatePivot) OW.gatePivot.rotation.z = -1.18*OW.gateOpen;
   if(OW.gateRing){
-    const s=1+Math.sin(now*3.2)*0.06; OW.gateRing.scale.set(s,s,1); OW.gateRing.material.opacity=0.6+0.3*Math.sin(now*3.2);
+    const pk=REDUCED_MOTION?0.25:1;
+    const s=1+Math.sin(now*3.2)*0.06*pk; OW.gateRing.scale.set(s,s,1); OW.gateRing.material.opacity=0.78+0.18*Math.sin(now*3.2)*pk;
     const hot=inM3 && OW.mission3.alert>60; OW.gateRing.material.color.setHex(hot?0xff5a4a:0x4dffb0);
     OW.gateDisc.material.color.setHex(hot?0xff5a4a:0x35e39a);
-    if(t3.gateLight) t3.gateLight.intensity = inM3 ? 1.6+0.8*Math.sin(now*3.2) : 0.7;
+    if(OW.gateRing2){ OW.gateRing2.visible=!!inM3; OW.gateRing2.material.color.setHex(hot?0xff5a4a:0x4dffb0); OW.gateRing2.material.opacity=0.34+0.16*Math.sin(now*3.2+1)*pk; }
+    if(OW.gateBeam){ OW.gateBeam.visible=!!inM3; if(inM3){ OW.gateBeam.material.color.setHex(hot?0xff5a4a:0x4dffb0); OW.gateBeam.material.opacity=0.26+0.12*Math.sin(now*2.2)*pk; } }
+    if(inM3 && !OW.gateSign) ensureGateSign();
+    if(OW.gateSign){ OW.gateSign.visible=!!inM3; if(inM3){ OW.gateSign.position.y=372+Math.sin(now*2.4)*10*pk; OW.gateSign.material.opacity=0.85+0.15*Math.sin(now*3.2)*pk; } }
+    if(t3.gateLight) t3.gateLight.intensity = inM3 ? 1.6+0.8*Math.sin(now*3.2)*pk : 0.7;
   }
   // pooled particles
   for(let i=0;i<OW.popped.length;i++){ const p=OW.popped[i]; if(p.life<=0) continue; p.life-=dt; p.s.position.y += 78*dt; const k=Math.max(0,p.life/p.max); p.mat.opacity=Math.min(1,k*1.6); if(p.life<=0) p.s.visible=false; }
@@ -2379,7 +2603,7 @@ function render3D(){
   const driving=OW.driving;
   const spd=Math.abs(driving?driving.speed:Math.hypot(OW.pvx,OW.pvz));
   if(state==='MENU'){
-    OW.menuT+=dt; const a=OW.menuT*0.14+2.15;
+    if(!REDUCED_MOTION) OW.menuT+=dt; const a=(REDUCED_MOTION?0:OW.menuT*0.14)+2.15;
     tx=OW.px+Math.sin(a)*640; ty=340; tz=OW.pz+Math.cos(a)*640;
     lx=OW.px; ly=90; lz=OW.pz;
     if(t3.snap){ t3.camPos.set(tx,ty,tz); t3.camLook.set(lx,ly,lz); t3.snap=false; }
@@ -2401,7 +2625,7 @@ function render3D(){
     t3.camLook.x+=(lx-t3.camLook.x)*damp; t3.camLook.y+=(ly-t3.camLook.y)*damp; t3.camLook.z+=(lz-t3.camLook.z)*damp;
   }
   t3.cam.position.copy(t3.camPos); t3.cam.lookAt(t3.camLook);
-  const wantFov = state==='MENU' ? 55 : (driving ? 60+Math.min(11, spd*0.014) : (OW.dashVis?67:60));
+  const wantFov = owWantFov(state, !!driving, spd, OW.dashVis);
   t3.cam.fov += (wantFov-t3.cam.fov)*Math.min(1, damp*0.9);
   t3.cam.updateProjectionMatrix();
   // sky and tight player-following shadow frustum
@@ -2502,7 +2726,13 @@ window.__owInfo=function(){
     vehicles:OW.vehicles.length, peds:OW.peds.length, obj:OW.objective?{x:Math.round(OW.objective.x),z:Math.round(OW.objective.z)}:null,
     alert:Math.round(OW.mission3.alert), dignity:player.dignity, passport:OW.mission1.passport, bagsLeft:OW.bagList.filter(function(b){return !b.taken;}).length,
     draws:three3D?three3D.r.info.render.calls:0, tris:three3D?three3D.r.info.render.triangles:0, cap:OW.capSkin||0, dialog:document.getElementById('dialogBox').textContent,
-    prompt:document.getElementById('promptBox').textContent };
+    prompt:document.getElementById('promptBox').textContent,
+    quality:OW.perf?OW.perf.tier:2, qualityLock:(OW.perf&&OW.perf.lock)||'auto', fps:Math.round((OW.perf&&OW.perf.avg)||0),
+    pixelRatio:three3D?+three3D.r.getPixelRatio().toFixed(2):0, shadow:three3D?!!three3D.r.shadowMap.enabled:false,
+    reducedMotion:!!REDUCED_MOTION, fov:three3D?+three3D.cam.fov.toFixed(1):0,
+    ambient:!!ambientGain, ambientStarted:ambientStarted, ambientGain:(ambientGain?+ambientGain.gain.value.toFixed(4):0), engine:!!OW.engine, muted:muted,
+    roast:(OW.roastLog||[]).slice(-1)[0]||null, roastIds:(OW.roastLog||[]).map(function(e){return e.id;}),
+    daily:{run:dailyRun, seed:dailySeed, date:(typeof dailyDate!=='undefined'?dailyDate:'')}, dailyMod:OW.dailyMod||null };
 };
 
 
@@ -2544,6 +2774,8 @@ let lang='dar'; // dar | fr | en
 let difficulty='normal'; // easy | normal | hard
 let dailyRun=false;
 let dailySeed=0;
+let dailyDate='';
+let _cpSaveT=0;
 let damageTaken=false;
 let missionStartTime=0;
 const ACHIEVEMENTS=[{id:'tutorial_grad',name:'Tutorial Grad'},{id:'ghost',name:'Ghost'},{id:'speedrunner',name:'Speedrunner'},{id:'zero_damage',name:'Zero Damage'},{id:'daily_winner',name:'Daily Winner'}];
@@ -2581,6 +2813,35 @@ wireLB('lbLocalBtn','lbGlobalBtn','lbMenu');
 wireLB('lbLocalBtnV','lbGlobalBtnV','lbVictory');
 let roastLines;
 function roast(){ return roastLines[Math.floor(Math.random()*roastLines.length)]; }
+// Roast voice lines: Web Speech API with a soft tone fallback. Gated by Mute / hidden tab and throttled.
+let _roastLastT=0, _roastLastLine='';
+function playRoast(lineId){
+  try{
+    const pool=(roastLines&&roastLines.length)?roastLines:['Wa Alqar3!'];
+    let line=pool[Math.floor(Math.random()*pool.length)];
+    if(pool.length>1 && line===_roastLastLine) line=pool[(pool.indexOf(line)+1)%pool.length];
+    _roastLastLine=line;
+    const log=(window.__OW&&window.__OW.roastLog)||(window.__OW?(window.__OW.roastLog=[]):null);
+    const entry={id:lineId, line:line, ts:Date.now(), spoken:false};
+    if(log){ log.push(entry); if(log.length>60) log.shift(); }
+    if(muted || (typeof document!=='undefined' && document.hidden)) return false;
+    const now=Date.now();
+    if(now-_roastLastT<1200) return false;
+    _roastLastT=now;
+    const langCode=(lang==='fr')?'fr-FR':((lang==='en')?'en-US':'ar-MA');
+    if(typeof window!=='undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance==='function'){
+      try{
+        if(window.speechSynthesis.cancel) window.speechSynthesis.cancel();
+        const u=new window.SpeechSynthesisUtterance(line); u.lang=langCode; u.rate=1.06; u.pitch=1.08; u.volume=0.8;
+        window.speechSynthesis.speak(u); entry.spoken='speech';
+        return 'speech';
+      }catch(e){}
+    }
+    tone(520,0.09,'triangle',0.08); entry.spoken='tone';
+    return 'tone';
+  }catch(e){ return false; }
+}
+window.playRoast=playRoast;
 function spawnParticle(x,y,color,n=8){ for(let i=0;i<n;i++){ particles.push({x,y,vx:(Math.random()-0.5)*120,vy:(Math.random()-0.5)*120,life:0.6,color}); } }
 function floatText(x,y,text,color='#fff'){ floats.push({x,y,text,color,life:1,vy:-40}); }
 function setDialog(t,dur=2.5){ dialogTimer=dur; document.getElementById('dialogBox').textContent=t; document.getElementById('dialogBox').classList.remove('hidden'); }
@@ -2593,7 +2854,7 @@ window.addEventListener('keydown',e=>{
 
   if(e.key.toLowerCase()==='e') actionPressed=true;
   if(e.key.toLowerCase()==='h') honkPressed=true;
-  if(e.key==='Escape'){ if(state==='PAUSED'){state='MISSION_'+mission;} else if(state.startsWith('MISSION')){state='PAUSED';} }
+  if(e.key==='Escape'){ if(state==='PAUSED'){ setPaused(false); } else if(state.startsWith('MISSION')||state==='TUTORIAL'){ setPaused(true); } }
 });
 window.addEventListener('keyup',e=>{
   keys[e.key.toLowerCase()]=false;
@@ -2601,7 +2862,7 @@ window.addEventListener('keyup',e=>{
 });
 let dpadTouchId=null;
 window.addEventListener('blur',()=>{ dashHeld=false; keys={}; touchDir={up:false,down:false,left:false,right:false}; dpadTouchId=null; actionPressed=false; honkPressed=false; });
-document.addEventListener('visibilitychange',()=>{ if(document.hidden){ if(ambientGain) ambientGain.gain.value=0; dashHeld=false; keys={}; touchDir={up:false,down:false,left:false,right:false}; dpadTouchId=null; actionPressed=false; honkPressed=false; if(state.startsWith('MISSION')||state==='TUTORIAL'){ state='PAUSED'; } } });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden){ refreshAmbient(); if(state.startsWith('MISSION')||state==='TUTORIAL'){ if(owActive()) owFlushCash(true); try{ saveCheckpoint(); }catch(e){} state='PAUSED'; } dashHeld=false; keys={}; touchDir={up:false,down:false,left:false,right:false}; dpadTouchId=null; actionPressed=false; honkPressed=false; if(typeof syncPauseUI==='function') syncPauseUI(); } else { if(audioCtx && audioCtx.state==='suspended' && ambientStarted && !muted){ try{ audioCtx.resume(); }catch(e){} } refreshAmbient(); } });
 document.querySelectorAll('.dpad button').forEach(b=>{
   const dir=b.dataset.dir;
   const set=(v)=>{ touchDir[dir]=v; };
@@ -2635,8 +2896,38 @@ document.getElementById('actionBtn').addEventListener('touchstart',e=>{e.prevent
 document.getElementById('honkBtn').addEventListener('touchstart',e=>{e.preventDefault();honkPressed=true;});
 document.getElementById('honkBtn').addEventListener('mousedown',()=>honkPressed=true);
 
-document.getElementById('soundBtn').addEventListener('click',()=>{ muted=!muted; document.getElementById('soundBtn').textContent=muted?'🔇':'🔊'; document.getElementById('soundBtn').classList.toggle('muted',muted); if(ambientGain) ambientGain.gain.value=muted?0:0.03; });
-document.getElementById('pauseBtn').addEventListener('click',()=>{ if(state.startsWith('MISSION')) state='PAUSED'; else if(state==='PAUSED') state='MISSION_'+mission; });
+document.getElementById('soundBtn').addEventListener('click',()=>{ muted=!muted; document.getElementById('soundBtn').textContent=muted?'🔇':'🔊'; document.getElementById('soundBtn').classList.toggle('muted',muted); refreshAmbient(); if(muted && window.speechSynthesis && window.speechSynthesis.cancel){ try{ window.speechSynthesis.cancel(); }catch(e){} } if(owActive()){ try{ owUpdateEngine(0); }catch(e){} } });
+function setPaused(on){
+  if(on){ if(state.startsWith('MISSION')||state==='TUTORIAL'){ if(owActive()){ try{ owFlushCash(true); saveCheckpoint(); }catch(e){} } state='PAUSED'; } }
+  else if(state==='PAUSED'){ state=(mission>=1&&mission<=3)?('MISSION_'+mission):'TUTORIAL'; }
+  if(typeof syncPauseUI==='function') syncPauseUI();
+}
+document.getElementById('pauseBtn').addEventListener('click',()=>{ if(state==='PAUSED') setPaused(false); else setPaused(true); });
+function refreshPauseQualityUI(){
+  const perf=OW.perf||{}; const mode=perf.lock||'auto'; const map={auto:'qAutoBtn', high:'qHighBtn', low:'qLowBtn'};
+  for(const k in map){ const b=document.getElementById(map[k]); if(b) b.classList.toggle('on', mode===k); }
+  const fb=document.getElementById('fpsBadge');
+  if(fb){ const tier=(perf.tier===undefined?2:perf.tier); fb.textContent=t('fpsLabel')+': '+Math.round(perf.avg||0)+' · '+t('quality')+': '+(tier===0?t('qLow'):(tier===1?'T1':t('qHigh')))+' ('+(mode==='auto'?t('qAuto'):mode)+')'; }
+}
+function syncPauseUI(){
+  const pm=document.getElementById('pauseMenu'); if(!pm) return; const on=(state==='PAUSED');
+  if(pm.classList.contains('hidden')===on) pm.classList.toggle('hidden', !on);
+  if(on) refreshPauseQualityUI();
+}
+window.__owRefreshPauseUI=refreshPauseQualityUI;
+document.getElementById('resumeBtn').addEventListener('click',()=>setPaused(false));
+['qAutoBtn','qHighBtn','qLowBtn'].forEach(function(id){ const b=document.getElementById(id); if(!b) return; b.addEventListener('click',function(){ const mode=(id==='qAutoBtn'?'auto':(id==='qHighBtn'?'high':'low')); if(typeof owSetQualityPref==='function') owSetQualityPref(mode); refreshPauseQualityUI(); }); });
+// Fullscreen toggle (the button is hidden when the browser does not support it)
+function toggleFullscreen(){
+  try{ const el=document.documentElement; const fsEl=document.fullscreenElement||document.webkitFullscreenElement;
+    if(fsEl){ const ex=document.exitFullscreen||document.webkitExitFullscreen; if(ex) ex.call(document); }
+    else { const rq=el.requestFullscreen||el.webkitRequestFullscreen; if(rq){ const p=rq.call(el); if(p&&p.catch) p.catch(function(){}); } }
+  }catch(e){}
+}
+(function(){ const fb=document.getElementById('fsBtn'); if(!fb) return; if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)){ fb.classList.add('hidden'); return; } fb.addEventListener('click',toggleFullscreen); })();
+function onFsChange(){ setTimeout(function(){ if(typeof sizeCanvas==='function') sizeCanvas(); if(three3D) resize3D(); if(state==='PAUSED') syncPauseUI(); }, 60); }
+document.addEventListener('fullscreenchange', onFsChange);
+document.addEventListener('webkitfullscreenchange', onFsChange);
 
 // ---------- I18N ----------
 const I18N = {
@@ -2648,6 +2939,7 @@ const I18N = {
     start:'بدا المهمة', tutorial:'إعادة الشرح / Tutorial', skip:'تخطي / Skip',
     continue:'كمل الطريق', restart:'جرب تاني', replay:'عاود اللعب',
     pause:'متوقف', resume:'كمل', mute:'🔇', sound:'🔊',
+    quality:'الجودة', qAuto:'تلقائي', qHigh:'عالية', qLow:'منخفضة', fsLabel:'شاشة كاملة', fpsLabel:'الإطارات/ث',
     dash:'Dash', interact:'E',
     m1Dialog:'هرب من الحومة وا القرع! ابحث عن الباسبور.',
     m2Dialog:'اجمع الفلوس وا القرع! هدف: 5000 DH',
@@ -2685,6 +2977,7 @@ const I18N = {
     start:'Commencer', tutorial:'Tutoriel', skip:'Passer / Skip',
     continue:'Continuer', restart:'Réessayer', replay:'Rejouer',
     pause:'Pause', resume:'Reprendre', mute:'🔇', sound:'🔊',
+    quality:'Qualité', qAuto:'Auto', qHigh:'Élevée', qLow:'Basse', fsLabel:'Plein écran', fpsLabel:'IPS',
     dash:'Dash', interact:'E',
     m1Dialog:'Fuis le quartier, Wa Alqar3 ! Cherche le passeport.',
     m2Dialog:'Ramasse l\'argent, Wa Alqar3 ! Objectif : 5000 DH',
@@ -2722,6 +3015,7 @@ const I18N = {
     start:'Start Mission', tutorial:'Tutorial', skip:'Skip',
     continue:'Continue', restart:'Try Again', replay:'Play Again',
     pause:'Paused', resume:'Resume', mute:'🔇', sound:'🔊',
+    quality:'Quality', qAuto:'Auto', qHigh:'High', qLow:'Low', fsLabel:'Fullscreen', fpsLabel:'FPS',
     dash:'Dash', interact:'E',
     m1Dialog:'Escape the hood, Wa Alqar3! Find the passport.',
     m2Dialog:'Collect cash, Wa Alqar3! Goal: 5000 DH',
@@ -2802,6 +3096,15 @@ function applyLang(){
   const sh=document.getElementById('shareBtn'); if(sh) sh.textContent=t('share');
   const sk2=document.getElementById('skipTutorialBtn'); if(sk2) sk2.textContent=t('skip');
   const hb=document.getElementById('honkBtn'); if(hb){ hb.textContent=t('honk'); hb.setAttribute('aria-label', t('honk')); }
+  const pt=document.getElementById('pauseTitle'); if(pt) pt.textContent='⏸ '+t('pause');
+  const ql=document.getElementById('qualityLabel'); if(ql) ql.textContent=t('quality')+':';
+  const qa=document.getElementById('qAutoBtn'); if(qa) qa.textContent=t('qAuto');
+  const qh=document.getElementById('qHighBtn'); if(qh) qh.textContent=t('qHigh');
+  const qlo=document.getElementById('qLowBtn'); if(qlo) qlo.textContent=t('qLow');
+  const rsb=document.getElementById('resumeBtn'); if(rsb) rsb.textContent=t('resume');
+  const fsb=document.getElementById('fsBtn'); if(fsb) fsb.setAttribute('aria-label', t('fsLabel'));
+  if(typeof refreshPauseQualityUI==='function') refreshPauseQualityUI();
+  if(typeof OW!=='undefined' && OW.gateSign && typeof three3D!=='undefined' && three3D){ try{ three3D.scene.remove(OW.gateSign); }catch(e){} OW.gateSign=null; }
   const mmc=document.getElementById('minimap'); if(mmc) mmc.setAttribute('aria-label', t('minimap'));
   if(owActive()) owRefreshDriveUI();
   // sound/pause keep icons
@@ -2810,10 +3113,103 @@ function applyLang(){
 
 // ---------- Daily seed ----------
 function dateSeed(){ const d=new Date(); const s=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate(); return s; }
+function dailyKey(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function seededRand(){ dailySeed=(dailySeed*9301+49297)%233280; return dailySeed/233280; }
-// ---------- Checkpoint ----------
-function saveCheckpoint(){ try { const cp={mission, dignity:player.dignity, cash, difficulty, dailyRun, dailySeed, ts:Date.now()}; sessionStorage.setItem('opIstCheckpoint',JSON.stringify(cp)); localStorage.setItem('opIstCheckpoint',JSON.stringify(cp)); } catch(e){} updateCheckpointBtn(); }
-function loadCheckpoint(){ let cp=null; try { cp=JSON.parse(sessionStorage.getItem('opIstCheckpoint')||localStorage.getItem('opIstCheckpoint')||'null'); } catch(e){} if(!cp) return; difficulty=cp.difficulty||difficulty; dailyRun=!!cp.dailyRun; dailySeed=cp.dailySeed||dailySeed; if(cp.mission===2) setupMission2(); else if(cp.mission===3) setupMission3(); else setupMission1(); player.dignity=cp.dignity||player.dignity; cash=cp.cash||cash; }
+// Daily Run reset: a new date re-seeds the run and respawns the 3D coins
+function checkDailyReset(){
+  if(!dailyRun) return false;
+  const dk=dailyKey();
+  if(!dailyDate){ dailyDate=dk; return false; }
+  if(dailyDate!==dk){
+    dailyDate=dk; dailySeed=dateSeed();
+    try{ CloudSave.set({ lastDailyDate:dailyDate }); }catch(e){}
+    if(owActive() && OW.ready) respawnCoins(dailySeed);
+    return true;
+  }
+  return false;
+}
+// ---------- Checkpoint (full mid-mission snapshot, 3D open world + 2D fallback) ----------
+function owCheckpointData(){
+  const cp={};
+  if(!(owActive() && OW.ready && state.startsWith('MISSION'))) return cp;
+  try{
+    cp.px=Math.round(OW.px); cp.pz=Math.round(OW.pz); cp.face=+OW.face.toFixed(3); cp.camYaw=+OW.camYaw.toFixed(3);
+    cp.coinsTaken=[]; for(let i=0;i<OW.coins.length;i++){ if(OW.coins[i].taken) cp.coinsTaken.push(i); }
+    cp.bags=(OW.bagList||[]).map(function(b){ return b.taken?1:0; });
+    cp.passport=!!(OW.mission1 && OW.mission1.passport);
+    cp.m3={alert:+(((OW.mission3&&OW.mission3.alert)||0)).toFixed(1), comb:!!(OW.mission3&&OW.mission3.comb), combTaken:!!(OW.mission3&&OW.mission3.combTaken), stamp:!!(mission3&&mission3.stamp)};
+    cp.itemsTaken=(OW.items||[]).map(function(it){ return it.taken?1:0; });
+    if(OW.driving){ const v=OW.driving; cp.veh={id:v.id, x:Math.round(v.x), z:Math.round(v.z), heading:+v.heading.toFixed(3)}; }
+    if(OW.dailyMod) cp.dailyMod=OW.dailyMod;
+  }catch(e){}
+  return cp;
+}
+function owRestoreCheckpoint(cp){
+  if(!(owActive() && OW.ready) || !cp) return;
+  try{
+    if(Array.isArray(cp.coinsTaken)){ for(let k=0;k<cp.coinsTaken.length;k++){ const i=cp.coinsTaken[k]; if(OW.coins[i]) OW.coins[i].taken=true; } }
+    if(Array.isArray(cp.bags) && OW.bagList){ for(let i=0;i<cp.bags.length && i<OW.bagList.length;i++){ OW.bagList[i].taken=!!cp.bags[i]; } OW._bagT=0; }
+    if(cp.passport && OW.mission1){ OW.mission1.passport=true; if(OW.passport){ OW.passport.taken=true; OW.passport.mesh.visible=false; } if(OW.exitTaxi) owSetObjective(OW.exitTaxi.x, OW.exitTaxi.z, 0x35e3ff); }
+    if(Array.isArray(cp.itemsTaken)){ for(let i=0;i<cp.itemsTaken.length && i<OW.items.length;i++){ if(cp.itemsTaken[i]){ OW.items[i].taken=true; OW.items[i].mesh.visible=false; } } }
+    if(cp.m3 && OW.mission3){ OW.mission3.alert=cp.m3.alert||0; OW.mission3.comb=!!cp.m3.comb; OW.mission3.combTaken=!!cp.m3.combTaken; if(cp.m3.stamp) mission3.stamp=true; mission3.alert=OW.mission3.alert; }
+    // player position: resolve against buildings / bounds so we never clip into a wall
+    if(typeof cp.px==='number' && typeof cp.pz==='number'){
+      const col=resolveCircle(cp.px, cp.pz, 20);
+      owSetPlayer(col.x, col.z, typeof cp.face==='number'?cp.face:OW.face);
+      if(typeof cp.camYaw==='number') OW.camYaw=cp.camYaw;
+    }
+    // vehicle state: put the car back on a free spot, then seat the player again if they were driving
+    if(cp.veh && OW.vehicles && OW.vehicles[cp.veh.id]){
+      const v=OW.vehicles[cp.veh.id];
+      const col=resolveCircle(cp.veh.x, cp.veh.z, v.spec.radius);
+      v.x=col.x; v.z=col.z; v.heading=(typeof cp.veh.heading==='number')?cp.veh.heading:v.heading; v.speed=0; v.steer=0; v.braking=false;
+      for(let i=0;i<OW.vehicles.length;i++){ const o=OW.vehicles[i]; if(o===v||o.occupied) continue; const dx=v.x-o.x, dz=v.z-o.z, rr=v.spec.radius+o.spec.radius-10, d2=dx*dx+dz*dz; if(d2<rr*rr && d2>1e-4){ const d=Math.sqrt(d2); v.x+=dx/d*(rr-d); v.z+=dz/d*(rr-d); } }
+      const col2=resolveCircle(v.x, v.z, v.spec.radius); v.x=col2.x; v.z=col2.z; v.y=groundAt(v.x,v.z);
+      v.group.position.set(v.x, v.y, v.z); v.group.rotation.y=v.heading;
+      owEnterVehicle(v);
+    }
+    if(mission===2) owUpdateBagObjective();
+    if(OW.coinIM) OW.coinIM.instanceMatrix.needsUpdate=true;
+    if(three3D) three3D.snap=true;
+  }catch(e){}
+}
+function saveCheckpoint(){
+  try{
+    const cp={mission, dignity:player.dignity, stamina:Math.round(player.stamina), cash, ticketGoal, timer:+timer.toFixed(1), difficulty, dailyRun, dailySeed, dailyDate, ts:Date.now()};
+    if(typeof state==='string') cp.state=state;
+    if(owActive()){
+      const extra=owCheckpointData(); for(const k in extra) cp[k]=extra[k];
+    } else {
+      cp.x=Math.round(player.x); cp.y=Math.round(player.y);
+      cp.itemsTaken=(Array.isArray(items)?items:[]).map(function(it){ return it.taken?1:0; });
+      cp.passport=!!(mission1&&mission1.passport);
+      cp.m3={alert:+((mission3&&mission3.alert)||0).toFixed(1), stamp:!!(mission3&&mission3.stamp)};
+    }
+    const s=JSON.stringify(cp);
+    sessionStorage.setItem('opIstCheckpoint',s); localStorage.setItem('opIstCheckpoint',s);
+  }catch(e){}
+  updateCheckpointBtn();
+}
+function loadCheckpoint(){
+  let cp=null; try { cp=JSON.parse(sessionStorage.getItem('opIstCheckpoint')||localStorage.getItem('opIstCheckpoint')||'null'); } catch(e){}
+  if(!cp) return false;
+  difficulty=cp.difficulty||difficulty; dailyRun=!!cp.dailyRun; dailySeed=cp.dailySeed||dailySeed; dailyDate=cp.dailyDate||dailyDate||dailyKey();
+  if(cp.mission===2) setupMission2(); else if(cp.mission===3) setupMission3(); else setupMission1();
+  player.dignity=cp.dignity||player.dignity;
+  if(typeof cp.stamina==='number') player.stamina=cp.stamina;
+  cash=(typeof cp.cash==='number')?cp.cash:cash;
+  if(typeof cp.ticketGoal==='number') ticketGoal=cp.ticketGoal;
+  if(typeof cp.timer==='number' && cp.mission===2) timer=cp.timer;
+  if(owActive() && OW.ready){ owRestoreCheckpoint(cp); }
+  else {
+    if(typeof cp.x==='number'){ player.x=cp.x; player.y=cp.y; }
+    if(Array.isArray(cp.itemsTaken)){ for(let i=0;i<cp.itemsTaken.length && i<items.length;i++){ if(cp.itemsTaken[i]) items[i].taken=true; } }
+    if(cp.passport) mission1.passport=true;
+    if(cp.m3){ mission3.alert=cp.m3.alert||0; mission3.stamp=!!cp.m3.stamp; }
+  }
+  saveCheckpoint();
+  return true;
+}
 function clearCheckpoint(){ try { sessionStorage.removeItem('opIstCheckpoint'); localStorage.removeItem('opIstCheckpoint'); } catch(e){} updateCheckpointBtn(); }
 function updateCheckpointBtn(){ let cp=null; try { cp=JSON.parse(sessionStorage.getItem('opIstCheckpoint')||localStorage.getItem('opIstCheckpoint')||'null'); } catch(e){} const btn=document.getElementById('checkpointBtn'); if(btn) btn.style.display=cp?'inline-block':'none'; }
 // ---------- Share ----------
@@ -2838,6 +3234,13 @@ function pollGamepad(){ const gps=navigator.getGamepads?navigator.getGamepads():
 }
 
 // ---------- Mission Setup ----------
+// Single source of truth shared by the 3D open world and the 2D Canvas fallback
+const MISSION_CONFIG={
+  m1:{ time:150, goal:0 },
+  m2:{ time:65, goal:5000, comboWindow:4.5, combo2:3, combo3:6, bagVals:[150,200] },
+  m3:{ alertRate:46, alertDecay:13, safeDecay:24, hideDecay:36, winAlert:60 }
+};
+window.MISSION_CONFIG=MISSION_CONFIG;
 function resetPlayer(x,y){ player.x=x; player.y=y; player.vx=0; player.vy=0; player.stamina=100; player.dignity=3; player.shine=0; player.invuln=0; player.dir=1; }
 function diffFactor(){ if(difficulty==='easy') return {npc:0.7,stamina:1.3,timer:1.2,score:0.8}; if(difficulty==='hard') return {npc:1.3,stamina:0.7,timer:0.8,score:1.5}; return {npc:1,stamina:1,timer:1,score:1}; }
 function setupMission1(){
@@ -2858,18 +3261,17 @@ function setupMission1(){
   ];
   mission1={passport:false};
   npcs.forEach(n=>{ if(n.type==='friend') n.facing=0; if(n.speed) n.speed*=diffFactor().npc; });
-  cash=0; timer=Math.round(90*diffFactor().timer); combo=1; comboTimer=0;
+  cash=0; timer=Math.round(MISSION_CONFIG.m1.time*diffFactor().timer); combo=1; comboTimer=0;
   state='MISSION_1';
-  setDialog(t('m1Dialog'),3);
+  setDialog(t('owM1Dialog'),3);
 }
 function setupMission2(){
   if(owActive()){ owSetupMission2(); return; }
   mission=2; resetPlayer(100,500);
-  items=[]; npcs=[]; m2ItemsArr=[]; m2SpawnTimer=0;
-  cash=0; ticketGoal=5000; timer=Math.round(75*diffFactor().timer); combo=1; comboTimer=0;
-  npcs.forEach(n=>{ if(n.speed) n.speed*=diffFactor().npc; });
+  items=[]; npcs=[]; m2ItemsArr=[]; m2SpawnTimer=0; m2ComboN=0; m2ComboT=0;
+  cash=0; ticketGoal=MISSION_CONFIG.m2.goal; timer=Math.round(MISSION_CONFIG.m2.time*diffFactor().timer); combo=1; comboTimer=0;
   state='MISSION_2';
-  setDialog(t('m2Dialog'),3);
+  setDialog(t('owM2Dialog'),3);
   saveCheckpoint();
 }
 function setupMission3(){
@@ -2887,7 +3289,7 @@ function setupMission3(){
   mission3={stamp:false,alert:0};
   npcs.forEach(n=>{ if(n.speed) n.speed*=diffFactor().npc; });
   state='MISSION_3';
-  setDialog(t('m3Dialog'),3);
+  setDialog(t('owM3Dialog'),3);
   saveCheckpoint();
 }
 
@@ -2929,6 +3331,8 @@ function update(dt){
   actionPressed=false;
   // powerup timer
   if(powerup){ powerup.timer-=dt; if(powerup.timer<=0){ powerup=null; } }
+  // periodic checkpoint for the 2D fallback too
+  _cpSaveT-=dt; if(_cpSaveT<=0){ _cpSaveT=1.5; saveCheckpoint(); }
   // HUD
   updateHUD();
   // check game over
@@ -3012,23 +3416,25 @@ function updateM1(dt){
   }
 }
 
-// Mission 2 (arcade runner / collector)
+// Mission 2 (arcade collector) - same rules as the 3D bazaar: MISSION_CONFIG.m2 timer / goal / combo window
 let m2SpawnTimer=0;
 let m2ItemsArr=[];
+let m2ComboN=0, m2ComboT=0;
 function updateM2(dt){
   timer-=dt;
   if(timer<=0){ triggerGameOver(t('timeUp')); return; }
   if(cash>=ticketGoal){ transitionTo(3,t('transition2'),t('transition2t')); return; }
   // horizontal movement only
   player.y=520;
+  const cfg=MISSION_CONFIG.m2;
   // spawn items/hazards
   m2SpawnTimer-=dt;
   if(m2SpawnTimer<=0){
     m2SpawnTimer=0.6;
     const rng = dailyRun ? seededRand : Math.random;
     const r=rng();
-    if(r<0.45) m2ItemsArr.push({x:(dailyRun?seededRand():Math.random())*700+50,y:-20,type:'cash',val:50,vy:120});
-    else if(r<0.65) m2ItemsArr.push({x:Math.random()*700+50,y:-20,type:'gag',val:30,vy:120});
+    if(r<0.45) m2ItemsArr.push({x:(dailyRun?seededRand():Math.random())*700+50,y:-20,type:'cash',val:cfg.bagVals[0],vy:120});
+    else if(r<0.65) m2ItemsArr.push({x:Math.random()*700+50,y:-20,type:'gag',val:cfg.bagVals[1],vy:120});
     else if(r<(hasMag()?0.70:0.75)) m2ItemsArr.push({x:Math.random()*700+50,y:-20,type:'hazard',val:0,vy:150});
     else if(r<(hasMag()?0.78:0.82)) m2ItemsArr.push({x:Math.random()*700+50,y:-20,type:'flash',val:200,vy:140});
     else if(r<(hasMag()?0.86:0.88)) m2ItemsArr.push({x:Math.random()*700+50,y:-20,type:'mag',val:0,vy:120});
@@ -3039,19 +3445,21 @@ function updateM2(dt){
     it.y+=it.vy*dt;
     if(dist(it,player)<35){
       it.collected=true;
-      if(it.type==='cash'){ cash+=it.val*combo; comboTimer=2; combo=Math.min(4,combo+0.5); floatText(it.x,it.y,'+'+ (it.val*combo) +' DH','#ffd700'); sfx('coin'); }
-      if(it.type==='gag'){ cash+=it.val*combo; floatText(it.x,it.y,t('wigSold'),'#00f5ff'); sfx('coin'); }
+      if(it.type==='cash'||it.type==='gag'){
+        m2ComboN++; m2ComboT=cfg.comboWindow;
+        combo=m2ComboN>=cfg.combo3?3:(m2ComboN>=cfg.combo2?2:1);
+        const gain=it.val*combo; cash+=gain;
+        floatText(it.x,it.y,'+'+gain+' DH', it.type==='gag'?'#00f5ff':'#ffd700'); sfx('coin'); playRoast('pickup');
+      }
       if(it.type==='flash'){ cash+=it.val; floatText(it.x,it.y,'VIP +200!','#ffd700'); sfx('power'); }
       if(it.type==='mag'){ powerup={type:'mag',timer:10}; floatText(it.x,it.y,'🔍 Magnifying!','#9b59b6'); sfx('power'); }
-      if(it.type==='hazard'){ damagePlayer(roast()); combo=1; comboTimer=0; }
+      if(it.type==='hazard'){ damagePlayer(roast()); m2ComboN=0; m2ComboT=0; combo=1; }
       spawnParticle(it.x,it.y,'#fff',6);
     }
   });
-  if(m2ItemsArr.some(it=>!it.collected && it.y>=H+40)){ combo=1; comboTimer=0; }
   m2ItemsArr=m2ItemsArr.filter(it=>!it.collected && it.y<H+40);
-  // combo decay
-  if(comboTimer>0){ comboTimer-=dt; if(comboTimer<=0) combo=1; }
-  // powerup tea? none
+  // same 4.5s combo window as the 3D bazaar
+  if(m2ComboT>0){ m2ComboT-=dt; if(m2ComboT<=0){ m2ComboN=0; combo=1; } }
 }
 
 // Mission 3
@@ -3085,7 +3493,7 @@ function updateM3(dt){
   });
   // stamp at gate? if player reaches right edge with alert<50
   if(player.x>760 && !mission3.stamp){
-    if(mission3.alert<=60){ mission3.stamp=true; transitionToVictory(); }
+    if(mission3.alert<=MISSION_CONFIG.m3.winAlert){ mission3.stamp=true; transitionToVictory(); }
     else if(!dialogTimer){ setDialog(t('m3AlertHigh'),2); }
   }
   // decay alert
@@ -3126,7 +3534,7 @@ function transitionToVictory(){
   if(owActive()){ owFlushCash(true); cdata.cash=Math.max(cdata.cash||0, Math.round(cash)); }
   CloudSave.save(cdata);
   show('victoryScreen');
-  sfx('victory');
+  sfx('victory'); playRoast('victory');
   spawnParticle(W/2,H/2,'#ffd700',40);
 }
 
@@ -3137,7 +3545,7 @@ document.getElementById('continueBtn').addEventListener('click',()=>{
   else if(m===3) setupMission3();
 });
 document.getElementById('startBtn').addEventListener('click',()=>{ ensureAudio(); startAmbient(); if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume(); hide('menuScreen'); if(!tutorialCompleted) startTutorial(); else setupMission1(); });
-document.getElementById('tutorialBtn').addEventListener('click',()=>{ ensureAudio(); if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume(); hide('menuScreen'); startTutorial(); });
+document.getElementById('tutorialBtn').addEventListener('click',()=>{ ensureAudio(); startAmbient(); if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume(); hide('menuScreen'); startTutorial(); });
 // language switcher
 document.getElementById('langDarBtn').addEventListener('click',()=>{ lang='dar'; applyLang(); trackEvent('lang_change',{lang}); });
 document.getElementById('langFrBtn').addEventListener('click',()=>{ lang='fr'; applyLang(); trackEvent('lang_change',{lang}); });
@@ -3147,9 +3555,9 @@ document.getElementById('diffEasyBtn').addEventListener('click',()=>{ difficulty
 document.getElementById('diffNormBtn').addEventListener('click',()=>{ difficulty='normal'; trackEvent('difficulty_change',{difficulty}); });
 document.getElementById('diffHardBtn').addEventListener('click',()=>{ difficulty='hard'; trackEvent('difficulty_change',{difficulty}); });
 // daily run
-document.getElementById('dailyBtn').addEventListener('click',()=>{ dailyRun=true; dailySeed=dateSeed(); ensureAudio(); if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume(); hide('menuScreen'); if(!tutorialCompleted) startTutorial(); else setupMission1(); trackEvent('daily_run_start',{}); });
+document.getElementById('dailyBtn').addEventListener('click',()=>{ dailyRun=true; dailyDate=dailyKey(); dailySeed=dateSeed(); try{ CloudSave.set({ lastDailyDate:dailyDate }); }catch(e){} ensureAudio(); startAmbient(); if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume(); hide('menuScreen'); if(!tutorialCompleted) startTutorial(); else setupMission1(); trackEvent('daily_run_start',{}); });
 // checkpoint continue
-document.getElementById('checkpointBtn').addEventListener('click',()=>{ ensureAudio(); if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume(); hide('menuScreen'); loadCheckpoint(); trackEvent('checkpoint_continue',{}); });
+document.getElementById('checkpointBtn').addEventListener('click',()=>{ ensureAudio(); startAmbient(); if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume(); hide('menuScreen'); hide('transitionScreen'); hide('gameoverScreen'); hide('victoryScreen'); loadCheckpoint(); trackEvent('checkpoint_continue',{}); });
 // share
 document.getElementById('shareBtn').addEventListener('click',()=>{ shareScore(); });
 document.getElementById('skipTutorialBtn').addEventListener('click',()=>{ tutorialCompleted=true; const data=CloudSave.get(); data.tutorialCompleted=true; CloudSave.save(data); hide('skipTutorialBtn'); setupMission1(); });
@@ -3409,6 +3817,7 @@ function loop(ts){
   const dt=Math.min(0.033,(ts-lastTime)/1000);
   lastTime=ts;
   if(state!=='PAUSED') update(dt);
+  if(typeof syncPauseUI==='function') syncPauseUI();
   draw();
   requestAnimationFrame(loop);
 }
@@ -3427,12 +3836,40 @@ CloudSave.load().then(data=>{
     if(typeof data.bestScore==='number' && data.bestScore>highScore) highScore=data.bestScore;
     if(Array.isArray(data.leaderboard)){ try { sessionStorage.setItem('opIstLB',JSON.stringify(data.leaderboard)); } catch(e){} }
   }
+  if(data){ if(data.quality && typeof owSetQualityPref==='function') owSetQualityPref(data.quality); if(data.lastDailyDate && !dailyDate) dailyDate=data.lastDailyDate; }
   applyLang();
-  updateLeaderboardUI(); updateNicknameUI(); CloudSave.updateSyncPill(); updateCheckpointBtn();
+  updateLeaderboardUI(); updateNicknameUI(); CloudSave.updateSyncPill(); updateCheckpointBtn(); if(typeof syncPauseUI==='function') syncPauseUI();
   const hsEl=document.getElementById('hs'); if(hsEl) hsEl.textContent=highScore;
   show('menuScreen');
 }).catch(()=>{ updateLeaderboardUI(); CloudSave.updateSyncPill(); show('menuScreen'); });
 function updateNicknameUI(){ const i1=document.getElementById('nickInput'); if(i1) i1.value=nickname; const i2=document.getElementById('nickInputV'); if(i2) i2.value=nickname; }
+
+// ---------- Automated test hooks (used by scripts/check-game.mjs and scripts/balance-test.mjs) ----------
+window.__owTest={
+  input:function(ix,iz,dash){ touchDir.left=ix<0; touchDir.right=ix>0; touchDir.up=iz>0; touchDir.down=iz<0; dashHeld=!!dash; },
+  resetInput:function(){ touchDir.up=false; touchDir.down=false; touchDir.left=false; touchDir.right=false; dashHeld=false; actionPressed=false; honkPressed=false; },
+  action:function(){ actionPressed=true; },
+  step:function(dt){ update(dt||1/60); },
+  cam:function(y){ OW.camYaw=y; },
+  setup:function(m){ hide('menuScreen'); hide('transitionScreen'); hide('gameoverScreen'); hide('victoryScreen'); if(m===1) setupMission1(); else if(m===2) setupMission2(); else if(m===3) setupMission3(); else startTutorial(); },
+  difficulty:function(d){ difficulty=d; },
+  daily:function(on,dateStr){ dailyRun=!!on; dailyDate=dateStr||dailyKey(); const p=String(dailyDate).split('-'); dailySeed=on?((+p[0]||2026)*10000+(+p[1]||1)*100+(+p[2]||1)):0; if(owActive() && OW.ready) respawnCoins(dailySeed||0); return {run:dailyRun,date:dailyDate,seed:dailySeed}; },
+  saveCheckpoint:function(){ saveCheckpoint(); },
+  loadCheckpoint:function(){ hide('menuScreen'); hide('transitionScreen'); hide('gameoverScreen'); hide('victoryScreen'); return loadCheckpoint(); },
+  readCheckpoint:function(){ try{ return JSON.parse(sessionStorage.getItem('opIstCheckpoint')||'null'); }catch(e){ return null; } },
+  clearCheckpoint:function(){ clearCheckpoint(); },
+  respawnCoins:function(seed){ return respawnCoins(seed); },
+  setQuality:function(mode){ const r=owSetQualityPref(mode); if(typeof refreshPauseQualityUI==='function') refreshPauseQualityUI(); return r; },
+  perfSample:function(fps){ return owPerfDecision(fps); },
+  wantFov:function(){ const driving=OW.driving?OW.driving:null; const spd=Math.abs(driving?driving.speed:Math.hypot(OW.pvx,OW.pvz)); return owWantFov(state, !!driving, spd, OW.dashVis); },
+  owinfo:function(){ return __owInfo(); },
+  missionInfo:function(){ return {mission:mission, state:state, cash:cash, timer:Math.round(timer*10)/10, goal:ticketGoal, difficulty:difficulty, dailyRun:dailyRun, dailySeed:dailySeed, dailyDate:dailyDate, dignity:player.dignity, tutorialCompleted:tutorialCompleted, tutorialStep:tutorialStep}; },
+  resolve:function(x,z,r){ const c=resolveCircle(x,z,r||20); return {x:c.x,z:c.z,hit:c.hit}; },
+  roast:function(id){ return playRoast(id); },
+  setMuted:function(on){ muted=!!on; refreshAmbient(); if(owActive() && OW.engine){ try{ owUpdateEngine(0); }catch(e){} } return muted; },
+  voiceEnabled:function(){ return !muted && !document.hidden; },
+  tutorialInfo:function(){ return {state:state, step:tutorialStep, completed:tutorialCompleted, t:(OW.tutorial?{step:OW.tutorial.step, x:OW.tutorial.target.x, z:OW.tutorial.target.z, taken:!!OW.tutorial.taken}:null)}; }
+};
 </script>
 </body>
 </html>
