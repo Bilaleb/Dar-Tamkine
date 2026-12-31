@@ -32,9 +32,9 @@
   .btn.gold { background:linear-gradient(135deg,#ffd700,#ff8c00); color:#000; }
   .touch { position:absolute; bottom:12px; left:0; right:0; display:none; justify-content:space-between; padding:0 12px; pointer-events:none; }
   @media (pointer: coarse) { .touch { display:flex; } }
-  .dpad { width:120px; height:120px; position:relative; pointer-events:auto; }
-  .dpad button { position:absolute; width:40px; height:40px; border-radius:50%; border:none; background:rgba(255,255,255,0.15); color:#fff; font-size:18px; backdrop-filter:blur(4px); }
-  .dpad .up{top:0;left:40px;} .dpad .down{bottom:0;left:40px;} .dpad .left{top:40px;left:0;} .dpad .right{top:40px;right:0;}
+  .dpad { width:132px; height:132px; position:relative; pointer-events:auto; }
+  .dpad button { position:absolute; width:44px; height:44px; display:flex; align-items:center; justify-content:center; padding:0; border-radius:50%; border:none; background:rgba(255,255,255,0.15); color:#fff; font-size:18px; backdrop-filter:blur(4px); }
+  .dpad .up{top:0;left:44px;} .dpad .down{bottom:0;left:44px;} .dpad .left{top:44px;left:0;} .dpad .right{top:44px;right:0;}
   .actions { display:flex; gap:10px; align-items:flex-end; pointer-events:auto; }
   .act { width:64px; height:64px; border-radius:50%; border:none; font-weight:bold; color:#fff; }
   .act.dash{background:linear-gradient(135deg,#ff8c00,#ff4d6d);}
@@ -43,26 +43,37 @@
   .panel { background:var(--glass); border:1px solid rgba(255,255,255,0.15); border-radius:16px; padding:20px; max-width:90vw; text-align:center; }
   .title { font-size:28px; color:var(--gold); text-shadow:0 0 12px var(--gold); }
   .subtitle { color:var(--cyan); margin:6px 0 14px; }
-  .dialog { position:absolute; bottom:160px; left:50%; transform:translateX(-50%); background:var(--glass); border:1px solid rgba(255,255,255,0.2); border-radius:12px; padding:10px 14px; max-width:80vw; text-align:center; }
+  .dialog { position:absolute; bottom:212px; left:50%; transform:translateX(-50%); background:var(--glass); border:1px solid rgba(255,255,255,0.2); border-radius:12px; padding:10px 14px; max-width:80vw; text-align:center; }
   .hidden { display:none !important; }
   .bar { height:8px; background:rgba(255,255,255,0.1); border-radius:4px; overflow:hidden; }
   .bar>div { height:100%; background:linear-gradient(90deg,var(--cyan),var(--gold)); }
   .muted { opacity:0.5; }
   .touch,.dpad,.dpad button,.act { touch-action:none; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; }
-  .dpad button,.act,.btn { min-width:44px; min-height:44px; }
+  .btn, .hud button, .dpad button, .act { min-width:44px; min-height:44px; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; }
+  .hud button { display:inline-flex; align-items:center; justify-content:center; padding:0 8px; }
+  .btn svg, .hud button svg, .dpad button svg { width:20px; height:20px; display:block; pointer-events:none; }
+  .dpad button svg { width:22px; height:22px; }
+  .btn .ic-off { display:none; }
+  .btn.muted .ic-on, .btn.music-off .ic-on { display:none; }
+  .btn.muted .ic-off, .btn.music-off .ic-off { display:block; }
+  .act { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:4px; line-height:1; font-size:10px; }
+  .act svg { width:22px; height:22px; display:block; pointer-events:none; }
+  .act .act-lbl { display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:10px; font-weight:bold; pointer-events:none; }
+  .act.honk .act-lbl { color:#001; }
+  #skipTutorialBtn { top:80px !important; left:34% !important; }
   .touch { padding: max(12px, env(safe-area-inset-bottom)) 12px; }
   :focus-visible { outline:3px solid var(--cyan); outline-offset:2px; }
   @media (max-width:400px){ .hud{gap:4px;} .hud-left,.hud-right{gap:4px;} .hud .card{font-size:10px;padding:3px 6px;max-width:46%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .hud .card .bar{width:60px;} }
   @media (max-height:500px){ .dialog{bottom:130px;} .hud{top:4px;gap:4px;} .touch{bottom:4px;padding:0 8px;} .dpad{width:108px;height:108px;} }
-  .minimap-wrap { position:absolute; top:72px; right:8px; width:118px; height:118px; border-radius:14px; overflow:hidden; border:1px solid rgba(255,255,255,0.18); background:rgba(10,14,28,0.62); box-shadow:0 4px 18px rgba(0,0,0,0.35); pointer-events:none; display:none; z-index:6; }
+  .minimap-wrap { position:absolute; top:82px; right:8px; width:118px; height:118px; border-radius:14px; overflow:hidden; border:1px solid rgba(255,255,255,0.18); background:rgba(10,14,28,0.62); box-shadow:0 4px 18px rgba(0,0,0,0.35); pointer-events:none; display:none; z-index:6; }
   .minimap-wrap.on { display:block; }
   #minimap { width:100%; height:100%; display:block; border-radius:0; box-shadow:none; background:transparent; max-width:none; max-height:none; }
   @media (min-width:700px){ .minimap-wrap { width:156px; height:156px; } }
   @media (max-height:500px){ .minimap-wrap { top:42px; right:6px; width:96px; height:96px; } }
-  #promptBox { position:absolute; left:50%; transform:translateX(-50%); bottom:152px; background:rgba(12,18,34,0.85); border:1px solid rgba(255,215,0,0.55); color:#ffe9a8; padding:8px 14px; border-radius:999px; font-size:13px; font-weight:bold; pointer-events:none; z-index:7; white-space:nowrap; max-width:88vw; overflow:hidden; text-overflow:ellipsis; text-align:center; }
+  #promptBox { position:absolute; left:50%; transform:translateX(-50%); bottom:164px; background:rgba(12,18,34,0.85); border:1px solid rgba(255,215,0,0.55); color:#ffe9a8; padding:8px 14px; border-radius:999px; font-size:13px; font-weight:bold; pointer-events:none; z-index:7; white-space:nowrap; max-width:88vw; overflow:hidden; text-overflow:ellipsis; text-align:center; }
   .act.honk { background:linear-gradient(135deg,#ffd700,#ff8c00); color:#001; }
   @media (max-width:400px){ .actions { gap:6px; } .act { width:56px; height:56px; font-size:11px; } }
-  @media (max-height:500px){ #promptBox { bottom:96px; font-size:12px; padding:6px 10px; } .minimap-wrap { top:40px; } }
+  @media (max-height:500px){ #promptBox { bottom:96px; font-size:12px; padding:6px 10px; } .minimap-wrap { top:54px; } }
   #c3d.fullbleed { position:absolute !important; inset:0; width:100vw !important; height:100dvh !important; max-width:none !important; max-height:none !important; border-radius:0 !important; box-shadow:none !important; z-index:1; }
   .hud { z-index:14; } .minimap-wrap { z-index:12; } #promptBox { z-index:13; } .touch { z-index:15; } .dialog { z-index:16; } #skipTutorialBtn { z-index:22 !important; } .overlay { z-index:30; }
   .pause-panel .qrow { display:flex; gap:8px; justify-content:center; margin:6px 0 10px; }
@@ -76,7 +87,7 @@
     .hud .card .bar { width:52px; }
     #shineCard { display:none; }
     .hud .btn { padding:4px 8px; }
-    .minimap-wrap { top: max(40px, calc(env(safe-area-inset-top) + 36px)); right: max(6px, env(safe-area-inset-right)); width:88px; height:88px; border-radius:10px; opacity:0.92; }
+    .minimap-wrap { top: max(54px, calc(env(safe-area-inset-top) + 50px)); right: max(6px, env(safe-area-inset-right)); width:88px; height:88px; border-radius:10px; opacity:0.92; }
     .touch { bottom: max(6px, env(safe-area-inset-bottom)); padding: 0 max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left)); }
     .dpad { width:132px; height:132px; opacity:0.78; }
     .dpad button { width:44px; height:44px; font-size:17px; background:rgba(10,16,32,0.42); border:1px solid rgba(255,255,255,0.22); }
@@ -85,8 +96,9 @@
     .act.dash { background:linear-gradient(135deg, rgba(255,140,0,0.72), rgba(255,77,109,0.68)); }
     .act.action { background:linear-gradient(135deg, rgba(0,245,255,0.72), rgba(0,102,255,0.68)); }
     .act.honk { background:linear-gradient(135deg, rgba(255,215,0,0.74), rgba(255,140,0,0.7)); }
-    .dialog { bottom: max(84px, calc(env(safe-area-inset-bottom) + 78px)); font-size:12px; padding:6px 10px; max-width:70vw; }
-    #promptBox { bottom: max(70px, calc(env(safe-area-inset-bottom) + 64px)); font-size:11px; padding:4px 10px; }
+    .dialog { bottom: max(190px, calc(env(safe-area-inset-bottom) + 184px)); font-size:12px; padding:6px 10px; max-width:76vw; }
+    #promptBox { bottom: max(148px, calc(env(safe-area-inset-bottom) + 142px)); font-size:11px; padding:4px 10px; }
+    #skipTutorialBtn { top: 56px !important; left: 50% !important; }
   }
   @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
   @media (prefers-contrast: more) { .card,.panel,.dialog { border-width:2px; } .btn { outline:2px solid #fff; } }
@@ -104,24 +116,25 @@
     <div class="hud-right">
       <div class="card" id="cashCard">الفلوس: 0 DH</div>
       <div class="card" id="powerCard">قوة: —</div>
-      <button class="btn" id="fsBtn" aria-label="Fullscreen">⛶</button>
-      <button class="btn" id="soundBtn" aria-label="Sound">🔊</button>
-      <button class="btn" id="pauseBtn" aria-label="Pause">⏸</button>
+      <button class="btn" id="fsBtn" aria-label="Fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9V4h5v2H6v3H4zm11-5h5v5h-2V6h-3V4zM6 15v3h3v2H4v-5h2zm12 0h2v5h-5v-2h3v-3z"/></svg></button>
+      <button class="btn" id="musicBtn" aria-label="Music" aria-pressed="true"><svg class="ic-on" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg><svg class="ic-off" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/><path d="M4 4l16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <button class="btn" id="soundBtn" aria-label="Sound" aria-pressed="false"><svg class="ic-on" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4V9z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="ic-off" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4V9z"/><path d="M17 9l4 6M21 9l-4 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <button class="btn" id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
     </div>
   </div>
   <div class="minimap-wrap" id="minimapWrap"><canvas id="minimap" width="180" height="180" aria-label="Minimap"></canvas></div>
   <div id="promptBox" class="hidden" role="status" aria-live="polite"></div>
   <div class="touch" id="touchControls">
     <div class="dpad">
-      <button class="up" data-dir="up" aria-label="Up">▲</button>
-      <button class="down" data-dir="down" aria-label="Down">▼</button>
-      <button class="left" data-dir="left" aria-label="Left">◀</button>
-      <button class="right" data-dir="right" aria-label="Right">▶</button>
+      <button class="up" data-dir="up" aria-label="Up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-7 6 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="down" data-dir="down" aria-label="Down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 7 6-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="left" data-dir="left" aria-label="Left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-7 6 7 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="right" data-dir="right" aria-label="Right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l7 6-7 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
     <div class="actions">
-      <button class="act honk hidden" id="honkBtn" aria-label="Honk">Honk</button>
-      <button class="act dash" id="dashBtn" aria-label="Dash">Dash</button>
-      <button class="act action" id="actionBtn" aria-label="Interact">E</button>
+      <button class="act honk hidden" id="honkBtn" aria-label="Honk"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 10v4h3l5 4V6l-5 4H4zm11-2v8a5 5 0 0 0 0-8zm2-2v12a8 8 0 0 0 0-12z"/></svg><span class="act-lbl">Honk</span></button>
+      <button class="act dash" id="dashBtn" aria-label="Dash"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg><span class="act-lbl">Dash</span></button>
+      <button class="act action" id="actionBtn" aria-label="Interact"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 4l8 8-8 8v-5H4v-6h8V4z"/></svg><span class="act-lbl">E</span></button>
     </div>
   </div>
   <div class="overlay hidden" id="menuScreen">
@@ -192,7 +205,7 @@
   </div>
   <div class="overlay hidden" id="pauseMenu">
     <div class="panel pause-panel">
-      <div class="title" id="pauseTitle">⏸ متوقف</div>
+      <div class="title" id="pauseTitle">متوقف</div>
       <div style="font-size:12px;margin:8px 0 2px;"><span id="qualityLabel">الجودة:</span></div>
       <div class="qrow">
         <button class="btn qbtn" id="qAutoBtn">تلقائي</button>
@@ -203,7 +216,7 @@
       <button class="btn gold" id="resumeBtn">كمل</button>
     </div>
   </div>
-  <button id="skipTutorialBtn" class="btn hidden" style="position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:20;">تخطي / Skip</button>
+  <button id="skipTutorialBtn" class="btn hidden" style="position:absolute;left:50%;transform:translateX(-50%);z-index:20;">تخطي / Skip</button>
   <div class="dialog hidden" id="dialogBox"></div>
 </div>
 
@@ -255,6 +268,99 @@ function startAmbient(){
     const hg=audioCtx.createGain(); hg.gain.value=ambientActiveGain()*0.8;
     hum.connect(hf); hum2.connect(hf); hf.connect(hg); hg.connect(audioCtx.destination); hum.start(); hum2.start();
     ambientSrc=src; ambientGain=g; ambientHum=hum; ambientHumGain=hg; ambientStarted=true;
+    if(typeof startMusic==='function') startMusic();
+  }catch(e){}
+}
+// ---------- Background music: procedural Moroccan-inspired loop (Web Audio, zero files) ----------
+// Chaabi/Gnawi-flavoured groove: D Hijaz scale, plucked "oud" pulse, hand drum (dum/tak) and soft bendir.
+// Starts on the first user interaction, follows the Mute + Music toggles + visibility, and ducks under roasts.
+let musicOn=true, musicStarted=false, musicGain=null, musicTimer=null, musicNextT=0, musicStep=0, musicDuckUntil=0, musicNoiseBuf=null;
+const MUSIC_VOL=0.05, MUSIC_DUCK=0.22;
+function musicTargetGain(){
+  if(!musicOn || muted || (typeof document!=='undefined' && document.hidden)) return 0;
+  const duck=(performance.now()<musicDuckUntil)?MUSIC_DUCK:1;
+  return MUSIC_VOL*duck;
+}
+function refreshMusic(){
+  try{ if(musicGain && typeof audioCtx!=='undefined' && audioCtx){ musicGain.gain.value=musicTargetGain(); } }catch(e){}
+}
+function refreshMusicBtn(){
+  const b=document.getElementById('musicBtn'); if(!b) return;
+  b.classList.toggle('music-off', !musicOn);
+  b.setAttribute('aria-pressed', musicOn?'true':'false');
+  try{ b.setAttribute('aria-label', t('music')); }catch(e){}
+}
+function startMusic(){
+  if(musicStarted){ refreshMusic(); return; }
+  try{
+    ensureAudio(); if(!audioCtx) return;
+    const g=audioCtx.createGain(); g.gain.value=musicTargetGain();
+    g.connect(audioCtx.destination);
+    musicGain=g; musicStarted=true; musicNextT=audioCtx.currentTime+0.08; musicStep=0;
+    if(!musicTimer) musicTimer=setInterval(musicTick, 70);
+    refreshMusic();
+  }catch(e){}
+}
+function duckMusic(ms){ musicDuckUntil=performance.now()+(ms||1200); refreshMusic(); }
+function musicInfo(){ return { on:musicOn, started:musicStarted, gain:+(musicGain?musicGain.gain.value:0).toFixed(4), target:+musicTargetGain().toFixed(4), ducked: performance.now()<musicDuckUntil, step:musicStep }; }
+function mHz(semi){ return 293.66*Math.pow(2,semi/12); }
+function mNote(freq,when,dur,type,vol,cut){
+  try{
+    const o=audioCtx.createOscillator(), f=audioCtx.createBiquadFilter(), g=audioCtx.createGain();
+    o.type=type; o.frequency.setValueAtTime(freq,when);
+    f.type='lowpass'; f.frequency.setValueAtTime(cut||1200,when); f.Q.value=0.7;
+    g.gain.setValueAtTime(0.0001,when);
+    g.gain.exponentialRampToValueAtTime(vol,when+0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001,when+dur);
+    o.connect(f); f.connect(g); g.connect(musicGain);
+    o.start(when); o.stop(when+dur+0.04);
+  }catch(e){}
+}
+function mPerc(when,kind){
+  try{
+    if(kind==='dum'){
+      const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+      o.type='sine'; o.frequency.setValueAtTime(135,when); o.frequency.exponentialRampToValueAtTime(52,when+0.11);
+      g.gain.setValueAtTime(0.0001,when); g.gain.exponentialRampToValueAtTime(0.26,when+0.008); g.gain.exponentialRampToValueAtTime(0.0001,when+0.17);
+      o.connect(g); g.connect(musicGain); o.start(when); o.stop(when+0.19);
+    } else {
+      if(!musicNoiseBuf){ const sr=audioCtx.sampleRate, b=audioCtx.createBuffer(1,Math.floor(sr*0.2),sr), d=b.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; musicNoiseBuf=b; }
+      const s=audioCtx.createBufferSource(); s.buffer=musicNoiseBuf;
+      const f=audioCtx.createBiquadFilter(), g=audioCtx.createGain();
+      if(kind==='tak'){ f.type='bandpass'; f.frequency.value=1750; f.Q.value=1.1; }
+      else { f.type='lowpass'; f.frequency.value=360; f.Q.value=0.6; }
+      const vol=kind==='tak'?0.075:0.06, dur=kind==='tak'?0.05:0.13;
+      g.gain.setValueAtTime(0.0001,when); g.gain.exponentialRampToValueAtTime(vol,when+0.006); g.gain.exponentialRampToValueAtTime(0.0001,when+dur);
+      s.connect(f); f.connect(g); g.connect(musicGain); s.start(when); s.stop(when+dur+0.02);
+    }
+  }catch(e){}
+}
+const MUSIC_BASS=[0,-1,-1,0,-1,7,-1,0,10,-1,-1,10,-1,8,7,0];
+const MUSIC_OUD0=[0,1,4,-1,5,4,1,0,-1,0,4,5,-1,7,5,4];
+const MUSIC_OUD1=[7,8,7,5,4,5,4,1,0,-1,1,4,-1,5,4,0];
+function scheduleMusicStep(step, when, sd){
+  const s=step%16, bar=step<16?0:1;
+  const bass=MUSIC_BASS[s], oud=(bar?MUSIC_OUD1:MUSIC_OUD0)[s];
+  if(bass>=0) mNote(73.42*Math.pow(2,bass/12), when, sd*1.7, 'triangle', 0.16, 520);
+  if(oud>=0) mNote(mHz(oud), when, sd*0.9, 'triangle', 0.10, 1500);
+  if(s===0||s===6||s===8) mPerc(when,'dum');
+  if(s===2||s===4||s===7||s===10||s===12||s===14||s===15) mPerc(when,'tak');
+  if(s===0||s===8) mPerc(when,'bendir');
+}
+function musicTick(){
+  try{
+    if(!musicStarted || !audioCtx) return;
+    refreshMusic();
+    const target=musicTargetGain();
+    if(target<=0.0001 || audioCtx.state==='suspended'){ musicNextT=audioCtx.currentTime+0.06; return; }
+    const now=audioCtx.currentTime;
+    if(musicNextT<now-0.1) musicNextT=now+0.05;
+    const stepDur=60/104/2;
+    while(musicNextT<now+0.18){
+      scheduleMusicStep(musicStep, musicNextT, stepDur);
+      musicStep=(musicStep+1)%32;
+      musicNextT+=stepDur;
+    }
   }catch(e){}
 }
 // audio only starts after the first user interaction (browser autoplay rules)
@@ -761,8 +867,10 @@ function createCharacterRig(opts){
     if(!capMats[hex]) capMats[hex]=rimMat(hex,{roughness:0.7},0xffd9a0,0.25);
     capG.traverse(function(o){ if(o.isMesh) o.material=capMats[hex]; });
   }
+  let moveB=null, dashB=0;
   function update(dt,st){
     st=st||{}; const moving=!!st.moving, dash=!!st.dash, sf=st.speedFactor||1, seated=!!st.seated;
+    if(!(dt>0)) dt=1/60; dt=Math.min(0.05,dt);
     idleT+=dt;
     rig.seated=seated;
     if(seated){
@@ -779,23 +887,28 @@ function createCharacterRig(opts){
     }
     disc.visible=st.shadow!==false;
     lL.hp.rotation.z=0; lR.hp.rotation.z=0;
-    walkT += dt*(moving?(dash?15:9.2)*sf:1);
-    const sw=moving?Math.sin(walkT):0;
-    const amp=dash?0.92:0.62;
+    // frame-rate-independent idle -> walk -> dash blend (exponential smoothing, no pose snapping)
+    const wantMove=moving?1:0, wantDash=(moving&&dash)?1:0;
+    if(moveB===null) moveB=wantMove;
+    moveB += (wantMove-moveB)*(1-Math.exp(-9*dt));
+    dashB += (wantDash-dashB)*(1-Math.exp(-8*dt));
+    rig.moveBlend=moveB; rig.dashBlend=dashB;
+    walkT += dt*(1.2 + moveB*(9.2 + dashB*(15-9.2))*sf);
+    const sw=Math.sin(walkT)*moveB;
+    const amp=0.62 + dashB*0.30;
     const breathe=Math.sin(idleT*1.9);
-    torso.rotation.x = dash?0.32:(moving?0.07:0.015+breathe*0.012);
+    torso.rotation.x = (0.015+breathe*0.012)*(1-moveB) + moveB*(0.07*(1-dashB) + 0.32*dashB);
     torso.rotation.z = 0;
-    torso.rotation.y = sw*(dash?0.14:0.085);
-    torso.scale.y = 1 + (moving?0:breathe*0.014);
+    torso.rotation.y = sw*(0.085 + dashB*0.055);
+    torso.scale.y = 1 + (1-moveB)*breathe*0.014;
     lL.hp.rotation.x = sw*amp; lR.hp.rotation.x = -sw*amp;
-    lL.kn.rotation.x = Math.max(0,-sw)*(dash?1.3:1.0); lR.kn.rotation.x = Math.max(0,sw)*(dash?1.3:1.0);
-    aL.sh.rotation.x = -sw*(dash?1.0:0.58) + (st.reach?0.2:0); aR.sh.rotation.x = sw*(dash?1.0:0.58);
-    aL.sh.rotation.z = -0.07; aR.sh.rotation.z = 0.07;
+    lL.kn.rotation.x = Math.max(0,-sw)*(1.0 + dashB*0.3); lR.kn.rotation.x = Math.max(0,sw)*(1.0 + dashB*0.3);
+    aL.sh.rotation.x = -sw*(0.58 + dashB*0.42) + (st.reach?0.2:0); aR.sh.rotation.x = sw*(0.58 + dashB*0.42);
     aL.sh.rotation.z = -0.07 - breathe*0.01; aR.sh.rotation.z = 0.07 + breathe*0.01;
-    aL.el.rotation.x = -0.28 - Math.max(0,-sw)*(dash?1.05:0.45); aR.el.rotation.x = -0.28 - Math.max(0,sw)*(dash?1.05:0.45);
-    hips.position.y = 0.92 + (moving?Math.abs(Math.sin(walkT))*0.042:breathe*0.006);
-    head.rotation.y = (st.headTurn!==undefined&&st.headTurn!==null)?st.headTurn:(moving?0:Math.sin(idleT*0.42)*0.42);
-    head.rotation.x = dash?-0.16:(moving?0.04:Math.sin(idleT*0.3)*0.03);
+    aL.el.rotation.x = -0.28 - Math.max(0,-sw)*(0.45 + dashB*0.6); aR.el.rotation.x = -0.28 - Math.max(0,sw)*(0.45 + dashB*0.6);
+    hips.position.y = 0.92 + (moveB*Math.abs(Math.sin(walkT))*0.042 + (1-moveB)*breathe*0.006);
+    head.rotation.y = (st.headTurn!==undefined&&st.headTurn!==null)?st.headTurn:(moveB<0.5?Math.sin(idleT*0.42)*0.42*(1-moveB):0);
+    head.rotation.x = moveB*(-0.16*dashB + 0.04*(1-dashB)) + (1-moveB)*Math.sin(idleT*0.3)*0.03;
     if(st.reach){ aR.sh.rotation.x=-1.38 + Math.sin(idleT*7)*0.05; aR.el.rotation.x=-0.12; torso.rotation.y=0.18; }
   }
   if(opts.cap!==undefined){ setCap(true); setCapColor(opts.cap); }
@@ -1816,6 +1929,11 @@ function resize3D(){
 
 // ---------- Open-world gameplay: audio, missions, driving, rendering, minimap ----------
 function turnToward(cur,target,maxStep){ let d=((target-cur+Math.PI*3)%(Math.PI*2))-Math.PI; if(Math.abs(d)<=maxStep) return target; return cur+Math.sign(d)*maxStep; }
+// Frame-rate-independent helpers: exponential approach (1 - exp(-k*dt)) and safe dt clamp.
+function owClampDt(dt){ return Math.max(0,Math.min(0.05, +dt||0)); }
+function owLs(cur,target,k,dt){ return target + (cur-target)*Math.exp(-k*dt); }
+function owAngleDelta(target,cur){ return ((target-cur+Math.PI*3)%(Math.PI*2))-Math.PI; }
+function owApproachAngle(cur,target,k,dt){ return cur + owAngleDelta(target,cur)*(1-Math.exp(-k*dt)); }
 function owDailyRng(seed){
   let s=((seed>>>0)||1);
   return function(){ s=(Math.imul(s,1664525)+1013904223)>>>0; return s/4294967296; };
@@ -1925,9 +2043,10 @@ function owDamage(reason){
 function owRefreshDriveUI(){
   const d=!!OW.driving;
   const dashBtn=document.getElementById('dashBtn'), actBtn=document.getElementById('actionBtn'), honkBtn=document.getElementById('honkBtn');
-  if(dashBtn){ dashBtn.textContent=d?t('gas'):t('dash'); dashBtn.setAttribute('aria-label', d?t('gas'):t('dash')); }
-  if(actBtn){ actBtn.textContent=d?t('exitVeh'):t('interact'); actBtn.setAttribute('aria-label', d?t('exitVeh'):t('interact')); }
-  if(honkBtn){ honkBtn.classList.toggle('hidden', !d); honkBtn.textContent=t('honk'); honkBtn.setAttribute('aria-label', t('honk')); }
+  function setLbl(btn,label){ if(!btn) return; const s=btn.querySelector('.act-lbl'); if(s) s.textContent=label; else btn.textContent=label; btn.setAttribute('aria-label', label); }
+  if(dashBtn){ dashBtn.classList.toggle('driving', d); setLbl(dashBtn, d?t('gas'):t('dash')); }
+  if(actBtn) setLbl(actBtn, d?t('exitVeh'):t('interact'));
+  if(honkBtn){ honkBtn.classList.toggle('hidden', !d); setLbl(honkBtn, t('honk')); }
 }
 let _lastPrompt='';
 function owPromptUpdate(msg){
@@ -1953,11 +2072,12 @@ function owMissionCardText(){
 // ---------- Mission / tutorial setup (open-world variants) ----------
 function owResetWorldState(){
   if(OW.engine) owStopEngine();
-  if(OW.driving){ const rig=three3D.playerRig; three3D.scene.add(rig.root); rig.root.rotation.set(0,0,0); OW.driving.occupied=false; OW.driving.speed=0; OW.driving.steer=0; OW.driving.braking=false; OW.driving=null; }
+  if(OW.driving){ const rig=three3D.playerRig; three3D.scene.add(rig.root); rig.root.rotation.set(0,0,0); OW.driving.occupied=false; OW.driving.speed=0; OW.driving.steer=0; OW.driving.braking=false; OW.driving.throttle=0; OW.driving.brakeB=0; OW.driving=null; }
   owClearItems(); owClearBags(); owClearObjective();
   OW.comboCount=0; OW.comboTimer=0; OW.reachT=0; OW.dashVis=false; OW.wasMoving=false; _lastPrompt='__';
   OW.peds.forEach(function(p){ p.alert=0; p.chasing=false; p.hot=false; p.cool=0; });
-  OW.vehicles.forEach(function(v){ v.occupied=false; v.speed=0; v.steer=0; v.braking=false; });
+  OW.vehicles.forEach(function(v){ v.occupied=false; v.speed=0; v.steer=0; v.braking=false; v.throttle=0; v.brakeB=0; });
+  OW.dashBlend=0;
   owRefreshDriveUI(); owPromptUpdate('');
 }
 function owSetPlayer(x,z,face){
@@ -2062,7 +2182,7 @@ function owUpdateTutorial(dt){
 // ---------- Vehicles: enter / exit / drive ----------
 function owEnterVehicle(v){
   const rig=three3D.playerRig, spec=v.spec;
-  OW.driving=v; v.occupied=true; v.speed=0; v.steer=0; v.braking=false;
+  OW.driving=v; v.occupied=true; v.speed=0; v.steer=0; v.braking=false; v.throttle=0; v.brakeB=0;
   v.group.add(rig.root);
   rig.root.position.set(spec.seatX*OWW.CHAR, spec.seatY*OWW.CHAR, spec.seatZ*OWW.CHAR);
   rig.root.rotation.set(0,0,0); rig.root.scale.set(OWW.CHAR,OWW.CHAR,OWW.CHAR);
@@ -2086,21 +2206,25 @@ function owExitVehicle(){
   const rig=three3D.playerRig; three3D.scene.add(rig.root);
   OW.px=ok.x; OW.pz=ok.z; OW.py=groundAt(ok.x,ok.z); OW.face=h; OW.camYaw=h; OW.pvx=0; OW.pvz=0;
   rig.root.position.set(OW.px,OW.py,OW.pz); rig.root.rotation.set(0,h,0); rig.root.scale.set(OWW.CHAR,OWW.CHAR,OWW.CHAR);
-  v.occupied=false; v.speed=0; v.steer=0; v.braking=false; OW.driving=null;
+  v.occupied=false; v.speed=0; v.steer=0; v.braking=false; v.throttle=0; v.brakeB=0; OW.driving=null;
   owStopEngine(); owRefreshDriveUI();
   sfx('step'); haptic('coin');
 }
 function owDrive(dt, ix, iz, gasBtn){
+  dt=owClampDt(dt); if(dt<=0) return;
   const v=OW.driving; if(!v) return;
   const gas=(iz>0)||gasBtn, brake=iz<0;
-  if(gas) v.speed += 540*dt;
-  if(brake){ if(v.speed>15) v.speed -= 980*dt; else v.speed -= 400*dt; }
+  // progressive throttle / brake + exponential steering response (frame-rate independent)
+  const th0=(v.throttle===undefined?0:v.throttle), br0=(v.brakeB===undefined?0:v.brakeB);
+  v.throttle=owLs(th0, gas?1:0, 5.5, dt);
+  v.brakeB=owLs(br0, brake?1:0, 9, dt);
+  v.speed += (v.throttle*560 - v.brakeB*(v.speed>15?980:400))*dt;
   v.speed -= v.speed*0.55*dt;
-  if(!gas && !brake) v.speed -= Math.sign(v.speed)*Math.min(Math.abs(v.speed), 90*dt);
+  if(v.throttle<0.05 && v.brakeB<0.05) v.speed -= Math.sign(v.speed)*Math.min(Math.abs(v.speed), 90*dt);
   v.speed=owClamp(v.speed, -280, 780);
   v.braking = brake && v.speed>10;
   const maxSteer=0.6/(1+Math.abs(v.speed)/1300);
-  v.steer += (ix*maxSteer - v.steer)*Math.min(1, dt*7.5);
+  v.steer = owLs(v.steer, ix*maxSteer, 8.5, dt);
   if(Math.abs(v.speed)>3) v.heading -= v.steer*owClamp(v.speed/180,-2.4,2.4)*1.12*dt;
   const fx=Math.sin(v.heading), fz=Math.cos(v.heading);
   let nx=v.x+fx*v.speed*dt, nz=v.z+fz*v.speed*dt;
@@ -2113,14 +2237,27 @@ function owDrive(dt, ix, iz, gasBtn){
     if(d2<rr*rr && d2>1e-4){ const d=Math.sqrt(d2), p=rr-d; nx+=dx/d*p; nz+=dz/d*p; hit=true; }
   }
   if(hit){
-    const dx=nx-v.x, dz=nz-v.z, along=dx*fx+dz*fz;
-    v.speed=owClamp(along/Math.max(dt,1e-4)*0.82, -280, 780);
-    if(Math.abs(along)>12){ const want=Math.atan2(dx,dz); const diff=((want-v.heading+Math.PI*3)%(Math.PI*2))-Math.PI; v.heading += diff*Math.min(0.55, dt*5); }
+    // vehicle separation can push the car toward a building: resolve walls once more so it never clips
+    const col2=resolveCircle(nx,nz,rad); nx=col2.x; nz=col2.z;
+    // smooth curb / wall sliding: keep the displacement that really happened, then ease speed + heading toward the slide
+    const dx=nx-v.x, dz=nz-v.z, dlen=Math.hypot(dx,dz);
+    const along=dlen>1e-3 ? (dx*fx+dz*fz)/Math.max(dt,1e-4) : 0;
+    let newSpeed=owClamp(along*0.9, -280, 780);
+    if(newSpeed*v.speed<0) newSpeed*=0.3;
+    v.speed += (newSpeed-v.speed)*(1-Math.exp(-16*dt));
+    if(dlen>0.6){
+      const want=Math.atan2(dx,dz);
+      const diff=owAngleDelta(want, v.heading);
+      // only steer toward the slide when it points forward (push-out never spins the car)
+      if(Math.abs(diff)<Math.PI*0.46) v.heading=owApproachAngle(v.heading, want, 3.4, dt);
+    }
     if(Math.abs(v.speed)>240 && !(v._bumpT>0)){ v._bumpT=0.4; owPuff(nx-fx*rad*0.6, groundAt(nx,nz)+18, nz-fz*rad*0.6, 4, 70); sfx('step'); haptic('damage'); }
+    v._slideT=0.12;
   }
   if(v._bumpT>0) v._bumpT-=dt;
+  if(v._slideT>0) v._slideT-=dt;
   v.x=nx; v.z=nz; OW.px=nx; OW.pz=nz; OW.face=v.heading;
-  OW.camYaw=turnToward(OW.camYaw, v.heading, dt*3.4);
+  OW.camYaw=owApproachAngle(OW.camYaw, v.heading, 4.0, dt);
   OW.pvx=fx*v.speed; OW.pvz=fz*v.speed; OW.wasMoving=Math.abs(v.speed)>20;
   if(!REDUCED_MOTION && Math.abs(v.steer)>0.28 && Math.abs(v.speed)>300 && Math.random()<0.45){
     owPuff(v.x - fx*1.5*OWW.CHAR, groundAt(v.x,v.z)+14, v.z - fz*1.5*OWW.CHAR, 1, 80);
@@ -2128,6 +2265,7 @@ function owDrive(dt, ix, iz, gasBtn){
   owUpdateEngine(v.speed);
 }
 function owWalk(dt, ix, iz, dash){
+  dt=owClampDt(dt); if(dt<=0) return;
   const moving=(ix!==0||iz!==0);
   let speed=OW.walkSpeed, dashVis=false;
   if(moving && dash && player.stamina>0){ speed*=1.85; player.stamina-=30*dt; dashVis=true; if(Math.random()<0.06) haptic('dash'); }
@@ -2136,7 +2274,10 @@ function owWalk(dt, ix, iz, dash){
   let vx=fx*iz + rx*ix, vz=fz*iz + rz*ix;
   if(!moving){ vx=0; vz=0; }
   else { const l=Math.hypot(vx,vz)||1; vx=vx/l*speed; vz=vz/l*speed; }
-  OW.pvx += (vx-OW.pvx)*Math.min(1, dt*13); OW.pvz += (vz-OW.pvz)*Math.min(1, dt*13);
+  // smooth acceleration while moving, smooth deceleration when stopping (exponential, frame-rate independent)
+  const kVel=moving?9.5:12.5, aVel=1-Math.exp(-kVel*dt);
+  OW.pvx += (vx-OW.pvx)*aVel; OW.pvz += (vz-OW.pvz)*aVel;
+  if(!moving && Math.hypot(OW.pvx,OW.pvz)<2){ OW.pvx=0; OW.pvz=0; }
   const nx=OW.px+OW.pvx*dt, nz=OW.pz+OW.pvz*dt;
   const col=resolveCircle(nx,nz,20); let cx=col.x, cz=col.z;
   for(let i=0;i<OW.vehicles.length;i++){
@@ -2144,8 +2285,11 @@ function owWalk(dt, ix, iz, dash){
     const dx=cx-o.x, dz=cz-o.z, rr=o.spec.radius*0.78+20, d2=dx*dx+dz*dz;
     if(d2<rr*rr && d2>1e-4){ const d=Math.sqrt(d2), p=rr-d; cx+=dx/d*p; cz+=dz/d*p; }
   }
+  // slide along walls: keep only the velocity that really moved
+  if(col.hit){ const mx=cx-OW.px, mz=cz-OW.pz; OW.pvx=mx/dt; OW.pvz=mz/dt; }
   OW.px=cx; OW.pz=cz;
-  if(moving){ OW.face=turnToward(OW.face, Math.atan2(vx,vz), dt*10); OW.camYaw=turnToward(OW.camYaw, OW.face, dt*2.6); }
+  if(moving){ OW.face=owApproachAngle(OW.face, Math.atan2(vx,vz), 14, dt); OW.camYaw=owApproachAngle(OW.camYaw, OW.face, 4.5, dt); }
+  OW.dashBlend=owLs(OW.dashBlend||0, dashVis?1:0, 10, dt);
   OW.wasMoving=moving; OW.dashVis=dashVis;
   if(dashVis && OW._chase) playRoast('dash_escape');
   if(dashVis && !REDUCED_MOTION && Math.random()<0.35) owPuff(OW.px, groundAt(OW.px,OW.pz)+8, OW.pz, 1, 46);
@@ -2304,6 +2448,7 @@ function owLogicM3(dt){
 
 // ---------- Main open-world update ----------
 function owUpdateMain(dt){
+  dt=owClampDt(dt); if(dt<=0) return;
   if(state.startsWith('MISSION')){
     checkDailyReset();
     OW._cpT=(OW._cpT||0)-dt; if(OW._cpT<=0){ OW._cpT=1.5; saveCheckpoint(); }
@@ -2344,9 +2489,9 @@ function owUpdateMain(dt){
 
 // ---------- Rendering ----------
 function owVehicleVisual(v, dt){
-  const g=v.group, gy=groundAt(v.x,v.z);
+  const g=v.group, gy=groundAt(v.x,v.z); dt=Math.min(0.05,Math.max(0,dt||0));
   if(v.y===undefined) v.y=gy;
-  v.y += (gy-v.y)*Math.min(1, dt*12);
+  v.y += (gy-v.y)*(1-Math.exp(-12*dt));
   g.position.set(v.x, v.y, v.z);
   g.rotation.y=v.heading;
   const spd=v.speed||0;
@@ -2354,10 +2499,12 @@ function owVehicleVisual(v, dt){
   for(let i=0;i<v.wheelSpins.length;i++) v.wheelSpins[i].rotation.x += spinDelta;
   for(let i=0;i<v.frontPivots.length;i++) v.frontPivots[i].rotation.y = -(v.steer||0)*1.15;
   const accel=(spd-(v._prevSpeed||0))/Math.max(dt,1e-3); v._prevSpeed=spd;
+  // gentle suspension pitch (accel/brake) and roll (steering), smoothed with exp damping
   const tRoll=-(v.steer||0)*Math.min(1,Math.abs(spd)/420)*0.09;
   const tPitch=-Math.max(-1,Math.min(1,accel/900))*0.05;
-  v._roll=(v._roll||0)+(tRoll-(v._roll||0))*Math.min(1,dt*6);
-  v._pitch=(v._pitch||0)+(tPitch-(v._pitch||0))*Math.min(1,dt*6);
+  const susp=1-Math.exp(-6*dt);
+  v._roll=(v._roll||0)+(tRoll-(v._roll||0))*susp;
+  v._pitch=(v._pitch||0)+(tPitch-(v._pitch||0))*susp;
   v.body.rotation.z=v._roll; v.body.rotation.x=v._pitch;
   v.body.position.y=Math.sin(OW.time*24)*0.018*Math.min(1,Math.abs(spd)/500);
   v.tlMat.emissiveIntensity = v.braking?2.6:0.55;
@@ -2509,7 +2656,7 @@ function render3D(){
   const rig=t3.playerRig;
   if(OW.driving){ rig.update(dt,{seated:true, steer:OW.driving.steer*2.2}); }
   else {
-    const gy=groundAt(OW.px,OW.pz); OW.py += (gy-OW.py)*Math.min(1, dt*14);
+    const gy=groundAt(OW.px,OW.pz); OW.py += (gy-OW.py)*(1-Math.exp(-14*dt));
     rig.root.position.set(OW.px, OW.py, OW.pz); rig.root.rotation.set(0, OW.face, 0);
     rig.update(dt,{moving:OW.wasMoving||Math.hypot(OW.pvx,OW.pvz)>24, dash:OW.dashVis, reach:OW.reachT>0, time:now});
     const capOn=hasCap()||!!OW.capSkin;
@@ -2602,6 +2749,7 @@ function render3D(){
   let tx,ty,tz,lx,ly,lz;
   const driving=OW.driving;
   const spd=Math.abs(driving?driving.speed:Math.hypot(OW.pvx,OW.pvz));
+  t3._lead=0;
   if(state==='MENU'){
     if(!REDUCED_MOTION) OW.menuT+=dt; const a=(REDUCED_MOTION?0:OW.menuT*0.14)+2.15;
     tx=OW.px+Math.sin(a)*640; ty=340; tz=OW.pz+Math.cos(a)*640;
@@ -2616,17 +2764,26 @@ function render3D(){
       if(!owCamBlocked(tx,tz)) break;
       dist*=0.72;
     }
-    lx=OW.px+Math.sin(cy)*150; ly=baseY+(driving?70:78); lz=OW.pz+Math.cos(cy)*150;
+    // subtle look-ahead in the movement direction (softened for prefers-reduced-motion)
+    const vmag=Math.hypot(OW.pvx,OW.pvz);
+    const leadK=REDUCED_MOTION?0.25:1;
+    const lead=Math.min(driving?240:170, vmag*(driving?0.34:0.30))*leadK;
+    let lvx=0, lvz=0;
+    if(vmag>4){ lvx=OW.pvx/vmag; lvz=OW.pvz/vmag; }
+    t3._lead=lead;
+    const lookBase=driving?150:140;
+    lx=OW.px+Math.sin(cy)*lookBase + lvx*lead; ly=baseY+(driving?70:78); lz=OW.pz+Math.cos(cy)*lookBase + lvz*lead;
   }
-  const damp=1-Math.exp(-6.5*dt);
+  // spring-damped third-person follow (frame-rate independent)
+  const damp=1-Math.exp(-6.5*dt), dampLook=1-Math.exp(-5.0*dt);
   if(t3.snap){ t3.camPos.set(tx,ty,tz); t3.camLook.set(lx,ly,lz); t3.snap=false; }
   else {
     t3.camPos.x+=(tx-t3.camPos.x)*damp; t3.camPos.y+=(ty-t3.camPos.y)*damp; t3.camPos.z+=(tz-t3.camPos.z)*damp;
-    t3.camLook.x+=(lx-t3.camLook.x)*damp; t3.camLook.y+=(ly-t3.camLook.y)*damp; t3.camLook.z+=(lz-t3.camLook.z)*damp;
+    t3.camLook.x+=(lx-t3.camLook.x)*dampLook; t3.camLook.y+=(ly-t3.camLook.y)*dampLook; t3.camLook.z+=(lz-t3.camLook.z)*dampLook;
   }
   t3.cam.position.copy(t3.camPos); t3.cam.lookAt(t3.camLook);
   const wantFov = owWantFov(state, !!driving, spd, OW.dashVis);
-  t3.cam.fov += (wantFov-t3.cam.fov)*Math.min(1, damp*0.9);
+  t3.cam.fov += (wantFov-t3.cam.fov)*(1-Math.exp(-6*dt));
   t3.cam.updateProjectionMatrix();
   // sky and tight player-following shadow frustum
   t3.sky.position.copy(t3.cam.position);
@@ -2732,7 +2889,11 @@ window.__owInfo=function(){
     reducedMotion:!!REDUCED_MOTION, fov:three3D?+three3D.cam.fov.toFixed(1):0,
     ambient:!!ambientGain, ambientStarted:ambientStarted, ambientGain:(ambientGain?+ambientGain.gain.value.toFixed(4):0), engine:!!OW.engine, muted:muted,
     roast:(OW.roastLog||[]).slice(-1)[0]||null, roastIds:(OW.roastLog||[]).map(function(e){return e.id;}),
-    daily:{run:dailyRun, seed:dailySeed, date:(typeof dailyDate!=='undefined'?dailyDate:'')}, dailyMod:OW.dailyMod||null };
+    daily:{run:dailyRun, seed:dailySeed, date:(typeof dailyDate!=='undefined'?dailyDate:'')}, dailyMod:OW.dailyMod||null,
+    vx:+OW.pvx.toFixed(1), vz:+OW.pvz.toFixed(1), dashBlend:+(OW.dashBlend||0).toFixed(2),
+    veh: OW.driving?{ speed:+OW.driving.speed.toFixed(1), steer:+OW.driving.steer.toFixed(3), heading:+OW.driving.heading.toFixed(3), throttle:+(OW.driving.throttle||0).toFixed(2) }:null,
+    cam: three3D?{ x:+three3D.camPos.x.toFixed(1), y:+three3D.camPos.y.toFixed(1), z:+three3D.camPos.z.toFixed(1), lx:+three3D.camLook.x.toFixed(1), ly:+three3D.camLook.y.toFixed(1), lz:+three3D.camLook.z.toFixed(1), lead:+(three3D._lead||0).toFixed(1) }:null,
+    music: (typeof musicInfo==='function'?musicInfo():null), roastClip: (typeof roastClipStatus==='function'?{alert_spotted:roastClipStatus('alert_spotted'),caught:roastClipStatus('caught'),dash_escape:roastClipStatus('dash_escape'),pickup:roastClipStatus('pickup'),victory:roastClipStatus('victory')}:null) };
 };
 
 
@@ -2813,7 +2974,20 @@ wireLB('lbLocalBtn','lbGlobalBtn','lbMenu');
 wireLB('lbLocalBtnV','lbGlobalBtnV','lbVictory');
 let roastLines;
 function roast(){ return roastLines[Math.floor(Math.random()*roastLines.length)]; }
-// Roast voice lines: Web Speech API with a soft tone fallback. Gated by Mute / hidden tab and throttled.
+// Roast voice lines: optional recorded clip (audio/roast_<id>.mp3) -> Web Speech API -> soft tone fallback.
+// Clips are probed once; missing files stay silent so speech synthesis speaks the Darija line instead.
+const ROAST_CLIP_IDS=['alert_spotted','caught','dash_escape','pickup','victory'];
+const roastClips={};
+function probeRoastClips(){
+  if(typeof fetch!=='function') return;
+  ROAST_CLIP_IDS.forEach(function(id){
+    if(roastClips[id]) return;
+    roastClips[id]='pending';
+    try{ fetch('audio/roast_'+id+'.mp3',{method:'HEAD'}).then(function(r){ roastClips[id]=(r&&r.ok)?'ok':'miss'; }).catch(function(){ roastClips[id]='miss'; }); }
+    catch(e){ roastClips[id]='miss'; }
+  });
+}
+function roastClipStatus(id){ return roastClips[id]||'miss'; }
 let _roastLastT=0, _roastLastLine='';
 function playRoast(lineId){
   try{
@@ -2828,6 +3002,16 @@ function playRoast(lineId){
     const now=Date.now();
     if(now-_roastLastT<1200) return false;
     _roastLastT=now;
+    const duckMs=Math.max(900,Math.min(2600,700+line.length*95));
+    if(typeof duckMusic==='function') duckMusic(duckMs);
+    if(roastClipStatus(lineId)==='ok'){
+      try{
+        const a=new Audio('audio/roast_'+lineId+'.mp3'); a.preload='auto'; a.volume=0.9;
+        const pr=a.play(); if(pr&&pr.catch) pr.catch(function(){});
+        entry.spoken='audio';
+        return 'audio';
+      }catch(e){}
+    }
     const langCode=(lang==='fr')?'fr-FR':((lang==='en')?'en-US':'ar-MA');
     if(typeof window!=='undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance==='function'){
       try{
@@ -2860,43 +3044,69 @@ window.addEventListener('keyup',e=>{
   keys[e.key.toLowerCase()]=false;
   if(e.key===' '||e.key==='Shift') dashHeld=false;
 });
-let dpadTouchId=null;
-window.addEventListener('blur',()=>{ dashHeld=false; keys={}; touchDir={up:false,down:false,left:false,right:false}; dpadTouchId=null; actionPressed=false; honkPressed=false; });
-document.addEventListener('visibilitychange',()=>{ if(document.hidden){ refreshAmbient(); if(state.startsWith('MISSION')||state==='TUTORIAL'){ if(owActive()) owFlushCash(true); try{ saveCheckpoint(); }catch(e){} state='PAUSED'; } dashHeld=false; keys={}; touchDir={up:false,down:false,left:false,right:false}; dpadTouchId=null; actionPressed=false; honkPressed=false; if(typeof syncPauseUI==='function') syncPauseUI(); } else { if(audioCtx && audioCtx.state==='suspended' && ambientStarted && !muted){ try{ audioCtx.resume(); }catch(e){} } refreshAmbient(); } });
-document.querySelectorAll('.dpad button').forEach(b=>{
-  const dir=b.dataset.dir;
-  const set=(v)=>{ touchDir[dir]=v; };
-  b.addEventListener('mousedown',()=>set(true));
-  b.addEventListener('mouseup',()=>set(false));
-  b.addEventListener('mouseleave',()=>set(false));
-});
+// Unified pointer input: one pointerId owns the D-pad, extra fingers on Dash/Gas/Action/Honk never block each other.
+let dpadPointerId=null;
+const dashPointers=new Set();
 const dpadEl=document.querySelector('.dpad');
 const dpadDirs=['up','down','left','right'];
 function dpadReset(){ dpadDirs.forEach(d=>touchDir[d]=false); }
-function dpadFromTouch(t){
-  dpadReset();
-  const el=document.elementFromPoint(t.clientX,t.clientY);
-  if(el && el.dataset && el.dataset.dir){ touchDir[el.dataset.dir]=true; }
+function dpadSetDir(dir){ dpadReset(); if(dir && Object.prototype.hasOwnProperty.call(touchDir,dir)) touchDir[dir]=true; }
+function dpadDirAt(x,y){
+  let el=null; try{ el=document.elementFromPoint(x,y); }catch(e){}
+  while(el && el!==document.body && el!==dpadEl){
+    if(el.dataset && el.dataset.dir) return el.dataset.dir;
+    el=el.parentElement;
+  }
+  if(el && el.dataset && el.dataset.dir) return el.dataset.dir;
+  // sliding thumb: fall back to geometry so the gaps between buttons still map to a direction
+  if(!dpadEl) return null;
+  const r=dpadEl.getBoundingClientRect(); if(!r.width) return null;
+  const dx=x-(r.left+r.width/2), dy=y-(r.top+r.height/2);
+  if(Math.hypot(dx,dy) < r.width*0.14) return null;
+  return Math.abs(dx)>Math.abs(dy) ? (dx>0?'right':'left') : (dy>0?'down':'up');
 }
-function findTouchById(list,id){ for(let i=0;i<list.length;i++){ if(list[i].identifier===id) return list[i]; } return null; }
+function releaseAllInputs(){
+  keys={}; dashHeld=false; actionPressed=false; honkPressed=false;
+  dpadReset(); dpadPointerId=null; dashPointers.clear();
+}
+window.addEventListener('blur',releaseAllInputs);
+window.addEventListener('pagehide',releaseAllInputs);
+document.addEventListener('visibilitychange',()=>{ if(document.hidden){ releaseAllInputs(); refreshAmbient(); if(typeof refreshMusic==='function') refreshMusic(); if(state.startsWith('MISSION')||state==='TUTORIAL'){ if(owActive()) owFlushCash(true); try{ saveCheckpoint(); }catch(e){} state='PAUSED'; } if(typeof syncPauseUI==='function') syncPauseUI(); } else { if(audioCtx && audioCtx.state==='suspended' && ambientStarted && !muted){ try{ audioCtx.resume(); }catch(e){} } refreshAmbient(); if(typeof refreshMusic==='function') refreshMusic(); } });
 if(dpadEl){
-  dpadEl.addEventListener('touchstart',e=>{ e.preventDefault(); const t=e.changedTouches[0]; dpadTouchId=t.identifier; dpadFromTouch(t); }, {passive:false});
-  dpadEl.addEventListener('touchmove',e=>{ e.preventDefault(); let t=findTouchById(e.changedTouches,dpadTouchId); if(!t) t=findTouchById(e.touches,dpadTouchId); if(!t && e.touches.length) t=e.touches[0]; if(t) dpadFromTouch(t); }, {passive:false});
-  dpadEl.addEventListener('touchend',e=>{ e.preventDefault(); let ended=false; for(let i=0;i<e.changedTouches.length;i++){ if(e.changedTouches[i].identifier===dpadTouchId) ended=true; } if(ended){ dpadTouchId=null; dpadReset(); } else if(e.touches.length){ const t=findTouchById(e.touches,dpadTouchId); if(t) dpadFromTouch(t); } }, {passive:false});
-  dpadEl.addEventListener('touchcancel',e=>{ e.preventDefault(); dpadTouchId=null; dpadReset(); }, {passive:false});
+  dpadEl.addEventListener('pointerdown',e=>{ e.preventDefault(); if(dpadPointerId!==null && dpadPointerId!==e.pointerId) return; dpadPointerId=e.pointerId; try{ dpadEl.setPointerCapture(e.pointerId); }catch(e2){} dpadSetDir(dpadDirAt(e.clientX,e.clientY)); }, {passive:false});
+  dpadEl.addEventListener('pointermove',e=>{ if(e.pointerId!==dpadPointerId) return; e.preventDefault(); dpadSetDir(dpadDirAt(e.clientX,e.clientY)); }, {passive:false});
+  const endDpad=function(e){ if(e.pointerId!==dpadPointerId) return; dpadPointerId=null; dpadReset(); };
+  dpadEl.addEventListener('pointerup',endDpad);
+  dpadEl.addEventListener('pointercancel',endDpad);
+  dpadEl.addEventListener('lostpointercapture',endDpad);
+  dpadEl.addEventListener('contextmenu',e=>e.preventDefault());
 }
-document.getElementById('dashBtn').addEventListener('touchstart',e=>{e.preventDefault();dashHeld=true;});
-document.getElementById('dashBtn').addEventListener('touchend',e=>{e.preventDefault();dashHeld=false;});
-document.getElementById('dashBtn').addEventListener('touchcancel',e=>{e.preventDefault();dashHeld=false;});
-document.getElementById('actionBtn').addEventListener('touchcancel',e=>{e.preventDefault();actionPressed=false;});
-document.getElementById('dashBtn').addEventListener('mousedown',()=>dashHeld=true);
-document.getElementById('dashBtn').addEventListener('mouseup',()=>dashHeld=false);
-document.getElementById('actionBtn').addEventListener('touchstart',e=>{e.preventDefault();actionPressed=true;});
+function bindHold(id, onDown, onUp){
+  const el=document.getElementById(id); if(!el) return;
+  el.addEventListener('pointerdown',e=>{ e.preventDefault(); try{ el.setPointerCapture(e.pointerId); }catch(e2){} onDown(e); }, {passive:false});
+  const up=function(e){ onUp(e); };
+  el.addEventListener('pointerup',up); el.addEventListener('pointercancel',up); el.addEventListener('lostpointercapture',up);
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+}
+// Dash doubles as Gas while driving: multiple fingers on it are counted so it never sticks on or releases early
+bindHold('dashBtn', e=>{ dashPointers.add(e.pointerId); dashHeld=true; }, e=>{ dashPointers.delete(e.pointerId); dashHeld=dashPointers.size>0; });
+bindHold('actionBtn', ()=>{ actionPressed=true; }, ()=>{});
+bindHold('honkBtn', ()=>{ honkPressed=true; }, ()=>{});
 
-document.getElementById('honkBtn').addEventListener('touchstart',e=>{e.preventDefault();honkPressed=true;});
-document.getElementById('honkBtn').addEventListener('mousedown',()=>honkPressed=true);
-
-document.getElementById('soundBtn').addEventListener('click',()=>{ muted=!muted; document.getElementById('soundBtn').textContent=muted?'🔇':'🔊'; document.getElementById('soundBtn').classList.toggle('muted',muted); refreshAmbient(); if(muted && window.speechSynthesis && window.speechSynthesis.cancel){ try{ window.speechSynthesis.cancel(); }catch(e){} } if(owActive()){ try{ owUpdateEngine(0); }catch(e){} } });
+function refreshSoundBtn(){ const b=document.getElementById('soundBtn'); if(!b) return; b.classList.toggle('muted', muted); b.setAttribute('aria-pressed', muted?'true':'false'); }
+function toggleMute(){
+  muted=!muted; refreshSoundBtn(); refreshAmbient(); if(typeof refreshMusic==='function') refreshMusic();
+  if(muted && window.speechSynthesis && window.speechSynthesis.cancel){ try{ window.speechSynthesis.cancel(); }catch(e){} }
+  if(owActive()){ try{ owUpdateEngine(0); }catch(e){} }
+  return muted;
+}
+document.getElementById('soundBtn').addEventListener('click',toggleMute);
+document.getElementById('musicBtn').addEventListener('click',function(){
+  musicOn=!musicOn;
+  try{ CloudSave.set({ musicOn:musicOn }); }catch(e){}
+  if(musicOn){ ensureAudio(); startAmbient(); startMusic(); if(audioCtx && audioCtx.state==='suspended'){ try{ audioCtx.resume(); }catch(e){} } }
+  refreshMusicBtn(); refreshMusic();
+});
 function setPaused(on){
   if(on){ if(state.startsWith('MISSION')||state==='TUTORIAL'){ if(owActive()){ try{ owFlushCash(true); saveCheckpoint(); }catch(e){} } state='PAUSED'; } }
   else if(state==='PAUSED'){ state=(mission>=1&&mission<=3)?('MISSION_'+mission):'TUTORIAL'; }
@@ -2938,7 +3148,7 @@ const I18N = {
     name:'الاسم', save:'حفظ', howToPlay:'كيفية اللعب',
     start:'بدا المهمة', tutorial:'إعادة الشرح / Tutorial', skip:'تخطي / Skip',
     continue:'كمل الطريق', restart:'جرب تاني', replay:'عاود اللعب',
-    pause:'متوقف', resume:'كمل', mute:'🔇', sound:'🔊',
+    pause:'متوقف', resume:'كمل', mute:'🔇', sound:'🔊', music:'الموسيقى',
     quality:'الجودة', qAuto:'تلقائي', qHigh:'عالية', qLow:'منخفضة', fsLabel:'شاشة كاملة', fpsLabel:'الإطارات/ث',
     dash:'Dash', interact:'E',
     m1Dialog:'هرب من الحومة وا القرع! ابحث عن الباسبور.',
@@ -2976,7 +3186,7 @@ const I18N = {
     name:'Nom', save:'Enregistrer', howToPlay:'Comment jouer',
     start:'Commencer', tutorial:'Tutoriel', skip:'Passer / Skip',
     continue:'Continuer', restart:'Réessayer', replay:'Rejouer',
-    pause:'Pause', resume:'Reprendre', mute:'🔇', sound:'🔊',
+    pause:'Pause', resume:'Reprendre', mute:'🔇', sound:'🔊', music:'Musique',
     quality:'Qualité', qAuto:'Auto', qHigh:'Élevée', qLow:'Basse', fsLabel:'Plein écran', fpsLabel:'IPS',
     dash:'Dash', interact:'E',
     m1Dialog:'Fuis le quartier, Wa Alqar3 ! Cherche le passeport.',
@@ -3014,7 +3224,7 @@ const I18N = {
     name:'Name', save:'Save', howToPlay:'How to play',
     start:'Start Mission', tutorial:'Tutorial', skip:'Skip',
     continue:'Continue', restart:'Try Again', replay:'Play Again',
-    pause:'Paused', resume:'Resume', mute:'🔇', sound:'🔊',
+    pause:'Paused', resume:'Resume', mute:'🔇', sound:'🔊', music:'Music',
     quality:'Quality', qAuto:'Auto', qHigh:'High', qLow:'Low', fsLabel:'Fullscreen', fpsLabel:'FPS',
     dash:'Dash', interact:'E',
     m1Dialog:'Escape the hood, Wa Alqar3! Find the passport.',
@@ -3074,8 +3284,8 @@ function applyLang(){
   const cb=document.getElementById('continueBtn'); if(cb) cb.textContent=t('continue');
   const rb=document.getElementById('restartBtn'); if(rb) rb.textContent=t('restart');
   const rpb=document.getElementById('replayBtn'); if(rpb) rpb.textContent=t('replay');
-  const db=document.getElementById('dashBtn'); if(db) db.textContent=t('dash');
-  const ab=document.getElementById('actionBtn'); if(ab) ab.textContent=t('interact');
+  const db=document.getElementById('dashBtn'); if(db){ const l=db.querySelector('.act-lbl'); if(l) l.textContent=t('dash'); else db.textContent=t('dash'); db.setAttribute('aria-label',t('dash')); }
+  const ab=document.getElementById('actionBtn'); if(ab){ const l=ab.querySelector('.act-lbl'); if(l) l.textContent=t('interact'); else ab.textContent=t('interact'); ab.setAttribute('aria-label',t('interact')); }
   const daily=document.getElementById('dailyBtn'); if(daily) daily.textContent=t('daily');
   const cp=document.getElementById('checkpointBtn'); if(cp) cp.textContent=t('checkpoint');
   const diffE=document.getElementById('diffEasyBtn'); if(diffE) diffE.textContent=t('easy');
@@ -3095,14 +3305,15 @@ function applyLang(){
   const glbv=document.getElementById('lbGlobalBtnV'); if(glbv) glbv.textContent=t('globalBtn');
   const sh=document.getElementById('shareBtn'); if(sh) sh.textContent=t('share');
   const sk2=document.getElementById('skipTutorialBtn'); if(sk2) sk2.textContent=t('skip');
-  const hb=document.getElementById('honkBtn'); if(hb){ hb.textContent=t('honk'); hb.setAttribute('aria-label', t('honk')); }
-  const pt=document.getElementById('pauseTitle'); if(pt) pt.textContent='⏸ '+t('pause');
+  const hb=document.getElementById('honkBtn'); if(hb){ const l=hb.querySelector('.act-lbl'); if(l) l.textContent=t('honk'); else hb.textContent=t('honk'); hb.setAttribute('aria-label', t('honk')); }
+  const pt=document.getElementById('pauseTitle'); if(pt) pt.textContent=t('pause');
   const ql=document.getElementById('qualityLabel'); if(ql) ql.textContent=t('quality')+':';
   const qa=document.getElementById('qAutoBtn'); if(qa) qa.textContent=t('qAuto');
   const qh=document.getElementById('qHighBtn'); if(qh) qh.textContent=t('qHigh');
   const qlo=document.getElementById('qLowBtn'); if(qlo) qlo.textContent=t('qLow');
   const rsb=document.getElementById('resumeBtn'); if(rsb) rsb.textContent=t('resume');
   const fsb=document.getElementById('fsBtn'); if(fsb) fsb.setAttribute('aria-label', t('fsLabel'));
+  if(typeof refreshMusicBtn==='function') refreshMusicBtn();
   if(typeof refreshPauseQualityUI==='function') refreshPauseQualityUI();
   if(typeof OW!=='undefined' && OW.gateSign && typeof three3D!=='undefined' && three3D){ try{ three3D.scene.remove(OW.gateSign); }catch(e){} OW.gateSign=null; }
   const mmc=document.getElementById('minimap'); if(mmc) mmc.setAttribute('aria-label', t('minimap'));
@@ -3836,13 +4047,15 @@ CloudSave.load().then(data=>{
     if(typeof data.bestScore==='number' && data.bestScore>highScore) highScore=data.bestScore;
     if(Array.isArray(data.leaderboard)){ try { sessionStorage.setItem('opIstLB',JSON.stringify(data.leaderboard)); } catch(e){} }
   }
-  if(data){ if(data.quality && typeof owSetQualityPref==='function') owSetQualityPref(data.quality); if(data.lastDailyDate && !dailyDate) dailyDate=data.lastDailyDate; }
-  applyLang();
+  if(data){ if(data.quality && typeof owSetQualityPref==='function') owSetQualityPref(data.quality); if(data.lastDailyDate && !dailyDate) dailyDate=data.lastDailyDate; if(typeof data.musicOn==='boolean') musicOn=data.musicOn; }
+  applyLang(); if(typeof refreshMusicBtn==='function') refreshMusicBtn();
   updateLeaderboardUI(); updateNicknameUI(); CloudSave.updateSyncPill(); updateCheckpointBtn(); if(typeof syncPauseUI==='function') syncPauseUI();
   const hsEl=document.getElementById('hs'); if(hsEl) hsEl.textContent=highScore;
   show('menuScreen');
 }).catch(()=>{ updateLeaderboardUI(); CloudSave.updateSyncPill(); show('menuScreen'); });
 function updateNicknameUI(){ const i1=document.getElementById('nickInput'); if(i1) i1.value=nickname; const i2=document.getElementById('nickInputV'); if(i2) i2.value=nickname; }
+// Check once for optional recorded roast clips in audio/roast_<id>.mp3 (missing files fall back to speech synthesis)
+probeRoastClips(); if(typeof refreshMusicBtn==='function') refreshMusicBtn();
 
 // ---------- Automated test hooks (used by scripts/check-game.mjs and scripts/balance-test.mjs) ----------
 window.__owTest={
@@ -3866,7 +4079,13 @@ window.__owTest={
   missionInfo:function(){ return {mission:mission, state:state, cash:cash, timer:Math.round(timer*10)/10, goal:ticketGoal, difficulty:difficulty, dailyRun:dailyRun, dailySeed:dailySeed, dailyDate:dailyDate, dignity:player.dignity, tutorialCompleted:tutorialCompleted, tutorialStep:tutorialStep}; },
   resolve:function(x,z,r){ const c=resolveCircle(x,z,r||20); return {x:c.x,z:c.z,hit:c.hit}; },
   roast:function(id){ return playRoast(id); },
-  setMuted:function(on){ muted=!!on; refreshAmbient(); if(owActive() && OW.engine){ try{ owUpdateEngine(0); }catch(e){} } return muted; },
+  setMuted:function(on){ muted=!!on; refreshSoundBtn(); refreshAmbient(); if(typeof refreshMusic==='function') refreshMusic(); if(owActive() && OW.engine){ try{ owUpdateEngine(0); }catch(e){} } return muted; },
+  setMusic:function(on){ musicOn=!!on; if(musicOn){ ensureAudio(); startAmbient(); startMusic(); } refreshMusicBtn(); refreshMusic(); return musicOn; },
+  musicInfo:function(){ return musicInfo(); },
+  releaseInputs:function(){ releaseAllInputs(); },
+  inputState:function(){ return { keys:keys, touchDir:touchDir, dashHeld:dashHeld, actionPressed:actionPressed, honkPressed:honkPressed }; },
+  probeRoast:function(){ return { alert_spotted:roastClipStatus('alert_spotted'), caught:roastClipStatus('caught'), dash_escape:roastClipStatus('dash_escape'), pickup:roastClipStatus('pickup'), victory:roastClipStatus('victory') }; },
+  rigSample:function(dt,st){ const r=three3D&&three3D.playerRig; if(!r) return null; r.update(dt||1/60, st||{}); return { move:+(r.moveBlend||0).toFixed(3), dash:+(r.dashBlend||0).toFixed(3) }; },
   voiceEnabled:function(){ return !muted && !document.hidden; },
   tutorialInfo:function(){ return {state:state, step:tutorialStep, completed:tutorialCompleted, t:(OW.tutorial?{step:OW.tutorial.step, x:OW.tutorial.target.x, z:OW.tutorial.target.z, taken:!!OW.tutorial.taken}:null)}; }
 };

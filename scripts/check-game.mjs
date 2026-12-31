@@ -30,6 +30,7 @@ window.__navTo=function(tx,tz,tol,dash){
 
 const failures = [];
 const passes = [];
+let normalCamLead = 0;
 const step = async (name, fn) => {
   try {
     const r = await fn();
@@ -64,6 +65,37 @@ await step('MISSION_CONFIG parity: 3D + 2D use the shared config (no old 75s)', 
   if (!/ticketGoal=MISSION_CONFIG\.m2\.goal/.test(html)) throw new Error('2D M2 goal not from config');
   if (!/ticketGoal=cfg\.goal/.test(html)) throw new Error('3D M2 goal not from config');
   if (/cash=0;\s*ticketGoal=5000/.test(html)) throw new Error('hard-coded 5000 goal still present');
+  return true;
+});
+
+await step('Buttons: inline SVG icons (no bare emoji), >=44px, touch-action/user-select, no old touch handlers', () => {
+  const btnHtml = [...html.matchAll(/<button[^>]*>([\s\S]*?)<\/button>/g)].map((m) => m[1]);
+  const emojiBtns = btnHtml.filter((b) => /[\u26F6\u{1F50A}\u{1F507}\u23F8\u25B2\u25BC\u25C0\u25B6]/u.test(b));
+  if (emojiBtns.length) throw new Error('bare emoji glyph still inside button: ' + emojiBtns[0].slice(0, 60));
+  for (const id of ['fsBtn', 'soundBtn', 'musicBtn', 'pauseBtn', 'honkBtn', 'dashBtn', 'actionBtn']) {
+    const m = html.match(new RegExp('<button[^>]*id="' + id + '"[^>]*>([\\s\\S]*?)</button>'));
+    if (!m || !/<svg/.test(m[1])) throw new Error('button ' + id + ' has no inline SVG icon');
+  }
+  if ((html.match(/data-dir="[a-z]+"[^>]*>\s*<svg/g) || []).length !== 4) throw new Error('D-pad buttons must use inline SVG chevrons');
+  for (const rule of ['min-width:44px', 'min-height:44px', 'touch-action:none', 'user-select:none', '-webkit-user-select:none']) {
+    if (!html.includes(rule)) throw new Error('CSS missing ' + rule);
+  }
+  if (/addEventListener\('touchstart'/.test(html)) throw new Error('old touch listeners still present (should be unified pointer input)');
+  if (!/pointerdown/.test(html) || !/setPointerCapture/.test(html) || !/elementFromPoint/.test(html)) throw new Error('pointer input handler missing');
+  if (!/window\.addEventListener\('blur',releaseAllInputs\)/.test(html) || !/releaseAllInputs\(\)/.test(html)) throw new Error('blur/visibility input release missing');
+  return true;
+});
+
+await step('Smooth movement static wiring: dt clamp, exponential damping, procedural music, roast clip hook', () => {
+  for (const re of [/owClampDt/, /owApproachAngle/, /owLs\(/, /1-Math\.exp\(-6\.5\*dt\)/, /1-Math\.exp\(-9\*dt\)/, /dt\*13/]) {
+    const hit = re.test(html);
+    if (re.source === 'dt\\*13') { if (hit) throw new Error('old frame-dependent velocity damping (dt*13) still present'); }
+    else if (!hit) throw new Error('missing smooth-movement wiring: ' + re.source);
+  }
+  for (const re of [/probeRoastClips/, /audio\/roast_/, /window\.speechSynthesis/, /duckMusic/, /startMusic\(/, /musicTick/, /musicBtn/]) {
+    if (!re.test(html)) throw new Error('missing audio wiring: ' + re.source);
+  }
+  if (/https?:\/\/[^'"\s]+\.(mp3|ogg|wav)/.test(html)) throw new Error('external audio URL found (must be local / procedural only)');
   return true;
 });
 
@@ -109,6 +141,8 @@ await step('3D engine ready on 390x844 phone viewport', async () => {
   assert(i.state === 'MENU' || i.state === 'PAUSED', 'unexpected state ' + i.state, failures);
   assert(i.vehicles >= 10 && i.coinsTotal >= 100, 'world not populated', failures);
   assert(i.ambientStarted === false, 'ambience must wait for first user interaction', failures);
+  assert(i.music && i.music.on === true && i.music.started === false, 'music must wait for first user interaction: ' + JSON.stringify(i.music), failures);
+  assert(i.music && i.music.target > 0.01 && i.music.target <= 0.06, 'music default volume should be low but audible: ' + JSON.stringify(i.music), failures);
   assert(i.reducedMotion === false, 'reducedMotion should be false by default', failures);
   assert(i.quality === 2 && i.qualityLock === 'auto', 'default quality should be auto/high, got ' + i.quality + '/' + i.qualityLock, failures);
   return true;
@@ -175,6 +209,138 @@ await step('Vehicle enter / drive / exit + soft engine audio loop', async () => 
   assert(res.exited.engine === false, 'engine loop not stopped after exit', failures);
   assert(Math.abs(res.free.x - res.exited.px) < 1 && Math.abs(res.free.z - res.exited.pz) < 1, 'exit position clips a wall', failures);
   return true;
+});
+
+await step('Touch controls: multi-touch D-pad slide, Move+Gas together, blur/visibility release, SVG buttons >=44px', async () => {
+  const cdp = await main.ctx.newCDPSession(page);
+  const wait = (ms) => page.waitForTimeout(ms);
+  const st = () => page.evaluate(() => window.__owTest.inputState());
+  const tp = (id, p) => ({ x: p.x, y: p.y, id, radiusX: 8, radiusY: 8, force: 1 });
+  const ev = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts });
+  const rects = await page.evaluate(() => {
+    const T = window.__owTest; T.resetInput(); T.difficulty('normal'); T.daily(false); T.setup(2);
+    document.getElementById('honkBtn').classList.remove('hidden'); // audit every control, including the driving-only honk button
+    const rc = (sel) => { const b = document.querySelector(sel).getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; };
+    const sels = '.dpad button, .act, #fsBtn, #soundBtn, #musicBtn, #pauseBtn';
+    const audited = [...document.querySelectorAll(sels)].map((b) => { const r = b.getBoundingClientRect(); const cs = getComputedStyle(b); return { id: b.id || b.dataset.dir, svg: !!b.querySelector('svg'), txt: b.textContent.trim(), tt: cs.touchAction, us: cs.userSelect || cs.webkitUserSelect, w: Math.round(r.width), h: Math.round(r.height) }; });
+    return { up: rc('.dpad .up'), right: rc('.dpad .right'), down: rc('.dpad .down'), dash: rc('#dashBtn'), action: rc('#actionBtn'), audited };
+  });
+  for (const b of rects.audited) {
+    assert(b.svg === true, 'button ' + b.id + ' has no inline SVG', failures);
+    assert(!/[\u26F6\u{1F50A}\u{1F507}\u23F8\u25B2\u25BC\u25C0\u25B6]/u.test(b.txt), 'button ' + b.id + ' still shows bare emoji: ' + b.txt, failures);
+    assert(b.tt === 'none' && b.us === 'none', 'button ' + b.id + ' touch-action/user-select wrong: ' + b.tt + '/' + b.us, failures);
+    assert(b.w >= 44 && b.h >= 44, 'button ' + b.id + ' smaller than 44px: ' + b.w + 'x' + b.h, failures);
+  }
+  await ev('touchStart', [tp(1, rects.up)]); await wait(45); const sUp = await st();
+  await ev('touchMove', [tp(1, rects.right)]); await wait(45); const sRight = await st();
+  await ev('touchStart', [tp(1, rects.right), tp(2, rects.dash)]); await wait(45); const sBoth = await st();
+  await ev('touchMove', [tp(1, rects.down), tp(2, rects.dash)]); await wait(45); const sSlide = await st();
+  await ev('touchEnd', [tp(1, rects.down)]); await wait(45); const sDashOnly = await st();
+  await ev('touchEnd', []); await wait(45); const sNone = await st();
+  await ev('touchStart', [tp(3, rects.up), tp(4, rects.dash)]); await wait(45); const sTwo = await st();
+  await page.evaluate(() => window.dispatchEvent(new Event('blur'))); await wait(45); const sBlur = await st();
+  await ev('touchEnd', []); await wait(30);
+  await ev('touchStart', [tp(5, rects.up), tp(6, rects.dash)]); await wait(45);
+  const sVis = await page.evaluate(() => {
+    const desc = Object.getOwnPropertyDescriptor(Document.prototype, 'hidden');
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    const s = window.__owTest.inputState();
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
+    document.dispatchEvent(new Event('visibilitychange'));
+    if (desc) Object.defineProperty(Document.prototype, 'hidden', desc);
+    return s;
+  });
+  await ev('touchEnd', []); await wait(30);
+  const dirNone = (s) => !s.touchDir.up && !s.touchDir.down && !s.touchDir.left && !s.touchDir.right;
+  assert(sUp.touchDir.up === true && sUp.touchDir.right === false, 'D-pad up not pressed: ' + JSON.stringify(sUp), failures);
+  assert(sRight.touchDir.right === true && sRight.touchDir.up === false, 'sliding thumb did not switch to right: ' + JSON.stringify(sRight), failures);
+  assert(sBoth.touchDir.right === true && sBoth.dashHeld === true, 'Move + Dash did not work together: ' + JSON.stringify(sBoth), failures);
+  assert(sSlide.touchDir.down === true && sSlide.touchDir.right === false && sSlide.dashHeld === true, 'second finger blocked D-pad slide: ' + JSON.stringify(sSlide), failures);
+  assert(sDashOnly.dashHeld === true && dirNone(sDashOnly), 'releasing D-pad finger left a stuck key or dropped Dash: ' + JSON.stringify(sDashOnly), failures);
+  assert(dirNone(sNone) && sNone.dashHeld === false, 'touchend did not release everything: ' + JSON.stringify(sNone), failures);
+  assert(sTwo.touchDir.up === true && sTwo.dashHeld === true, 'simultaneous move + gas not both active: ' + JSON.stringify(sTwo), failures);
+  assert(dirNone(sBlur) && sBlur.dashHeld === false && sBlur.keys && Object.keys(sBlur.keys).length === 0, 'blur did not release all inputs: ' + JSON.stringify(sBlur), failures);
+  assert(dirNone(sVis) && sVis.dashHeld === false, 'visibilitychange did not release all inputs: ' + JSON.stringify(sVis), failures);
+  await page.evaluate(() => window.__owTest.resetInput());
+  return failures.length === 0;
+});
+
+await step('Smooth on-foot / driving / wall-slide / camera-follow motion (frame-rate independent)', async () => {
+  const res = await page.evaluate(() => {
+    const T = window.__owTest; const OW = window.__OW; const dt = 1 / 60; const out = {};
+    T.resetInput(); T.difficulty('normal'); T.daily(false); T.setup(2); T.cam(0);
+    T.input(0, 1, false); T.step(dt); const s1 = T.owinfo();
+    for (let i = 0; i < 29; i++) T.step(dt); const s30 = T.owinfo();
+    T.input(0, 0, false); T.step(dt); const d1 = T.owinfo();
+    for (let i = 0; i < 59; i++) T.step(dt); const d60 = T.owinfo();
+    T.resetInput(); T.setup(2); T.cam(0);
+    T.input(1, 0, false); T.step(dt); const t1 = T.owinfo();
+    for (let i = 0; i < 19; i++) T.step(dt); const t20 = T.owinfo();
+    T.resetInput(); T.setup(2);
+    for (let i = 0; i < 45; i++) T.rigSample(dt, { moving: false }); // settle rig blend to idle
+    const r0 = T.rigSample(dt, { moving: false }); const r1 = T.rigSample(dt, { moving: true, dash: false });
+    for (let i = 0; i < 29; i++) T.rigSample(dt, { moving: true, dash: false });
+    const r30 = T.rigSample(dt, { moving: true, dash: false });
+    const rd1 = T.rigSample(dt, { moving: true, dash: true });
+    for (let i = 0; i < 29; i++) T.rigSample(dt, { moving: true, dash: true });
+    const rd30 = T.rigSample(dt, { moving: true, dash: true });
+    for (let i = 0; i < 29; i++) T.rigSample(dt, { moving: false });
+    const rStop = T.rigSample(dt, { moving: false });
+    T.resetInput(); T.setup(2); T.cam(0); T.input(0, 1, false); T.step(0.5); const big = T.owinfo();
+    T.resetInput(); T.setup(2); T.cam(0); T.input(0, 1, false); T.step(0.05); const cl = T.owinfo();
+    T.resetInput(); T.setup(1);
+    window.__navTo(-1500, -1213, 70, false); T.input(0, 0, false); T.action(); T.step(dt);
+    const ui = { dashLbl: document.querySelector('#dashBtn .act-lbl').textContent, honk: !document.getElementById('honkBtn').classList.contains('hidden'), actLbl: document.querySelector('#actionBtn .act-lbl').textContent };
+    const enter = T.owinfo();
+    T.input(0, 1, false); T.step(dt); const v1 = T.owinfo().veh;
+    for (let i = 0; i < 59; i++) T.step(dt); const v60 = T.owinfo().veh;
+    T.input(1, 1, false); T.step(dt); const st1 = T.owinfo().veh;
+    for (let i = 0; i < 29; i++) T.step(dt); const st30 = T.owinfo().veh;
+    const v = OW.driving; const rad = v.spec.radius;
+    const clearance = () => { let m = 1e9; const obs = OW.obstacles; for (let i = 0; i < obs.length; i++) { const o = obs[i]; const dx = Math.max(o.x - o.hw - v.x, v.x - (o.x + o.hw), 0); const dz = Math.max(o.z - o.hd - v.z, v.z - (o.z + o.hd), 0); const d = Math.hypot(dx, dz); if (d < m) m = d; } return m - rad; };
+    v.x = -1500; v.z = -1200; v.heading = Math.PI; v.speed = 0; v.throttle = 0; v.brakeB = 0; v.steer = 0;
+    let headClear = 1e9; T.input(0, 1, false);
+    for (let i = 0; i < 150; i++) { T.step(dt); const c = clearance(); if (c < headClear) headClear = c; }
+    const head = { x: +v.x.toFixed(1), z: +v.z.toFixed(1), speed: +v.speed.toFixed(1), clear: +headClear.toFixed(2) };
+    v.x = -1500; v.z = -1200; v.heading = Math.PI + 0.45; v.speed = 0; v.throttle = 0; v.brakeB = 0; v.steer = 0;
+    let angClear = 1e9; T.input(0, 1, false);
+    for (let i = 0; i < 120; i++) { T.step(dt); const c = clearance(); if (c < angClear) angClear = c; }
+    const ang = { x: +v.x.toFixed(1), z: +v.z.toFixed(1), dx: +(v.x + 1500).toFixed(1), speed: +v.speed.toFixed(1), clear: +angClear.toFixed(2) };
+    T.input(0, 0, false); T.action(); T.step(dt); T.resetInput();
+    const exited = T.owinfo().driving;
+    T.setup(2); T.cam(0); T.input(0, 1, false);
+    for (let i = 0; i < 40; i++) T.step(dt);
+    out.foot = { s1vz: s1.vz, s30vz: s30.vz, s30pz: s30.pz, d1vz: d1.vz, d60vz: d60.vz, pz0: -555 };
+    out.turn = { f1: t1.face, f20: t20.face };
+    out.rig = { r0, r1, r30, rd1, rd30, rStop };
+    out.clamp = { bigPz: big.pz, clPz: cl.pz, bigVz: big.vz, clVz: cl.vz };
+    out.enter = { driving: enter.driving, ui };
+    out.drive = { v1, v60, st1, st30 };
+    out.wall = { head, ang, exited };
+    out.vzCam = T.owinfo().vz;
+    return out;
+  });
+  assert(res.foot.s1vz > 5 && res.foot.s1vz < 60, 'walk should ramp up gently, first frame vz=' + res.foot.s1vz, failures);
+  assert(res.foot.s30vz > 100, 'walk never reached speed: ' + res.foot.s30vz, failures);
+  assert(res.foot.d1vz > 60 && res.foot.d1vz < res.foot.s30vz, 'stopping should keep inertia for a moment: ' + res.foot.d1vz, failures);
+  assert(res.foot.d60vz === 0, 'walk velocity did not settle to 0: ' + res.foot.d60vz, failures);
+  assert(res.turn.f1 < -0.1 && res.turn.f1 > -0.8, 'turning should be smooth, not a snap: ' + res.turn.f1, failures);
+  assert(res.rig.r0.move === 0 && res.rig.r1.move > 0.02 && res.rig.r1.move < 0.5, 'rig idle->walk blend should ramp: ' + JSON.stringify(res.rig.r1), failures);
+  assert(res.rig.r30.move > 0.9 && res.rig.rd1.dash > 0.02 && res.rig.rd1.dash < 0.5 && res.rig.rd30.dash > 0.9, 'rig walk->dash blend wrong: ' + JSON.stringify([res.rig.r30, res.rig.rd1, res.rig.rd30]), failures);
+  assert(res.rig.rStop.move < 0.2, 'rig did not blend back to idle: ' + res.rig.rStop.move, failures);
+  assert(Math.abs(res.clamp.bigPz - res.clamp.clPz) < 0.01 && Math.abs(res.clamp.bigVz - res.clamp.clVz) < 0.01, 'dt clamp to 0.05 failed: ' + JSON.stringify(res.clamp), failures);
+  assert(res.enter.driving === 'sedan' && res.enter.ui.dashLbl === 'بنزين' && res.enter.ui.honk === true && res.enter.ui.actLbl === 'نزل', 'driving labels/icons wrong: ' + JSON.stringify(res.enter), failures);
+  assert(res.drive.v1.speed < 15 && res.drive.v1.throttle < 0.25 && res.drive.v60.throttle === 1 && res.drive.v60.speed > 20, 'progressive throttle wrong: ' + JSON.stringify([res.drive.v1, res.drive.v60]), failures);
+  assert(res.drive.st1.steer > 0 && res.drive.st1.steer < 0.25 && res.drive.st30.steer > 0.4 && Math.abs(res.drive.st30.heading - res.drive.st1.heading) > 0.01, 'smooth steering wrong: ' + JSON.stringify([res.drive.st1, res.drive.st30]), failures);
+  assert(res.wall.head.clear >= -1.5 && res.wall.head.z >= -1312 && res.wall.head.speed < 80, 'head-on wall collision failed: ' + JSON.stringify(res.wall.head), failures);
+  assert(res.wall.ang.clear >= -1.5 && res.wall.ang.dx < -100 && res.wall.ang.speed > 50, 'angled wall slide failed: ' + JSON.stringify(res.wall.ang), failures);
+  assert(res.wall.exited === null, 'could not exit vehicle after wall test', failures);
+  assert(res.vzCam > 100, 'camera test did not get velocity: ' + res.vzCam, failures);
+  await page.waitForTimeout(1500);
+  normalCamLead = await page.evaluate(() => { const c = window.__owTest.owinfo().cam; window.__owTest.resetInput(); return c ? c.lead : 0; });
+  assert(normalCamLead > 15 && normalCamLead < 140, 'camera look-ahead should follow movement: lead=' + normalCamLead, failures);
+  return failures.length === 0;
 });
 
 await step('Coin respawn: reuse instanced mesh, no new meshes, minimap redraws', async () => {
@@ -325,6 +491,56 @@ await step('Ambience + mute + visibility gating (starts on first interaction)', 
   return true;
 });
 
+await step('Background music: starts on first gesture, low volume, ducks for roasts, Music/Mute/hidden toggles', async () => {
+  await page.touchscreen.tap(6, 300); // real first user gesture
+  await page.waitForTimeout(150);
+  const started = await page.evaluate(() => { const T = window.__owTest; T.setMuted(false); return T.owinfo().music; });
+  assert(started && started.started === true && started.on === true, 'music did not start on first interaction: ' + JSON.stringify(started), failures);
+  assert(started.target > 0.01 && started.target <= 0.06, 'music volume should be low: ' + started.target, failures);
+  assert(Math.abs(started.gain - started.target) < 0.005, 'music gain does not match target: ' + JSON.stringify(started), failures);
+  const duck = await page.evaluate(() => {
+    const T = window.__owTest; T.setMuted(false);
+    const realNow = Date.now; let shift = 0; Date.now = () => realNow() + shift;
+    const base = T.owinfo().music; shift += 2000; const r = T.roast('caught'); const during = T.owinfo().music; Date.now = realNow;
+    return { r, base, during };
+  });
+  assert(duck.r === 'speech' || duck.r === 'tone' || duck.r === 'audio', 'roast route failed in music test: ' + duck.r, failures);
+  assert(duck.during.ducked === true && duck.during.target < duck.base.target * 0.4, 'music did not duck for roast: ' + JSON.stringify(duck), failures);
+  await page.waitForTimeout(2900); // longest roast line ducks for up to 2.6 s
+  const unduck = await page.evaluate(() => window.__owTest.owinfo().music);
+  assert(unduck.ducked === false && Math.abs(unduck.target - started.target) < 0.001, 'music did not return after roast: ' + JSON.stringify(unduck), failures);
+  const toggles = await page.evaluate(() => {
+    const T = window.__owTest; const out = {};
+    const mb = document.getElementById('musicBtn');
+    mb.click(); out.off = { m: T.owinfo().music, pressed: mb.getAttribute('aria-pressed'), cls: mb.classList.contains('music-off') };
+    mb.click(); out.on = { m: T.owinfo().music, pressed: mb.getAttribute('aria-pressed') };
+    const sb = document.getElementById('soundBtn');
+    sb.click(); out.muted = { m: T.owinfo().music, muted: T.owinfo().muted };
+    sb.click(); out.unmuted = T.owinfo().music;
+    return out;
+  });
+  assert(toggles.off.m.on === false && toggles.off.m.target === 0 && toggles.off.pressed === 'false' && toggles.off.cls === true, 'Music toggle off failed: ' + JSON.stringify(toggles.off), failures);
+  assert(toggles.on.m.on === true && toggles.on.m.target > 0.01 && toggles.on.pressed === 'true', 'Music toggle on failed: ' + JSON.stringify(toggles.on), failures);
+  assert(toggles.muted.muted === true && toggles.muted.m.target === 0, 'Mute did not silence music: ' + JSON.stringify(toggles.muted), failures);
+  assert(toggles.unmuted.target > 0.01, 'Unmute did not restore music', failures);
+  const hid = await page.evaluate(() => {
+    const T = window.__owTest;
+    const desc = Object.getOwnPropertyDescriptor(Document.prototype, 'hidden');
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    const during = T.owinfo().music; const st = T.missionInfo().state;
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
+    document.dispatchEvent(new Event('visibilitychange'));
+    const after = T.owinfo().music;
+    if (desc) Object.defineProperty(Document.prototype, 'hidden', desc);
+    return { during, st, after };
+  });
+  assert(hid.during.target === 0 && hid.during.gain === 0, 'music did not pause while tab hidden: ' + JSON.stringify(hid.during), failures);
+  assert(hid.after.target > 0.01, 'music did not resume after tab returned: ' + JSON.stringify(hid.after), failures);
+  for (const e of main.errors) failures.push('main page error: ' + e);
+  return failures.length === 0;
+});
+
 await page.evaluate(BOT_SOURCE);
 await page.evaluate(NAV_SRC);
 await step('Continue after hard reload: Mission 2 mid-run state restored, no duplicates', async () => {
@@ -469,8 +685,63 @@ await step('Reduced motion: FOV kicks, camera orbit and pulsing are softened', a
   assert(m0.reduced === true && fin.reduced === true, 'prefers-reduced-motion not detected', failures);
   assert(Math.abs(m1 - m0.menuT) < 1e-6, 'menu camera orbit should be static with reduced motion', failures);
   assert(fin.dashVis === true && fin.wantDashFov === 60, 'dash FOV kick should be removed with reduced motion, got ' + fin.wantDashFov, failures);
+  await rm.page.evaluate(() => {
+    const T = window.__owTest; T.resetInput(); T.difficulty('normal'); T.daily(false); T.setup(2); T.cam(0);
+    T.input(0, 1, false); for (let i = 0; i < 40; i++) T.step(1 / 60);
+  });
+  await rm.page.waitForTimeout(1500);
+  const rmLead = await rm.page.evaluate(() => { const c = window.__owTest.owinfo().cam; window.__owTest.resetInput(); return c ? c.lead : 0; });
+  assert(rmLead > 0 && rmLead < normalCamLead * 0.4, 'camera look-ahead should be softened with reduced motion: ' + rmLead + ' vs normal ' + normalCamLead, failures);
   for (const e of rm.errors) failures.push('reduced-motion page error: ' + e);
   await rm.ctx.close();
+  return true;
+});
+
+await step('Layout 360x640 / 390x844 / 844x390: buttons clear of HUD, minimap, dialog & prompt; >=44px', async () => {
+  const ov = (a, b) => !(a.r <= b.l || a.l >= b.r || a.b <= b.t || a.t >= b.b);
+  const errs = [];
+  for (const vp of [{ width: 360, height: 640 }, { width: 390, height: 844 }, { width: 844, height: 390 }]) {
+    const g = await newGamePage(browser, url, { viewport: vp });
+    const r = await g.page.evaluate(() => {
+      const T = window.__owTest; T.difficulty('normal'); T.daily(false); T.setup(0); // tutorial => skip button visible
+      document.getElementById('honkBtn').classList.remove('hidden'); // worst case: all driving controls visible
+      document.getElementById('dialogBox').textContent = 'هرب من الحومة وا القرع! ابحث عن الباسبور، ومن بعد روح للطاكسي.';
+      document.getElementById('dialogBox').classList.remove('hidden');
+      const pb = document.getElementById('promptBox'); pb.textContent = 'E · اركب — طاكسي'; pb.classList.remove('hidden');
+      const rect = (el) => { const r = el.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
+      const q = (s) => [...document.querySelectorAll(s)].filter((e) => e.offsetParent !== null);
+      const els = {};
+      for (const [k, sel] of Object.entries({ hud: '.hud', minimap: '#minimapWrap', dialog: '#dialogBox', prompt: '#promptBox', skip: '#skipTutorialBtn' })) els[k] = rect(document.querySelector(sel));
+      const cards = q('.hud .card').map((c) => ({ id: c.id, ...rect(c) }));
+      const btns = q('.dpad button, .act, .hud button, #skipTutorialBtn').map((b) => ({ id: b.id || b.dataset.dir, hud: !!b.closest('.hud'), skipBtn: b.id === 'skipTutorialBtn', ...rect(b) }));
+      const touchBtns = q('.dpad button, .act').map((b) => ({ id: b.id || b.dataset.dir, ...rect(b) }));
+      return { els, cards, btns, touchBtns, state: T.missionInfo().state };
+    });
+    const tag = vp.width + 'x' + vp.height;
+    for (const b of r.btns) {
+      if (b.w < 44 || b.h < 44) errs.push(tag + ' small target ' + b.id + ' ' + Math.round(b.w) + 'x' + Math.round(b.h));
+      if (!b.hud && !b.skipBtn) {
+        for (const k of ['hud', 'minimap', 'dialog', 'prompt']) if (ov(b, r.els[k])) errs.push(tag + ' button ' + b.id + ' overlaps ' + k);
+        for (const c of r.cards) if (ov(b, c)) errs.push(tag + ' button ' + b.id + ' overlaps card ' + c.id);
+      }
+      if (b.hud) {
+        for (const k of ['minimap', 'dialog']) if (ov(b, r.els[k])) errs.push(tag + ' HUD button ' + b.id + ' overlaps ' + k);
+        for (const c of r.cards) if (ov(b, c)) errs.push(tag + ' HUD button ' + b.id + ' overlaps card ' + c.id);
+      }
+      if (b.skipBtn) for (const k of ['hud', 'minimap', 'dialog']) if (ov(b, r.els[k])) errs.push(tag + ' skip button overlaps ' + k);
+    }
+    for (const c of r.cards) for (const k of ['minimap', 'dialog', 'prompt', 'skip']) if (ov(c, r.els[k])) errs.push(tag + ' card ' + c.id + ' overlaps ' + k);
+    for (const k of ['minimap', 'dialog', 'prompt']) if (ov(r.els[k], r.els.hud)) errs.push(tag + ' hud overlaps ' + k);
+    if (ov(r.els.minimap, r.els.dialog)) errs.push(tag + ' minimap overlaps dialog');
+    if (ov(r.els.dialog, r.els.prompt)) errs.push(tag + ' dialog overlaps prompt');
+    for (const b of r.touchBtns) {
+      if (ov(b, r.els.prompt)) errs.push(tag + ' prompt overlaps touch button ' + b.id);
+      if (ov(b, r.els.dialog)) errs.push(tag + ' dialog overlaps touch button ' + b.id);
+    }
+    for (const e of g.errors) errs.push(tag + ' page error: ' + e);
+    await g.ctx.close();
+  }
+  if (errs.length) throw new Error(errs.slice(0, 8).join(' | '));
   return true;
 });
 
