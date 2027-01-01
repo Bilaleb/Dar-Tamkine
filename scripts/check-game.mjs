@@ -61,7 +61,7 @@ await step('Roast MP3 files exist, match site copies, and are precached', () => 
   const ids = ['alert_spotted', 'caught', 'dash_escape', 'pickup', 'victory'];
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   if (fs.readFileSync(path.join(ROOT, 'site', 'sw.js'), 'utf8') !== sw) throw new Error('site/sw.js is not synced');
-  if (!/const CACHE='opist-v9'/.test(sw)) throw new Error('service worker cache version was not bumped');
+  if (!/const CACHE='opist-v10'/.test(sw)) throw new Error('service worker cache version was not bumped');
   for (const id of ids) {
     const rel = 'audio/roast_' + id + '.mp3';
     const file = fs.readFileSync(path.join(ROOT, rel));
@@ -144,6 +144,29 @@ await step('2D fallback: loads, mission config parity (65/5000, easy 78, hard 52
   assert(info.h.timer === 52, '2D hard M2 timer 52, got ' + info.h.timer, failures);
   assert(info.cfg.m2.time === 65 && info.cfg.m2.goal === 5000, 'MISSION_CONFIG m2 mismatch', failures);
   for (const e of errors) failures.push('2D page error: ' + e);
+  await ctx.close();
+  return failures.length === before;
+});
+
+await step('2D fallback: coin pickup earns XP, Level badge updates, Speed point applies', async () => {
+  const before = failures.length;
+  const { ctx, page, errors } = await newGamePage(browser, url, { blockThree: true });
+  const r = await page.evaluate(() => {
+    const T = window.__owTest; T.difficulty('normal'); T.daily(false); T.setup(1); T.resetInput();
+    T.teleport(100, 420); T.step(1 / 30);
+    const a = T.rpg();
+    T.addXP(100);
+    const b = T.rpg();
+    const spent = T.spendPoint('speed');
+    const c = T.rpg();
+    return { hasThree: !!window.THREE, a, b, c, spent, badge: document.getElementById('rpgLvBadge').textContent, width: document.getElementById('rpgXpFill').style.width };
+  });
+  assert(r.hasThree === false, '2D fallback step should not load THREE', failures);
+  assert(r.a.xp >= 10 && r.a.ui.badge.length > 0, '2D coin pickup did not earn XP or update HUD: ' + JSON.stringify(r.a), failures);
+  assert(r.b.level >= 2 && r.b.points >= 1, '2D XP did not trigger level-up + skill point: ' + JSON.stringify(r.b), failures);
+  assert(r.spent === true && r.c.stats.speed === 2 && r.c.points === r.b.points - 1 && r.c.walkMul > 1, '2D Speed point did not apply: ' + JSON.stringify(r.c), failures);
+  assert(r.badge.includes(String(r.c.level)), '2D HUD level badge stale: ' + r.badge, failures);
+  for (const e of errors) failures.push('2D RPG page error: ' + e);
   await ctx.close();
   return failures.length === before;
 });
@@ -406,9 +429,18 @@ await step('Roast clips play and duck music; throttle, mute, and speech fallback
     const T = window.__owTest;
     const realNow = Date.now; let shift = 0; Date.now = () => realNow() + shift;
     const out = {};
+    const waitUnduck = () => new Promise((resolve) => {
+      const t0 = performance.now();
+      const check = () => {
+        if (!T.owinfo().music.ducked || performance.now() - t0 > 8000) resolve();
+        else setTimeout(check, 50);
+      };
+      check();
+    });
     try {
       T.setMuted(false); T.setMusic(true);
       for (const id of ['alert_spotted', 'caught', 'dash_escape', 'pickup', 'victory']) {
+        await waitUnduck();
         shift += 2000;
         const before = window.__spoken.length;
         const base = T.owinfo().music.target;
@@ -420,9 +452,10 @@ await step('Roast clips play and duck music; throttle, mute, and speech fallback
       shift += 2000; T.roast('caught');
       await new Promise((resolve) => setTimeout(resolve, 200));
       const playingBeforeMute = T.roastAudio().playing;
-      T.setMuted(true); const pausedByMute = !T.roastAudio().playing;
+      const sb = document.getElementById('soundBtn'); sb.click();
+      const pausedByMute = !T.roastAudio().playing;
       shift += 2000; const mutedR = T.roast('caught');
-      T.setMuted(false);
+      sb.click();
       return { out, first, second, mutedR, playingBeforeMute, pausedByMute, log: T.owinfo().roastIds };
     } finally { Date.now = realNow; T.setMuted(false); }
   });
@@ -535,6 +568,7 @@ await step('Ambience + mute + visibility gating (starts on first interaction)', 
 await step('Background music: starts on first gesture, low volume, ducks for roasts, Music/Mute/hidden toggles', async () => {
   await page.touchscreen.tap(6, 300); // real first user gesture
   await page.waitForTimeout(150);
+  await page.waitForFunction(() => window.__owTest.owinfo().music.ducked === false, null, { timeout: 8000 });
   const started = await page.evaluate(() => { const T = window.__owTest; T.setMuted(false); return T.owinfo().music; });
   assert(started && started.started === true && started.on === true, 'music did not start on first interaction: ' + JSON.stringify(started), failures);
   assert(started.target > 0.01 && started.target <= 0.06, 'music volume should be low: ' + started.target, failures);
@@ -736,6 +770,114 @@ await step('Reduced motion: FOV kicks, camera orbit and pulsing are softened', a
   for (const e of rm.errors) failures.push('reduced-motion page error: ' + e);
   await rm.ctx.close();
   return true;
+});
+
+await step('RPG: XP, level-up, skill spend, 3 side quests, gear shop, CloudSave reload and drawer layout', async () => {
+  const before = failures.length;
+  const g = await newGamePage(browser, url, { viewport: { width: 390, height: 844 } });
+  const page = g.page;
+  const res = await page.evaluate(() => {
+    const T = window.__owTest; const out = {};
+    const rect = (el) => { const r = el.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
+    T.difficulty('normal'); T.daily(false); T.setup(1);
+    out.initial = T.rpg();
+    out.givers = window.__OW.rpg ? window.__OW.rpg.givers.length : 0;
+    out.tokens = window.__OW.rpg ? window.__OW.rpg.tokens.length : 0;
+    // Cafe giver dialog -> Later -> Accept
+    T.teleport(-1510, -1540); T.resetInput(); T.step(1 / 60);
+    out.ready = document.getElementById('actionBtn').classList.contains('ready');
+    out.prompt = document.getElementById('promptBox').textContent;
+    T.action(); T.step(1 / 60);
+    out.hasChoices = !!document.getElementById('questAcceptBtn') && !!document.getElementById('questLaterBtn');
+    const later = document.getElementById('questLaterBtn'); if (later) later.click();
+    out.laterClosed = document.getElementById('dialogBox').classList.contains('hidden');
+    T.action(); T.step(1 / 60);
+    const acc = document.getElementById('questAcceptBtn'); if (acc) acc.click();
+    out.accepted = T.rpg().quests.tea; out.tracked = T.rpg().tracked; out.objPickup = T.owinfo().obj;
+    // Pickup -> deliver -> reward + level-up
+    T.teleport(-1770, -1540); T.step(0.05);
+    out.picked = T.rpg().quests.tea; out.objDeliver = T.owinfo().obj;
+    T.teleport(555, -1665); T.step(0.05);
+    const a = T.rpg();
+    out.afterTea = { level: a.level, xp: a.xp, points: a.points, wallet: a.wallet, quest: a.quests.tea, badge: a.ui.badge, width: a.ui.xpWidth,
+      banner: !document.getElementById('levelUpBanner').classList.contains('hidden'), bannerText: document.getElementById('levelUpText').textContent };
+    // Drawer pauses gameplay and releases inputs; spend the skill point on Speed
+    T.input(0, 1, true);
+    T.openDrawer('stats');
+    out.paused = T.rpg().state; out.drawerOpen = T.rpg().drawer;
+    out.inputsCleared = (function () { const s = T.inputState(); return !s.dashHeld && !s.touchDir.up && !s.actionPressed; })();
+    const plus = document.querySelector('[data-rpg-stat="speed"]'); out.plusEnabled = plus ? !plus.disabled : false; if (plus) plus.click();
+    const b = T.rpg(); out.afterSpend = { speed: b.stats.speed, points: b.points, walkMul: b.walkMul, dashMul: b.dashMul };
+    T.closeDrawer(); out.resumed = T.rpg().state;
+    // Tokens quest: collect all 5 then return to the taxi
+    out.walletBeforeTokens = T.rpg().wallet;
+    out.tokensAccepted = T.questAccept('tokens');
+    out.objToken = T.owinfo().obj;
+    for (const [x, z] of [[1665, -1665], [-555, -555], [555, -555], [220, -1415], [1995, -1995]]) { T.teleport(x, z); T.step(0.05); }
+    out.tokensCollected = T.rpg().quests.tokens.taken.filter(Boolean).length; out.objReturn = T.owinfo().obj;
+    T.teleport(-350, -1213); T.step(0.05);
+    const c = T.rpg(); out.afterTokens = { quest: c.quests.tokens, wallet: c.wallet, turbo: c.turbo };
+    // Patrol quest: trigger chase, escape, stay free 12s
+    out.walletBeforePatrol = T.rpg().wallet;
+    out.patrolAccepted = T.questAccept('patrol'); out.objPatrol = T.owinfo().obj;
+    const guard = window.__OW.peds.find((p) => p.kind === 'guard' && p.zone === 'hood');
+    if (guard) { guard.chasing = true; guard.alert = 2.4; guard.x = window.__OW.px + 30; guard.z = window.__OW.pz; }
+    T.step(0.05); out.patrolChased = T.rpg().quests.patrol.chased;
+    T.teleport(1200, 1200); T.resetInput();
+    for (let i = 0; i < 320; i++) T.step(0.05);
+    const d = T.rpg(); out.afterPatrol = { quest: d.quests.patrol, wallet: d.wallet, xp: d.xp, level: d.level };
+    // Gear shop + cosmetics persistence payload
+    T.addCash(1000); out.walletPreShop = T.rpg().wallet;
+    out.buySneakers = T.buyGear('sneakers'); out.buyShades = T.buyGear('shades');
+    const e = T.rpg(); out.gear = { gear: e.gear, equipped: e.equipped, wallet: e.wallet };
+    // Drawer content + accessible >=44px controls at 390x844
+    T.openDrawer('bag');
+    const dr = document.getElementById('rpgDrawer'), panel = dr.querySelector('.rpg-panel'), body = document.getElementById('rpgBody');
+    const pr = rect(panel);
+    const small = [...dr.querySelectorAll('button')].filter((x) => x.offsetParent !== null).map(rect).filter((r) => r.w < 44 || r.h < 44).length;
+    T.openDrawer('quests');
+    out.drawer = { inside: pr.l >= 0 && pr.r <= window.innerWidth && pr.t >= 0 && pr.b <= window.innerHeight, overflowX: document.documentElement.scrollWidth > window.innerWidth, scrollable: body.scrollHeight > body.clientHeight, small,
+      ariaClose: !!document.getElementById('rpgCloseBtn').getAttribute('aria-label'), tabsAria: [...dr.querySelectorAll('.rpg-tab')].every((x) => !!x.getAttribute('aria-label')),
+      questCards: document.querySelectorAll('#rpgQuestsBody .rpg-qcard').length, doneMarks: document.querySelectorAll('#rpgQuestsBody .rpg-ico').length };
+    T.closeDrawer();
+    const f = T.rpg(); out.final = { level: f.level, xp: f.xp, wallet: f.wallet, stats: f.stats, gear: f.gear, equipped: f.equipped, quests: f.quests };
+    out.saved = JSON.parse(localStorage.getItem('opIstCloudV1') || '{}').rpg || null;
+    return out;
+  });
+  assert(res.initial.level === 1 && res.initial.xp === 0 && res.initial.points === 0, 'fresh RPG state wrong: ' + JSON.stringify(res.initial), failures);
+  assert(res.givers === 3 && res.tokens === 5, '3 givers + 5 tokens not placed: ' + JSON.stringify([res.givers, res.tokens]), failures);
+  assert(res.ready && res.prompt && res.hasChoices && res.laterClosed, 'giver prompt/dialog choices broken: ' + JSON.stringify([res.ready, res.prompt, res.hasChoices, res.laterClosed]), failures);
+  assert(res.accepted.state === 'active' && res.tracked === 'tea' && res.objPickup && res.objPickup.x === -1770 && res.objPickup.z === -1540, 'tea accept/objective wrong: ' + JSON.stringify([res.accepted, res.tracked, res.objPickup]), failures);
+  assert(res.picked.picked === true && res.objDeliver && res.objDeliver.x === 555 && res.objDeliver.z === -1665, 'tea pickup/deliver objective wrong: ' + JSON.stringify([res.picked, res.objDeliver]), failures);
+  assert(res.afterTea.quest.state === 'done' && res.afterTea.wallet === 150 && res.afterTea.level === 2 && res.afterTea.xp === 20 && res.afterTea.points === 1 && res.afterTea.banner && /Level Up/.test(res.afterTea.bannerText) && /Lv\.2/.test(res.afterTea.badge), 'tea reward/level-up wrong: ' + JSON.stringify(res.afterTea), failures);
+  assert(res.paused === 'PAUSED' && res.drawerOpen && res.inputsCleared, 'drawer did not pause/clear inputs: ' + JSON.stringify([res.paused, res.drawerOpen, res.inputsCleared]), failures);
+  assert(res.plusEnabled && res.afterSpend.speed === 2 && res.afterSpend.points === 0 && res.afterSpend.walkMul > 1 && res.afterSpend.dashMul > 1, 'skill point spend/stats wrong: ' + JSON.stringify(res.afterSpend), failures);
+  assert(res.resumed === 'MISSION_1', 'closing drawer did not resume mission: ' + res.resumed, failures);
+  assert(res.tokensAccepted && res.tokensCollected === 5 && res.objReturn && res.afterTokens.quest.state === 'done' && res.afterTokens.wallet >= res.walletBeforeTokens + 200 && res.afterTokens.turbo === true, 'tokens quest/reward wrong: ' + JSON.stringify([res.walletBeforeTokens, res.tokensCollected, res.objReturn, res.afterTokens]), failures);
+  assert(res.patrolAccepted && res.patrolChased && res.afterPatrol.quest.state === 'done' && res.afterPatrol.wallet >= res.walletBeforePatrol + 180, 'patrol quest/reward wrong: ' + JSON.stringify([res.walletBeforePatrol, res.patrolChased, res.afterPatrol]), failures);
+  assert(res.buySneakers && res.buyShades && res.gear.gear.sneakers === 1 && res.gear.gear.shades === 1 && res.gear.equipped.sneakers === true && res.gear.equipped.shades === true && res.gear.wallet === res.walletPreShop - 340, 'gear purchase wrong: ' + JSON.stringify(res.gear), failures);
+  assert(res.drawer.inside && !res.drawer.overflowX && res.drawer.scrollable && res.drawer.small === 0 && res.drawer.ariaClose && res.drawer.tabsAria && res.drawer.questCards === 4 && res.drawer.doneMarks >= 3, 'RPG drawer layout/accessibility wrong: ' + JSON.stringify(res.drawer), failures);
+  assert(res.saved && res.saved.gear && res.saved.gear.sneakers === 1, 'RPG state not saved in CloudSave local storage', failures);
+  for (const e of g.errors) failures.push('RPG page error: ' + e);
+  // Reload: gear, stats, quests and wallet must reload from CloudSave
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForFunction(() => window.__owTest && window.__owTest.rpg && window.__owTest.rpg().gear.sneakers === 1, null, { timeout: 20000 });
+  const after = await page.evaluate(() => window.__owTest.rpg());
+  assert(after.level === res.final.level && after.xp === res.final.xp && after.stats.speed === 2 && after.gear.sneakers === 1 && after.gear.shades === 1 && after.equipped.sneakers === true && after.wallet === res.final.wallet && after.quests.tea.state === 'done' && after.quests.tokens.state === 'done' && after.quests.patrol.state === 'done', 'RPG CloudSave reload mismatch: ' + JSON.stringify(after), failures);
+  // Landscape drawer layout (844x390)
+  await page.setViewportSize({ width: 844, height: 390 }); await page.waitForTimeout(150);
+  const land = await page.evaluate(() => {
+    const T = window.__owTest; T.setup(1); T.openDrawer('bag');
+    const dr = document.getElementById('rpgDrawer'), panel = dr.querySelector('.rpg-panel'), body = document.getElementById('rpgBody');
+    const r = panel.getBoundingClientRect();
+    const small = [...dr.querySelectorAll('button')].filter((x) => x.offsetParent !== null).map((x) => x.getBoundingClientRect()).filter((x) => x.width < 44 || x.height < 44).length;
+    const out = { inside: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight, overflowX: document.documentElement.scrollWidth > innerWidth, bodyOverflowX: body.scrollWidth > body.clientWidth, small };
+    T.closeDrawer(); out.state = T.rpg().state; return out;
+  });
+  assert(land.inside && !land.overflowX && !land.bodyOverflowX && land.small === 0 && land.state === 'MISSION_1', 'landscape RPG drawer layout wrong: ' + JSON.stringify(land), failures);
+  for (const e of g.errors) failures.push('RPG reload page error: ' + e);
+  await g.ctx.close();
+  return failures.length === before;
 });
 
 await step('Layout 360x640 / 390x844 / 844x390: buttons clear of HUD, minimap, dialog & prompt; >=44px', async () => {

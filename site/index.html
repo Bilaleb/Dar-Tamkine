@@ -100,6 +100,80 @@
     #promptBox { bottom: max(148px, calc(env(safe-area-inset-bottom) + 142px)); font-size:11px; padding:4px 10px; }
     #skipTutorialBtn { top: 56px !important; left: 50% !important; }
   }
+  /* ---------- Lite RPG: HUD badge, quest dialog, level-up banner, profile drawer ---------- */
+  .hud .rpg-btn { width:auto; min-width:44px; padding:0 5px; gap:4px; font-size:10px; line-height:1; color:#fff; background:var(--glass); border:1px solid rgba(255,255,255,0.16); backdrop-filter:blur(8px); }
+  .hud .rpg-btn svg { width:16px; height:16px; flex:0 0 auto; }
+  .rpg-mini { display:flex; flex-direction:column; gap:2px; align-items:flex-start; min-width:0; }
+  #rpgLvBadge { font-size:10px; font-weight:bold; color:var(--gold); white-space:nowrap; }
+  .rpg-xp { width:38px; height:4px; display:block; background:rgba(255,255,255,0.16); border-radius:2px; overflow:hidden; }
+  #rpgXpFill { display:block; height:100%; width:0%; background:linear-gradient(90deg,var(--cyan),var(--gold)); }
+  .hud .rpg-btn.has-points { box-shadow:0 0 0 2px var(--gold),0 0 12px rgba(255,215,0,0.55); }
+  .level-up-banner { position:absolute; top:100%; left:0; margin-top:6px; display:flex; align-items:center; gap:6px; padding:4px 6px 4px 10px; border-radius:12px; background:rgba(20,25,45,0.94); border:1px solid rgba(255,215,0,0.68); box-shadow:0 6px 18px rgba(0,0,0,0.35); color:#ffe9a8; font-size:12px; font-weight:bold; pointer-events:auto; max-width:calc(100vw - 150px); white-space:nowrap; }
+  .level-up-banner .mini-btn { width:44px; min-width:44px; height:44px; padding:0; display:inline-flex; align-items:center; justify-content:center; }
+  .level-up-banner .mini-btn svg { width:18px; height:18px; }
+  .act.ready { box-shadow:0 0 0 3px var(--gold),0 0 18px rgba(255,215,0,0.85); }
+  .dialog .quest-choices { display:flex; gap:8px; justify-content:center; margin-top:8px; flex-wrap:wrap; }
+  .dialog .quest-choices .btn { min-width:44px; min-height:44px; }
+  #rpgDrawer { z-index:40; padding:8px; }
+  .rpg-panel { width:min(94vw,520px); max-width:94vw; max-height:min(86vh,680px); padding:0; display:flex; flex-direction:column; overflow:hidden; text-align:start; }
+  .rpg-head { display:flex; align-items:center; gap:8px; padding:10px 12px; border-bottom:1px solid rgba(255,255,255,0.12); flex:0 0 auto; }
+  .rpg-title { flex:1; min-width:0; margin:0; font-size:20px; text-align:start; }
+  .rpg-close { width:44px; min-width:44px; height:44px; padding:0; display:inline-flex; align-items:center; justify-content:center; }
+  .rpg-close svg { width:18px; height:18px; }
+  .rpg-tabs { display:flex; gap:4px; padding:6px 8px; border-bottom:1px solid rgba(255,255,255,0.1); flex:0 0 auto; overflow-x:auto; scrollbar-width:thin; }
+  .rpg-tab { flex:1 1 0; min-width:0; min-height:44px; padding:4px 6px; display:inline-flex; align-items:center; justify-content:center; gap:4px; font-size:11px; background:rgba(255,255,255,0.1); color:#fff; border:1px solid transparent; white-space:nowrap; }
+  .rpg-tab svg { width:16px; height:16px; flex:0 0 auto; }
+  .rpg-tab span { overflow:hidden; text-overflow:ellipsis; }
+  .rpg-tab.on { background:rgba(255,215,0,0.16); border-color:var(--gold); color:#ffe9a8; }
+  .rpg-body { flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:10px 12px 14px; }
+  .rpg-page { display:block; }
+  .rpg-row { display:flex; align-items:center; gap:8px; padding:7px 0; border-bottom:1px solid rgba(255,255,255,0.1); }
+  .rpg-row:last-child { border-bottom:0; }
+  .rpg-ico { width:32px; height:32px; border-radius:9px; display:inline-flex; align-items:center; justify-content:center; background:rgba(255,255,255,0.09); flex:0 0 auto; color:var(--gold); }
+  .rpg-ico svg { width:20px; height:20px; }
+  .rpg-main { flex:1; min-width:0; }
+  .rpg-name { font-size:12px; font-weight:bold; color:#fff; }
+  .rpg-desc { font-size:10px; line-height:1.35; opacity:0.78; margin-top:2px; }
+  .rpg-plus { width:44px; min-width:44px; height:44px; padding:0; display:inline-flex; align-items:center; justify-content:center; font-size:20px; }
+  .rpg-plus:disabled, .rpg-buy:disabled { opacity:0.35; cursor:not-allowed; }
+  .rpg-summary { display:flex; align-items:center; gap:10px; margin-bottom:8px; font-size:12px; flex-wrap:wrap; }
+  .rpg-summary .bar { flex:1 1 120px; min-width:80px; height:8px; }
+  .rpg-pill { display:inline-block; padding:2px 7px; border-radius:999px; font-size:10px; font-weight:bold; background:rgba(0,245,255,0.14); color:var(--cyan); }
+  .rpg-pill.gold { background:rgba(255,215,0,0.16); color:var(--gold); }
+  .rpg-qcard { border:1px solid rgba(255,255,255,0.12); border-radius:10px; padding:8px; margin-bottom:8px; background:rgba(255,255,255,0.04); }
+  .rpg-qcard.tracked { border-color:var(--gold); box-shadow:0 0 0 1px rgba(255,215,0,0.3) inset; }
+  .rpg-qhead { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .rpg-qtitle { font-size:12px; font-weight:bold; flex:1; min-width:120px; }
+  .rpg-qmeta { font-size:10px; opacity:0.8; margin:3px 0 6px; }
+  .rpg-qbtns { display:flex; gap:6px; flex-wrap:wrap; }
+  .rpg-qbtns .btn { min-height:44px; padding:4px 8px; font-size:11px; }
+  .rpg-section { font-size:11px; font-weight:bold; color:var(--cyan); margin:10px 0 6px; text-transform:uppercase; letter-spacing:0.04em; }
+  .rpg-section:first-child { margin-top:0; }
+  .rpg-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .rpg-item { border:1px solid rgba(255,255,255,0.12); border-radius:10px; padding:8px; background:rgba(255,255,255,0.04); display:flex; flex-direction:column; gap:4px; min-width:0; }
+  .rpg-item.owned { border-color:rgba(0,245,255,0.34); }
+  .rpg-item.equipped { border-color:rgba(255,215,0,0.55); }
+  .rpg-item.dim { opacity:0.58; }
+  .rpg-item-head { display:flex; align-items:center; gap:6px; min-width:0; }
+  .rpg-item-head .rpg-ico { width:28px; height:28px; }
+  .rpg-item-name { font-size:11px; font-weight:bold; overflow:hidden; text-overflow:ellipsis; }
+  .rpg-item-desc { font-size:10px; line-height:1.3; opacity:0.76; }
+  .rpg-item-meta { font-size:10px; color:var(--gold); font-weight:bold; }
+  .rpg-buy { min-height:44px; min-width:44px; padding:4px 8px; font-size:11px; align-self:flex-start; }
+  @media (max-width:520px) and (min-height:501px) { .minimap-wrap { top:106px; } #skipTutorialBtn { top:104px !important; } }
+  @media (max-width:400px) { .hud .rpg-btn { padding:0 4px; gap:3px; } .rpg-xp { width:32px; } .rpg-panel { width:96vw; max-width:96vw; } }
+  @media (max-width:430px) { .hud .card { font-size:9px; padding:3px 5px; } .hud .card .bar { width:38px !important; } .hud-left { align-items:center; flex-wrap:nowrap; min-width:0; } .hud .rpg-btn { padding:0 3px; gap:2px; flex:0 0 auto; } .rpg-xp { width:22px; } }
+  @media (orientation: landscape) and (max-height:500px) {
+    .level-up-banner { margin-top:4px; }
+    #rpgDrawer { padding:4px; }
+    .rpg-panel { width:min(90vw,760px); max-height:94vh; }
+    .rpg-head { padding:4px 8px; }
+    .rpg-title { font-size:16px; }
+    .rpg-tabs { padding:3px 6px; }
+    .rpg-body { padding:6px 10px 10px; }
+    .rpg-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .rpg-row { padding:4px 0; }
+  }
   @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
   @media (prefers-contrast: more) { .card,.panel,.dialog { border-width:2px; } .btn { outline:2px solid #fff; } }
 </style>
@@ -112,6 +186,7 @@
       <div class="card" id="missionCard">المهمة: —</div>
       <div class="card" id="hpCard">الكرامة: ♥♥♥</div>
       <div class="card" id="shineCard">اللمعان: <div class="bar" style="width:80px;display:inline-block;vertical-align:middle"><div id="shineBar" style="width:0%"></div></div></div>
+      <button class="btn rpg-btn" id="rpgBtn" aria-label="RPG profile"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2l2.5 5.1 5.6.8-4.1 4 1 5.6L12 14.9 7 17.5l1-5.6-4.1-4 5.6-.8L12 2zm0 7.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6z"/></svg><span class="rpg-mini"><span id="rpgLvBadge">Lv.1</span><span class="rpg-xp"><span id="rpgXpFill"></span></span></span></button>
     </div>
     <div class="hud-right">
       <div class="card" id="cashCard">الفلوس: 0 DH</div>
@@ -121,6 +196,7 @@
       <button class="btn" id="soundBtn" aria-label="Sound" aria-pressed="false"><svg class="ic-on" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4V9z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="ic-off" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4V9z"/><path d="M17 9l4 6M21 9l-4 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
       <button class="btn" id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
     </div>
+    <div id="levelUpBanner" class="level-up-banner hidden" role="status" aria-live="polite"><span id="levelUpText"></span><button id="levelUpSpendBtn" class="btn gold mini-btn" aria-label="Spend skill point"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button></div>
   </div>
   <div class="minimap-wrap" id="minimapWrap"><canvas id="minimap" width="180" height="180" aria-label="Minimap"></canvas></div>
   <div id="promptBox" class="hidden" role="status" aria-live="polite"></div>
@@ -216,6 +292,24 @@
       <button class="btn gold" id="resumeBtn">كمل</button>
     </div>
   </div>
+  <div class="overlay hidden" id="rpgDrawer" role="dialog" aria-modal="true" aria-labelledby="rpgTitle">
+    <div class="panel rpg-panel">
+      <div class="rpg-head">
+        <div class="title rpg-title" id="rpgTitle">RPG</div>
+        <button class="btn rpg-close" id="rpgCloseBtn" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="rpg-tabs" role="tablist">
+        <button class="btn rpg-tab on" id="rpgTabStats" role="tab" aria-selected="true" data-rpg-tab="stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg><span data-rpg-tab-label="stats"></span></button>
+        <button class="btn rpg-tab" id="rpgTabQuests" role="tab" aria-selected="false" data-rpg-tab="quests"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3h14v18l-7-4-7 4V3zm2 2v12.2l5-2.8 5 2.8V5H7zm2 2h6v2H9V7zm0 4h6v2H9v-2z"/></svg><span data-rpg-tab-label="quests"></span></button>
+        <button class="btn rpg-tab" id="rpgTabBag" role="tab" aria-selected="false" data-rpg-tab="bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 7V6a5 5 0 0 1 10 0v1h3v13H4V7h3zm2 0h6V6a3 3 0 0 0-6 0v1zM6 9v9h12V9H6zm3 2h2v2H9v-2zm4 0h2v2h-2v-2z"/></svg><span data-rpg-tab-label="bag"></span></button>
+      </div>
+      <div class="rpg-body" id="rpgBody">
+        <div id="rpgStatsBody" class="rpg-page" role="tabpanel"></div>
+        <div id="rpgQuestsBody" class="rpg-page hidden" role="tabpanel"></div>
+        <div id="rpgBagBody" class="rpg-page hidden" role="tabpanel"></div>
+      </div>
+    </div>
+  </div>
   <button id="skipTutorialBtn" class="btn hidden" style="position:absolute;left:50%;transform:translateX(-50%);z-index:20;">تخطي / Skip</button>
   <div class="dialog hidden" id="dialogBox"></div>
 </div>
@@ -243,6 +337,7 @@ function sfx(name){
     case 'womp': tone(220,0.25,'triangle',0.15); setTimeout(()=>tone(160,0.3,'triangle',0.15),200); break;
     case 'power': tone(523,0.1,'sine',0.12); setTimeout(()=>tone(659,0.1,'sine',0.12),100); setTimeout(()=>tone(784,0.15,'sine',0.12),200); break;
     case 'victory': [523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,0.2,'sine',0.15),i*150)); break;
+    case 'levelup': [523,659,784,1046,1318].forEach((f,i)=>setTimeout(()=>tone(f,0.22,'triangle',0.16),i*105)); break;
   }
 }
 
@@ -373,7 +468,7 @@ const CloudSave = (() => {
   const KEY = 'opIstCloudV1';
   let memory = null;
   let status = 'local';
-  function defaultData(){ return { nickname:t('defaultNick'), bestScore:0, leaderboard:[], tutorialCompleted:false, unlocks:{caps:[],hats:[]}, missionsBeaten:0, totalDignitySaved:0 }; }
+  function defaultData(){ return { nickname:t('defaultNick'), bestScore:0, leaderboard:[], tutorialCompleted:false, unlocks:{caps:[],hats:[]}, missionsBeaten:0, totalDignitySaved:0, cash:0, rpg:rpgDefault() }; }
   function loadLocal(){ try { const raw = sessionStorage.getItem(KEY) || localStorage.getItem(KEY); if(raw) return JSON.parse(raw); } catch(e){} return null; }
   function saveLocal(data){ const s=JSON.stringify(data); try { sessionStorage.setItem(KEY,s); } catch(e){} try { localStorage.setItem(KEY,s); } catch(e){} }
   function mergeData(local,remote){
@@ -392,6 +487,8 @@ const CloudSave = (() => {
     const gl=[...(local&&local.globalLeaderboard||[]),...(remote&&remote.globalLeaderboard||[])];
     const seen=new Map(); gl.forEach(e=>{ const k=e.name||'anon'; if(!seen.has(k)||seen.get(k).score<e.score) seen.set(k,e); });
     out.globalLeaderboard=[...seen.values()].sort((a,b)=>b.score-a.score).slice(0,10);
+    out.cash=Math.max((local&&+local.cash)||0,(remote&&+remote.cash)||0,0);
+    out.rpg=rpgNormalize((local&&local.rpg)||(remote&&remote.rpg)||out.rpg);
     return out;
   }
   async function load(){
@@ -418,6 +515,504 @@ const CloudSave = (() => {
   function updateSyncPill(){ const pills=document.querySelectorAll('.syncPill'); const txt = status==='cloud' ? t('cloudSaved') : (status==='pending'?t('cloudPending'): (status==='error'?t('cloudError'):t('localOnly'))); pills.forEach(p=>{ p.textContent=txt; }); }
   return { load, save, get, set, updateSyncPill };
 })();
+
+// ---------- Lite RPG core ----------
+const RPG_STATS=['speed','stealth','hustle'];
+const RPG_GEAR=['sneakers','shades','turbo'];
+const RPG_GEAR_COSTS=[120,220,360,540,760];
+const RPG_QUEST_IDS=['tea','tokens','patrol'];
+const RPG_GIVER_QUEST={cafe:'tea',taxi:'tokens',neighbor:'patrol'};
+const RPG_GIVERS={
+  cafe:{x:-1510,z:-1540,heading:0.7,shirt:0xb83a2e,pants:0x2a2f45,skin:0xd9a070},
+  taxi:{x:-540,z:-1110,heading:-0.9,shirt:0xf2c94c,pants:0x1f3558,skin:0xc98f66,cap:0x1f3558},
+  neighbor:{x:-1215,z:-960,heading:2.2,shirt:0x2f8f6a,pants:0x3a3a3a,skin:0xe0b090}
+};
+const RPG_TEA_PICKUP={x:-1770,z:-1540};
+const RPG_TEA_CUSTOMER={x:555,z:-1665};
+const RPG_TOKEN_SPOTS=[{x:1665,z:-1665},{x:-555,z:-555},{x:555,z:-555},{x:220,z:-1415},{x:1995,z:-1995}];
+const RPG_TAXI_RETURN={x:-350,z:-1213};
+const RPG_CAP_COLS=[0x1b2a44,0xc0392b,0x2e8a4a,0xf2c94c,0x6a2d8a,0x0f8a9a];
+function rpgDefault(){
+  return { level:1, xp:0, skillPoints:0, stats:{speed:1,stealth:1,hustle:1}, gear:{sneakers:0,shades:0,turbo:0}, equipped:{sneakers:false,shades:false,turbo:false},
+    quests:{ tea:{state:'available',picked:false,timeLeft:0}, tokens:{state:'available',taken:[false,false,false,false,false]}, patrol:{state:'available',chased:false,escapeT:0} },
+    tracked:'main', items:{passport:false,wig:false,cap:false}, turboUntil:0 };
+}
+function rpgClampInt(v,lo,hi){ v=Math.floor(Number(v)||0); return v<lo?lo:(v>hi?hi:v); }
+function rpgNormalize(src){
+  const d=rpgDefault(); if(!src||typeof src!=='object') return d;
+  d.level=rpgClampInt(src.level||1,1,999); d.xp=Math.max(0,Math.round(Number(src.xp)||0)); d.skillPoints=Math.max(0,Math.floor(Number(src.skillPoints)||0));
+  RPG_STATS.forEach(function(k){ d.stats[k]=rpgClampInt(src.stats&&src.stats[k]||1,1,10); });
+  RPG_GEAR.forEach(function(k){ d.gear[k]=rpgClampInt(src.gear&&src.gear[k]||0,0,5); d.equipped[k]=!!(src.equipped&&src.equipped[k])&&d.gear[k]>0; if(d.gear[k]>0 && src.equipped && src.equipped[k]!==false) d.equipped[k]=true; });
+  const q=src.quests||{}; const tq=q.tea||{}; d.quests.tea={ state:['available','active','done'].indexOf(tq.state)>=0?tq.state:'available', picked:!!tq.picked, timeLeft:Math.max(0,Number(tq.timeLeft)||0) };
+  const kq=q.tokens||{}; const tk=Array.isArray(kq.taken)?kq.taken.slice(0,5):[]; while(tk.length<5) tk.push(false); d.quests.tokens={ state:['available','active','done'].indexOf(kq.state)>=0?kq.state:'available', taken:tk.map(Boolean) };
+  const pq=q.patrol||{}; d.quests.patrol={ state:['available','active','done'].indexOf(pq.state)>=0?pq.state:'available', chased:!!pq.chased, escapeT:Math.max(0,Number(pq.escapeT)||0) };
+  d.tracked=['main'].concat(RPG_QUEST_IDS).indexOf(src.tracked)>=0?src.tracked:'main';
+  const it=src.items||{}; d.items.passport=!!it.passport; d.items.wig=!!it.wig; d.items.cap=!!it.cap;
+  d.turboUntil=Math.max(0,Number(src.turboUntil)||0);
+  return d;
+}
+let rpg=rpgDefault();
+function rpgXpNeeded(level){ return 100 + (Math.max(1,level)-1)*75; }
+function rpgGearLevel(key){ return Math.max(0,Math.min(5,parseInt(rpg.gear[key],10)||0)); }
+function rpgTurboActive(){ return (Number(rpg.turboUntil)||0)>Date.now(); }
+function rpgWalkMul(){ return 1 + 0.05*(rpg.stats.speed-1) + 0.025*rpgGearLevel('sneakers'); }
+function rpgDashMul(){ return 1 + 0.04*(rpg.stats.speed-1) + 0.02*rpgGearLevel('sneakers'); }
+function rpgStaminaRegenMul(){ return 1 + 0.06*(rpg.stats.speed-1) + 0.03*rpgGearLevel('sneakers'); }
+function rpgStealthAlertMul(){ return 1/(1 + 0.06*(rpg.stats.stealth-1) + 0.04*rpgGearLevel('shades')); }
+function rpgVisionRangeMul(){ return 1/(1 + 0.035*(rpg.stats.stealth-1) + 0.025*rpgGearLevel('shades')); }
+function rpgHustleMul(){ return 1 + 0.15*(rpg.stats.hustle-1); }
+function rpgVehicleMul(){ return (1 + 0.035*(rpg.stats.hustle-1) + 0.06*rpgGearLevel('turbo')) * (rpgTurboActive()?1.18:1); }
+function rpgVehicleHandlingMul(){ return (1 + 0.025*(rpg.stats.hustle-1) + 0.04*rpgGearLevel('turbo')) * (rpgTurboActive()?1.08:1); }
+function rpgSave(){ try{ CloudSave.set({rpg:JSON.parse(JSON.stringify(rpg))}); }catch(e){} }
+function rpgWallet(){ try{ return Math.max(0,Math.round(Number(CloudSave.get().cash)||0)); }catch(e){ return 0; } }
+function rpgRestoreCosmetics(){
+  try{
+    const u=CloudSave.get().unlocks||{}; if(!owActive()||!OW) return;
+    if(Array.isArray(u.caps)&&u.caps.length){ OW.capOwned=u.caps.slice(); OW.capSkin=OW.capOwned[OW.capOwned.length-1]; }
+    if(Array.isArray(u.vehColors)&&u.vehColors.length){ OW.vehPaintIdx=(u.vehColors.length-1)%(V_COLORS.length-1); const col=u.vehColors[OW.vehPaintIdx]; if(OW.exitTaxi){ OW.exitTaxi.paint.color.setHex(col); OW.exitTaxi.colorHex=col; } }
+  }catch(e){}
+}
+function rpgLevelUpBannerShow(){
+  const el=document.getElementById('levelUpBanner'); if(!el) return;
+  const txt=document.getElementById('levelUpText'); if(txt) txt.textContent=t('rpgLevelUp')+' · Lv.'+rpg.level;
+  el.classList.remove('hidden');
+  if(typeof rpgLevelBannerT!=='undefined' && rpgLevelBannerT){ clearTimeout(rpgLevelBannerT); }
+  rpgLevelBannerT=setTimeout(function(){ rpgHideLevelUpBanner(); }, 5200);
+}
+let rpgLevelBannerT=null;
+function rpgHideLevelUpBanner(){ const el=document.getElementById('levelUpBanner'); if(el) el.classList.add('hidden'); if(rpgLevelBannerT){ clearTimeout(rpgLevelBannerT); rpgLevelBannerT=null; } }
+function rpgAddXP(amount, reason){
+  amount=Math.max(0,Math.round(Number(amount)||0)); if(!amount) return {xp:0,leveled:0,level:rpg.level};
+  rpg.xp += amount; let leveled=0;
+  while(rpg.xp >= rpgXpNeeded(rpg.level)){ rpg.xp -= rpgXpNeeded(rpg.level); rpg.level++; rpg.skillPoints++; leveled++; }
+  rpgSave(); rpgUpdateHUD();
+  if(leveled){
+    try{ sfx('levelup'); }catch(e){}
+    try{ if(owActive() && OW.ready){ owSparkle(OW.px,groundAt(OW.px,OW.pz)+70,OW.pz,REDUCED_MOTION?8:28,0xffd700); owPopup('LEVEL UP!',OW.px,groundAt(OW.px,OW.pz)+140,OW.pz,'#ffd700'); } else if(typeof player!=='undefined'){ spawnParticle(player.x,player.y,'#ffd700',REDUCED_MOTION?8:24); floatText(player.x,player.y-24,t('rpgLevelUp'),'#ffd700'); } }catch(e){}
+    rpgLevelUpBannerShow(); if(typeof rpgDrawerOpen!=='undefined' && rpgDrawerOpen) rpgRender();
+  }
+  return {xp:amount,leveled:leveled,level:rpg.level};
+}
+function rpgSpendPoint(stat){
+  if(RPG_STATS.indexOf(stat)<0 || rpg.skillPoints<=0 || rpg.stats[stat]>=10) return false;
+  rpg.stats[stat]++; rpg.skillPoints--; rpgSave(); rpgUpdateHUD();
+  try{ sfx('ding'); }catch(e){}
+  if(typeof rpgDrawerOpen!=='undefined' && rpgDrawerOpen) rpgRender();
+  return true;
+}
+function rpgAddDH(amount){
+  const amt=Math.max(0,Math.round(Number(amount)||0)); if(!amt) return 0;
+  try{ if(owActive() && typeof owFlushCash==='function') owFlushCash(true); }catch(e){}
+  try{ if(typeof state==='string' && (state.startsWith('MISSION')||state==='TUTORIAL')) cash += amt; const cur=Math.max(0,Math.round(Number(CloudSave.get().cash)||0)); CloudSave.set({cash:cur+amt}); }catch(e){}
+  rpgUpdateHUD(); if(typeof rpgDrawerOpen!=='undefined' && rpgDrawerOpen) rpgRender(); return amt;
+}
+function rpgAddWallet(amount){
+  const amt=Math.max(0,Math.round(Number(amount)||0)); if(!amt) return 0;
+  try{ const cur=Math.max(0,Math.round(Number(CloudSave.get().cash)||0)); CloudSave.set({cash:cur+amt}); }catch(e){}
+  if(typeof rpgDrawerOpen!=='undefined' && rpgDrawerOpen) rpgRender(); return amt;
+}
+function rpgLoadFromCloud(data){ rpg=rpgNormalize(data&&data.rpg||(CloudSave.get()&&CloudSave.get().rpg)); try{ if(CloudSave.get().cash===undefined) CloudSave.set({cash:0}); }catch(e){} rpgRestoreCosmetics(); rpgUpdateHUD(); if(typeof owRpgSyncWorld==='function'&&owActive()) owRpgSyncWorld(); rpgRender(); return rpg; }
+
+function rpgBuyGear(key){
+  if(RPG_GEAR.indexOf(key)<0) return false;
+  const lvl=rpgGearLevel(key); if(lvl>=5) return false;
+  const cost=RPG_GEAR_COSTS[lvl];
+  try{ if(owActive() && typeof owFlushCash==='function') owFlushCash(true); }catch(e){}
+  const wallet=rpgWallet(); if(wallet<cost){ try{ sfx('womp'); }catch(e){} return false; }
+  CloudSave.set({cash:wallet-cost});
+  rpg.gear[key]=lvl+1; rpg.equipped[key]=true; rpgSave();
+  try{ sfx('power'); if(owActive() && OW.ready) owSparkle(OW.px,groundAt(OW.px,OW.pz)+60,OW.pz,12,0xffd700); }catch(e){}
+  rpgUpdateHUD(); if(typeof rpgDrawerOpen!=='undefined'&&rpgDrawerOpen) rpgRender();
+  return true;
+}
+function rpgBuyCosmetic(kind){
+  const cost=kind==='cap'?25:35;
+  try{ if(owActive() && typeof owFlushCash==='function') owFlushCash(true); }catch(e){}
+  const wallet=rpgWallet(); if(wallet<cost){ try{ sfx('womp'); }catch(e){} return false; }
+  try{
+    const data=CloudSave.get(); data.unlocks=data.unlocks||{caps:[],hats:[]}; data.cash=wallet-cost;
+    if(kind==='cap'){
+      const owned=Array.isArray(data.unlocks.caps)?data.unlocks.caps.slice():[];
+      const col=RPG_CAP_COLS[owned.length%RPG_CAP_COLS.length]; owned.push(col); data.unlocks.caps=owned;
+      if(owActive() && OW){ OW.capOwned=owned.slice(); OW.capSkin=col; }
+    } else {
+      const owned=Array.isArray(data.unlocks.vehColors)?data.unlocks.vehColors.slice():[];
+      const cols=(typeof V_COLORS!=='undefined'&&V_COLORS.length)?V_COLORS:RPG_CAP_COLS;
+      const col=cols[(owned.length+1)%(cols.length||1)]||cols[0]; owned.push(col); data.unlocks.vehColors=owned;
+      if(owActive() && OW){ OW.vehPaintIdx=(owned.length-1)%Math.max(1,V_COLORS.length-1); const v=owNearestVehicle(OW.px,OW.pz,900)||OW.exitTaxi; if(v){ v.paint.color.setHex(col); v.colorHex=col; } }
+    }
+    CloudSave.set({cash:data.cash,unlocks:data.unlocks});
+  }catch(e){ return false; }
+  try{ sfx('power'); }catch(e){}
+  if(typeof rpgDrawerOpen!=='undefined'&&rpgDrawerOpen) rpgRender();
+  return true;
+}
+function rpgMainQuestInfo(){
+  try{
+    if(typeof state==='undefined') return {desc:t('rpgMainIdle'),status:'available'};
+    if(state==='VICTORY') return {desc:t('rpgMainDone'),status:'done'};
+    if(state==='MISSION_1') return {desc:t('owM1Dialog')+(owActive()&&OW.mission1.passport?' ✓ '+t('owObjTaxi'):''),status:'active'};
+    if(state==='MISSION_2') return {desc:t('rpgMainM2')+' '+cash+'/'+ticketGoal+' DH',status:'active'};
+    if(state==='MISSION_3') return {desc:t('rpgMainM3')+' · '+t('alertLabel')+' '+Math.round(owActive()?OW.mission3.alert:(mission3?.alert||0))+'%',status:'active'};
+    if(state==='TUTORIAL') return {desc:t('rpgMainTutorial'),status:'active'};
+    return {desc:t('rpgMainIdle'),status:'available'};
+  }catch(e){ return {desc:t('rpgMainIdle'),status:'available'}; }
+}
+function rpgQuestProgressText(qid){
+  const q=rpg.quests[qid]; if(!q) return '';
+  if(q.state==='done') return t('rpgCompleted');
+  if(q.state!=='active') return t('rpgAvailable');
+  if(qid==='tea') return q.picked?Math.max(0,Math.ceil(q.timeLeft))+'s':t('rpgTeaPickupHint');
+  if(qid==='tokens'){ const n=q.taken.filter(Boolean).length; return n+'/5 '+t('rpgItemTokens'); }
+  if(qid==='patrol') return q.chased?Math.max(0,Math.ceil(q.escapeT))+'s':t('rpgPatrolStartHint');
+  return '';
+}
+function rpgQuestObjective(qid){
+  if(qid==='tea'){ const q=rpg.quests.tea; if(q.state!=='active') return null; return q.picked?{x:RPG_TEA_CUSTOMER.x,z:RPG_TEA_CUSTOMER.z,color:0x00f5ff}:{x:RPG_TEA_PICKUP.x,z:RPG_TEA_PICKUP.z,color:0xffd24a}; }
+  if(qid==='tokens'){ const q=rpg.quests.tokens; if(q.state!=='active') return null; const n=q.taken.filter(Boolean).length; if(n>=5) return {x:RPG_TAXI_RETURN.x,z:RPG_TAXI_RETURN.z,color:0x00f5ff}; let best=null,bd=1e18; for(let i=0;i<RPG_TOKEN_SPOTS.length;i++){ if(q.taken[i]) continue; const sp=RPG_TOKEN_SPOTS[i], dx=OW.px-sp.x, dz=OW.pz-sp.z, d=dx*dx+dz*dz; if(d<bd){ bd=d; best=sp; } } return best?{x:best.x,z:best.z,color:0xffd24a}:null; }
+  if(qid==='patrol'){ const q=rpg.quests.patrol; if(q.state!=='active') return null; return {x:-1665,z:-1110,color:0xff8a3c}; }
+  return null;
+}
+function rpgMainObjective(){
+  try{
+    if(typeof state!=='string') return null;
+    if(state==='TUTORIAL' && OW.tutorial && OW.tutorial.target) return {x:OW.tutorial.target.x,z:OW.tutorial.target.z,color:0x00e5ff};
+    if(state==='MISSION_1') return OW.mission1.passport?{x:OW.exitTaxi.x,z:OW.exitTaxi.z,color:0x35e3ff}:{x:-1720,z:-1525,color:0xffd24a};
+    if(state==='MISSION_2'){ let best=null,bd=1e18; for(let i=0;i<OW.bagList.length;i++){ const b=OW.bagList[i]; if(b.taken) continue; const dx=OW.px-b.x,dz=OW.pz-b.z,d=dx*dx+dz*dz; if(d<bd){bd=d;best=b;} } return best?{x:best.x,z:best.z,color:0xffc94a}:null; }
+    if(state==='MISSION_3') return {x:0,z:-2420,color:0x4dffb0};
+    return null;
+  }catch(e){ return null; }
+}
+function rpgApplyObjective(){
+  if(!owActive() || !OW.ready) return;
+  let obj=null;
+  if(state!=='TUTORIAL' && rpg.tracked!=='main' && rpg.quests[rpg.tracked] && rpg.quests[rpg.tracked].state==='active') obj=rpgQuestObjective(rpg.tracked);
+  if(!obj) obj=rpgMainObjective();
+  if(obj) owSetObjective(obj.x,obj.z,obj.color); else owClearObjective();
+}
+function rpgTrackQuest(id){
+  if(id!=='main'){ if(RPG_QUEST_IDS.indexOf(id)<0) return false; const q=rpg.quests[id]; if(!q||q.state!=='active') return false; }
+  rpg.tracked=id; rpgSave(); rpgApplyObjective(); if(typeof owRpgSyncWorld==='function'&&owActive()) owRpgSyncWorld();
+  if(typeof rpgDrawerOpen!=='undefined'&&rpgDrawerOpen) rpgRender();
+  return true;
+}
+function rpgCompleteQuest(qid){
+  const q=rpg.quests[qid]; if(!q) return false;
+  q.state='done';
+  if(qid==='tea'){ q.picked=false; rpgAddDH(150); rpgAddXP(120,'side'); setDialog(t('rpgTeaDelivered')+' +150 DH',3.2); }
+  else if(qid==='tokens'){ rpgAddDH(200); rpgAddXP(140,'side'); rpg.turboUntil=Date.now()+60000; setDialog(t('rpgTokensDone')+' +200 DH · '+t('rpgFreeTurbo'),3.4); }
+  else if(qid==='patrol'){ q.chased=false; q.escapeT=0; rpgAddDH(180); rpgAddXP(150,'side'); setDialog(t('rpgPatrolEscaped')+' +180 DH',3.2); }
+  if(rpg.tracked===qid) rpg.tracked='main';
+  rpgSave(); rpgUpdateHUD();
+  try{ sfx('victory'); if(owActive() && OW.ready){ owSparkle(OW.px,groundAt(OW.px,OW.pz)+70,OW.pz,REDUCED_MOTION?8:22,0xffd700); owPopup('+'+t('rpgCompleted'),OW.px,groundAt(OW.px,OW.pz)+140,OW.pz,'#ffd700'); } }catch(e){}
+  if(typeof owRpgSyncWorld==='function'&&owActive()) owRpgSyncWorld();
+  rpgApplyObjective(); if(typeof rpgDrawerOpen!=='undefined'&&rpgDrawerOpen) rpgRender();
+  return true;
+}
+function rpgAcceptQuest(qid){
+  if(RPG_QUEST_IDS.indexOf(qid)<0) return false; const q=rpg.quests[qid]; if(!q||q.state!=='available') return false;
+  q.state='active';
+  if(qid==='tea'){ q.picked=false; q.timeLeft=90; }
+  if(qid==='tokens'){ q.taken=[false,false,false,false,false]; }
+  if(qid==='patrol'){ q.chased=false; q.escapeT=0; }
+  rpg.tracked=qid; rpgSave(); clearDialog(); setDialog(t('rpgQuestAccepted')+' · '+t('rpgQuest'+qid.charAt(0).toUpperCase()+qid.slice(1)+'Title'),2.4);
+  try{ sfx('power'); }catch(e){}
+  if(typeof owRpgSyncWorld==='function'&&owActive()) owRpgSyncWorld();
+  rpgApplyObjective(); rpgUpdateHUD(); if(typeof rpgDrawerOpen!=='undefined'&&rpgDrawerOpen) rpgRender();
+  return true;
+}
+function rpgTalkToGiver(key){
+  const qid=RPG_GIVER_QUEST[key]; if(!qid) return false; const q=rpg.quests[qid];
+  if(q.state==='available'){ rpgShowQuestDialog(key,qid); return true; }
+  if(q.state==='active'){ setDialog(t('rpgTalkProgress')+' · '+rpgQuestProgressText(qid),2.8); return true; }
+  setDialog(t('rpgAlreadyDone'),2.4); return true;
+}
+function rpgShowQuestDialog(key,qid){
+  const dlg=document.getElementById('dialogBox'); if(!dlg) return;
+  const banter=t('rpgQuest'+qid.charAt(0).toUpperCase()+qid.slice(1)+'Banter');
+  dlg.innerHTML='<div>'+rpgEsc(banter)+'</div><div class="quest-choices"><button class="btn gold" id="questAcceptBtn">'+rpgEsc(t('rpgAccept'))+'</button><button class="btn" id="questLaterBtn">'+rpgEsc(t('rpgLater'))+'</button></div>';
+  dlg.classList.remove('hidden'); dialogTimer=0;
+  const a=document.getElementById('questAcceptBtn'), l=document.getElementById('questLaterBtn');
+  if(a) a.addEventListener('click',function(){ rpgAcceptQuest(qid); });
+  if(l) l.addEventListener('click',function(){ clearDialog(); });
+}
+function rpgOpenDrawer(tab){
+  if(typeof rpgDrawerOpen!=='undefined' && rpgDrawerOpen){ rpgSetTab(tab||'stats'); return; }
+  releaseAllInputs(); rpgDrawerOpen=true; rpgHideLevelUpBanner();
+  if(owActive() && typeof owFlushCash==='function'){ try{ owFlushCash(true); saveCheckpoint(); }catch(e){} }
+  if(typeof state==='string' && (state.startsWith('MISSION')||state==='TUTORIAL')){ rpgResumeState=state; state='PAUSED'; hide('pauseMenu'); }
+  else if(typeof state==='string' && state==='PAUSED'){ rpgResumeState=null; hide('pauseMenu'); }
+  show('rpgDrawer'); rpgRender(); rpgSetTab(tab||'stats');
+}
+function rpgCloseDrawer(){
+  if(typeof rpgDrawerOpen==='undefined' || !rpgDrawerOpen) return;
+  hide('rpgDrawer'); rpgDrawerOpen=false; releaseAllInputs();
+  if(rpgResumeState){ if(typeof state==='string' && state==='PAUSED') state=rpgResumeState; rpgResumeState=null; }
+  if(typeof syncPauseUI==='function') syncPauseUI();
+}
+let rpgDrawerOpen=false, rpgResumeState=null, rpg2DChased=false;
+const RPG_ICO={
+  speed:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>',
+  stealth:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5c5 0 9 4.5 10 7-1 2.5-5 7-10 7S3 14.5 2 12c1-2.5 5-7 10-7zm0 2.4A4.6 4.6 0 1 0 12 16.6 4.6 4.6 0 0 0 12 7.4zm0 2.2a2.4 2.4 0 1 1 0 4.8 2.4 2.4 0 0 1 0-4.8z"/></svg>',
+  hustle:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 4v1.2c1.7.3 2.8 1.4 2.9 3h-2c-.1-.8-.7-1.3-1.6-1.3-.9 0-1.5.4-1.5 1 0 .7.7.9 2 1.2 2 .5 3.3 1.2 3.3 3 0 1.8-1.4 2.9-3.1 3.2V19h-2v-1.7c-2-.3-3.2-1.5-3.3-3.3h2.1c.1.9.8 1.5 1.9 1.5 1 0 1.6-.4 1.6-1.2 0-.7-.6-1-2.1-1.3-1.9-.5-3.1-1.2-3.1-2.9 0-1.6 1.2-2.7 2.8-3V6h2z"/></svg>',
+  sneakers:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 15c2 0 3.5-.8 4.7-2.3L9 11l3 2 2-3 6 3c1 .5 1 3-1 3H4c-1 0-1-1-1-1v0zm1-4c1.2-.3 2.4-1 3.3-2H10l-1 2.3L7 10 5 11.5 4 11z"/></svg>',
+  shades:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 8h18v2h-1l-.6 3.3A2.8 2.8 0 0 1 16.7 15 2.8 2.8 0 0 1 14 12.2V12h-4v.2A2.8 2.8 0 0 1 7.3 15 2.8 2.8 0 0 1 4.6 13.3L4 10H3V8zm2 4h4v.2c0 .6-.4 1-1 1s-1-.4-1-1V12H5zm10 0h4v.2c0 .6-.4 1-1 1s-1-.4-1-1V12h-2z"/></svg>',
+  turbo:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 2c.4 3-1.7 4.6-2.7 6.1-.8 1.2-1.2 2.3-1.2 3.4 0 1.6 1.3 2.8 2.9 2.8 1.9 0 3.5-1.5 3.5-3.8 2.2 1.7 3.5 4.1 3.5 6.6 0 3.8-3.1 6.9-7.5 6.9S4 20.9 4 16.8c0-4.5 3.3-7.5 6.1-10.5C11.2 5.1 12.3 3.5 13.5 2z"/></svg>',
+  passport:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 3h12v18H6V3zm2 2v14h8V5H8zm4 2.2a3.2 3.2 0 1 1 0 6.4 3.2 3.2 0 0 1 0-6.4zm0 2a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM9 16h6v1.5H9V16z"/></svg>',
+  wig:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 9a7 7 0 0 1 14 0v3c0 2-1 3.4-2.5 4L15 13H9l-1.5 3C6 15.4 5 14 5 12V9zm3 1.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zm8 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM9.5 17.5h5V20h-5v-2.5z"/></svg>',
+  cap:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 13a7 7 0 0 1 14 0v2H5v-2zm0 3h15v1.5H5V16zm5-8.5h4l.6 2H9.4l.6-2z"/></svg>',
+  tea:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9h13v5a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V9zm13 1h2a2.2 2.2 0 0 1 0 4.4h-2V10zM6 20h9v1.5H6V20zM8 3h1.5v4H8V3zm4 0h1.5v4H12V3z"/></svg>',
+  token:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 15.9l-5.4 2.9 1-6.1L3.2 8.4l6.1-.9L12 2zm0 5.5l-1.2 2.4-2.7.4 1.9 1.9-.4 2.7 2.4-1.3 2.4 1.3-.4-2.7 1.9-1.9-2.7-.4L12 7.5z"/></svg>',
+  paint:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3h10l1 5H4l1-5zm-1 7h12v3H4v-3zM3 17h6v3H3v-3zm8 0h10v3H11v-3z"/></svg>',
+  quest:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3h14v18l-7-4-7 4V3zm2 2v12.2l5-2.8 5 2.8V5H7zm2 2h6v2H9V7zm0 4h6v2H9v-2z"/></svg>',
+  star:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 15.9l-5.4 2.9 1-6.1L3.2 8.4l6.1-.9L12 2z"/></svg>',
+  check:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
+function rpgEsc(s){ return String(s===undefined||s===null?'':s).replace(/[&<>"']/g,function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+function rpgIco(name){ return '<span class="rpg-ico">'+(RPG_ICO[name]||RPG_ICO.star)+'</span>'; }
+function rpgUpdateHUD(){
+  try{
+    const btn=document.getElementById('rpgBtn'); if(!btn) return;
+    const need=rpgXpNeeded(rpg.level), pct=Math.max(0,Math.min(100,Math.round(rpg.xp/need*100)));
+    const lv=document.getElementById('rpgLvBadge'); if(lv) lv.textContent=t('rpgLvShort')+rpg.level;
+    const fill=document.getElementById('rpgXpFill'); if(fill) fill.style.width=pct+'%';
+    btn.classList.toggle('has-points',rpg.skillPoints>0);
+    btn.setAttribute('aria-label',t('rpgProfile')+' · '+t('rpgLevel')+' '+rpg.level+' · '+t('rpgXp')+' '+rpg.xp+'/'+need+(rpg.skillPoints>0?' · '+rpg.skillPoints+' '+t('rpgPoints'):''));
+    const lb=document.getElementById('levelUpSpendBtn'); if(lb) lb.setAttribute('aria-label',t('rpgSpend'));
+  }catch(e){}
+}
+function rpgSetTab(tab){
+  if(['stats','quests','bag'].indexOf(tab)<0) tab='stats';
+  document.querySelectorAll('.rpg-tab').forEach(function(b){ const on=b.getAttribute('data-rpg-tab')===tab; b.classList.toggle('on',on); b.setAttribute('aria-selected',on?'true':'false'); });
+  ['stats','quests','bag'].forEach(function(k){ const el=document.getElementById('rpg'+k.charAt(0).toUpperCase()+k.slice(1)+'Body'); if(el) el.classList.toggle('hidden',k!==tab); });
+  rpgRenderTab(tab);
+}
+function rpgBindUI(){
+  const btn=document.getElementById('rpgBtn'); if(btn) btn.addEventListener('click',function(){ rpgOpenDrawer('stats'); });
+  const close=document.getElementById('rpgCloseBtn'); if(close) close.addEventListener('click',rpgCloseDrawer);
+  document.querySelectorAll('.rpg-tab').forEach(function(b){ b.addEventListener('click',function(){ rpgSetTab(b.getAttribute('data-rpg-tab')); }); });
+  const spend=document.getElementById('levelUpSpendBtn'); if(spend) spend.addEventListener('click',function(){ rpgHideLevelUpBanner(); rpgOpenDrawer('stats'); });
+  const body=document.getElementById('rpgBody');
+  if(body) body.addEventListener('click',function(e){
+    const el=e.target&&e.target.closest?e.target.closest('[data-rpg-stat],[data-rpg-track],[data-rpg-buy],[data-rpg-cosmetic]'):null; if(!el) return;
+    if(el.getAttribute('data-rpg-stat')) rpgSpendPoint(el.getAttribute('data-rpg-stat'));
+    else if(el.getAttribute('data-rpg-track')) rpgTrackQuest(el.getAttribute('data-rpg-track'));
+    else if(el.getAttribute('data-rpg-buy')) rpgBuyGear(el.getAttribute('data-rpg-buy'));
+    else if(el.getAttribute('data-rpg-cosmetic')) rpgBuyCosmetic(el.getAttribute('data-rpg-cosmetic'));
+  });
+  const drawer=document.getElementById('rpgDrawer'); if(drawer) drawer.addEventListener('click',function(e){ if(e.target===drawer) rpgCloseDrawer(); });
+}
+
+function rpgRender(){
+  try{
+    const title=document.getElementById('rpgTitle'); if(title) title.textContent=t('rpgProfile');
+    const close=document.getElementById('rpgCloseBtn'); if(close) close.setAttribute('aria-label',t('rpgClose'));
+    const labels={stats:'rpgStats',quests:'rpgQuests',bag:'rpgBagShop'};
+    Object.keys(labels).forEach(function(k){ const el=document.querySelector('[data-rpg-tab-label="'+k+'"]'); if(el) el.textContent=t(labels[k]); const tb=document.getElementById(k==='stats'?'rpgTabStats':(k==='quests'?'rpgTabQuests':'rpgTabBag')); if(tb){ tb.setAttribute('aria-label',t(labels[k])); tb.setAttribute('aria-controls','rpg'+k.charAt(0).toUpperCase()+k.slice(1)+'Body'); } });
+    rpgUpdateHUD();
+    const on=document.querySelector('.rpg-tab.on'); const tab=on?on.getAttribute('data-rpg-tab'):'stats';
+    rpgRenderTab(tab);
+  }catch(e){}
+}
+function rpgRenderTab(tab){
+  if(tab==='stats') rpgRenderStats();
+  else if(tab==='quests') rpgRenderQuests();
+  else if(tab==='bag') rpgRenderBag();
+}
+function rpgRenderStats(){
+  const body=document.getElementById('rpgStatsBody'); if(!body) return;
+  const need=rpgXpNeeded(rpg.level); const pct=Math.max(0,Math.min(100,Math.round(rpg.xp/need*100)));
+  const names={speed:'rpgSpeed',stealth:'rpgStealth',hustle:'rpgHustle'};
+  const descs={speed:'rpgSpeedDesc',stealth:'rpgStealthDesc',hustle:'rpgHustleDesc'};
+  const icons={speed:'speed',stealth:'stealth',hustle:'hustle'};
+  let h='<div class="rpg-summary"><span class="rpg-pill gold">'+rpgEsc(t('rpgLvShort'))+rpg.level+'</span><div class="bar"><div style="width:'+pct+'%"></div></div><span>'+rpg.xp+' / '+need+' '+rpgEsc(t('rpgXp'))+'</span><span class="rpg-pill">'+rpg.skillPoints+' '+rpgEsc(t('rpgPoints'))+'</span></div>';
+  for(let i=0;i<RPG_STATS.length;i++){
+    const s=RPG_STATS[i], lv=rpg.stats[s], dis=(rpg.skillPoints<=0||lv>=10);
+    h+='<div class="rpg-row">'+rpgIco(icons[s])+'<div class="rpg-main"><div class="rpg-name">'+rpgEsc(t(names[s]))+' · '+lv+'/10</div><div class="rpg-desc">'+rpgEsc(t(descs[s]))+'</div></div><button class="btn gold rpg-plus" data-rpg-stat="'+s+'" '+(dis?'disabled':'')+' aria-label="'+rpgEsc(t('rpgAddStat')+' '+t(names[s]))+'">+</button></div>';
+  }
+  if(rpg.skillPoints<=0) h+='<div class="rpg-desc" style="margin-top:8px;">'+rpgEsc(t('rpgNoPoints'))+'</div>';
+  body.innerHTML=h;
+}
+
+function rpgRenderQuests(){
+  const body=document.getElementById('rpgQuestsBody'); if(!body) return;
+  const mq=rpgMainQuestInfo();
+  let h='<div class="rpg-qcard'+(rpg.tracked==='main'?' tracked':'')+'"><div class="rpg-qhead"><span class="rpg-pill gold">'+rpgEsc(t('rpgMainQuestTitle'))+'</span><span class="rpg-qtitle">'+rpgEsc(t('rpgQuestMainName'))+'</span>'+(mq.status==='done'?'<span class="rpg-pill">'+rpgEsc(t('rpgCompleted'))+'</span>':'<span class="rpg-pill">'+rpgEsc(t('rpgActive'))+'</span>')+'</div><div class="rpg-qmeta">'+rpgEsc(mq.desc)+'</div>'+(rpg.tracked!=='main'?'<div class="rpg-qbtns"><button class="btn" data-rpg-track="main">'+rpgEsc(t('rpgTrack'))+'</button></div>':'')+'</div>';
+  for(let i=0;i<RPG_QUEST_IDS.length;i++){
+    const id=RPG_QUEST_IDS[i], q=rpg.quests[id];
+    const key=id.charAt(0).toUpperCase()+id.slice(1);
+    const giverKey=id==='tea'?'rpgGiverCafe':(id==='tokens'?'rpgGiverTaxi':'rpgGiverNeighbor');
+    const st=q.state==='done'?'rpgCompleted':(q.state==='active'?'rpgActive':'rpgAvailable');
+    const tracked=rpg.tracked===id;
+    h+='<div class="rpg-qcard'+(tracked?' tracked':'')+'"><div class="rpg-qhead"><span class="rpg-pill'+(q.state==='done'?'':' gold')+'">'+(q.state==='done'?rpgIco('check'):rpgEsc(t(st)))+'</span><span class="rpg-qtitle">'+rpgEsc(t('rpgQuest'+key+'Title'))+'</span></div><div class="rpg-qmeta">'+rpgEsc(t(giverKey))+' · '+rpgEsc(t('rpgQuest'+key+'Desc'))+'</div><div class="rpg-qmeta"><b>'+rpgEsc(summaryForQuest(id))+'</b> · '+rpgEsc(rpgQuestProgressText(id))+'</div><div class="rpg-qbtns">'+(q.state==='active'&&!tracked?'<button class="btn" data-rpg-track="'+id+'">'+rpgEsc(t('rpgTrack'))+'</button>':'')+(tracked&&q.state==='active'?'<span class="rpg-pill">'+rpgEsc(t('rpgTracking'))+'</span>':'')+'</div></div>';
+  }
+  body.innerHTML=h;
+}
+function summaryForQuest(id){
+  if(id==='tea') return t('rpgRewardTea');
+  if(id==='tokens') return t('rpgRewardTokens');
+  return t('rpgRewardPatrol');
+}
+
+function rpgBagItems(){
+  try{
+    const ow=owActive()&&OW&&OW.ready;
+    const passport=ow?!!(OW.mission1&&OW.mission1.passport):!!(typeof mission1!=='undefined'&&mission1&&mission1.passport);
+    const wig=ow?!!(OW.mission3&&OW.mission3.comb):!!(typeof items!=='undefined'&&Array.isArray(items)&&items.some(function(it){return it.type==='comb'&&it.taken;}));
+    const cap=!!(typeof hasCap==='function'&&hasCap())||!!(ow&&(OW.capSkin||(OW.capOwned&&OW.capOwned.length)));
+    const tea=rpg.quests.tea.state==='active'&&rpg.quests.tea.picked;
+    const tokens=rpg.quests.tokens.taken.filter(Boolean).length;
+    return {passport:passport,wig:wig,cap:cap,tea:tea,tokens:tokens};
+  }catch(e){ return {passport:false,wig:false,cap:false,tea:false,tokens:0}; }
+}
+function rpgRenderBag(){
+  const body=document.getElementById('rpgBagBody'); if(!body) return;
+  const wallet=rpgWallet(); const items=rpgBagItems();
+  const unlocks=(function(){ try{ return CloudSave.get().unlocks||{}; }catch(e){ return {}; } })();
+  const capOwned=Array.isArray(unlocks.caps)?unlocks.caps.length:0, paintOwned=Array.isArray(unlocks.vehColors)?unlocks.vehColors.length:0;
+  let h='<div class="rpg-summary"><span class="rpg-pill gold">'+rpgEsc(t('cash'))+': '+wallet+' DH</span>'+(typeof rpgTurboActive==='function'&&rpgTurboActive()?'<span class="rpg-pill">'+rpgEsc(t('rpgTurboGift'))+'</span>':'')+'</div>';
+  h+='<div class="rpg-section">'+rpgEsc(t('rpgKeyItems'))+'</div><div class="rpg-grid">';
+  const keys=[['passport','passport',items.passport?'':'dim'],['wig','wig',items.wig?'':'dim'],['cap','cap',items.cap?'':'dim'],['tea','tea',items.tea?'':'dim'],['token','token',items.tokens>0?'':'dim']];
+  const label={passport:t('owObjPassport'),wig:t('rpgItemWig'),cap:t('cap'),tea:t('rpgItemTeaTray'),token:t('rpgItemTokens')};
+  for(let i=0;i<keys.length;i++){
+    const k=keys[i], meta=k[0]==='token'?(items.tokens+'/5'):(k[2]?t('rpgNotOwned'):t('rpgOwned'));
+    h+='<div class="rpg-item '+(k[2]||'owned')+'"><div class="rpg-item-head">'+rpgIco(k[1])+'<div class="rpg-item-name">'+rpgEsc(label[k[0]])+'</div></div><div class="rpg-item-meta">'+rpgEsc(meta)+'</div></div>';
+  }
+  h+='</div><div class="rpg-section">'+rpgEsc(t('rpgEquipped'))+'</div><div class="rpg-grid">';
+  const gearNames={sneakers:'rpgGearSneakers',shades:'rpgGearShades',turbo:'rpgGearTurbo'};
+  for(let i=0;i<RPG_GEAR.length;i++){
+    const g=RPG_GEAR[i], lvl=rpgGearLevel(g), eq=lvl>0&&rpg.equipped[g]!==false, cls=lvl>0?(eq?'owned equipped':'owned'):'dim';
+    const meta=lvl>0?(t('rpgEquipped')+' · '+lvl+'/5'):t('rpgNotOwned');
+    h+='<div class="rpg-item '+cls+'"><div class="rpg-item-head">'+rpgIco(g)+'<div class="rpg-item-name">'+rpgEsc(t(gearNames[g]))+'</div></div><div class="rpg-item-meta">'+rpgEsc(meta)+'</div></div>';
+  }
+  h+='<div class="rpg-item '+(capOwned?'owned equipped':'dim')+'"><div class="rpg-item-head">'+rpgIco('cap')+'<div class="rpg-item-name">'+rpgEsc(t('owShopCapSkin'))+'</div></div><div class="rpg-item-meta">'+rpgEsc(capOwned?t('rpgEquipped')+' · '+capOwned:t('rpgNotOwned'))+'</div></div>';
+  h+='<div class="rpg-item '+(paintOwned?'owned equipped':'dim')+'"><div class="rpg-item-head">'+rpgIco('paint')+'<div class="rpg-item-name">'+rpgEsc(t('owShopPaint'))+'</div></div><div class="rpg-item-meta">'+rpgEsc(paintOwned?t('rpgEquipped')+' · '+paintOwned:t('rpgNotOwned'))+'</div></div>';
+  h+='</div><div class="rpg-section">'+rpgEsc(t('rpgShopGear'))+'</div><div class="rpg-grid">';
+  for(let i=0;i<RPG_GEAR.length;i++){
+    const g=RPG_GEAR[i], lvl=rpgGearLevel(g), cost=lvl<5?RPG_GEAR_COSTS[lvl]:0, maxed=lvl>=5, can=!maxed&&wallet>=cost;
+    h+='<div class="rpg-item '+(lvl>0?'owned':'')+'"><div class="rpg-item-head">'+rpgIco(g)+'<div class="rpg-item-name">'+rpgEsc(t(gearNames[g]))+'</div></div><div class="rpg-item-desc">'+rpgEsc(t(gearNames[g]+'Desc'))+'</div><div class="rpg-item-meta">'+(maxed?rpgEsc(t('rpgMaxed')):lvl+'/5 · '+cost+' DH')+'</div><button class="btn gold rpg-buy" data-rpg-buy="'+g+'" '+(can?'':'disabled')+' aria-label="'+rpgEsc((lvl>0?t('rpgUpgrade'):t('rpgBuy'))+' '+t(gearNames[g]))+'">'+rpgEsc(maxed?t('rpgMaxed'):(lvl>0?t('rpgUpgrade')+' · '+cost:t('rpgBuy')+' · '+cost))+'</button></div>';
+  }
+  h+='</div><div class="rpg-section">'+rpgEsc(t('rpgShopCosmetics'))+'</div><div class="rpg-grid">';
+  [['cap','cap',25,capOwned,'owShopCapSkin'],['paint','paint',35,paintOwned,'owShopPaint']].forEach(function(c){
+    const can=wallet>=c[2];
+    h+='<div class="rpg-item '+(c[3]>0?'owned':'')+'"><div class="rpg-item-head">'+rpgIco(c[1])+'<div class="rpg-item-name">'+rpgEsc(t(c[4]))+'</div></div><div class="rpg-item-meta">'+rpgEsc(t('rpgOwnedCount'))+' '+c[3]+' · '+c[2]+' DH</div><button class="btn rpg-buy" data-rpg-cosmetic="'+c[0]+'" '+(can?'':'disabled')+' aria-label="'+rpgEsc(t('rpgBuy')+' '+t(c[4]))+'">'+rpgEsc(t('rpgBuy')+' · '+c[2])+'</button></div>';
+  });
+  h+='</div>';
+  body.innerHTML=h;
+}
+
+// ---------- RPG 3D quest world ----------
+function rpgGiverNameKey(key){ return key==='cafe'?'rpgGiverCafe':(key==='taxi'?'rpgGiverTaxi':'rpgGiverNeighbor'); }
+function rpgGiverQuest(key){ return RPG_GIVER_QUEST[key]; }
+function rpgNearestGiver(x,z,maxD){
+  let best=null, bd=(maxD||130)*(maxD||130);
+  Object.keys(RPG_GIVERS).forEach(function(key){ const g=RPG_GIVERS[key], dx=x-g.x, dz=z-g.z, d=dx*dx+dz*dz; if(d<bd){ bd=d; best={key:key,def:g}; } });
+  return best;
+}
+function owRpgSetupWorld(){
+  if(!three3D || !OW || !OW.peds) return;
+  const RW={givers:[],customer:null,customerMark:null,tea:null,tokens:[],mats:{}};
+  const mat=function(ch,bg){ return new THREE.SpriteMaterial({map:TextureFactory.badge(ch,bg),transparent:true,depthWrite:false}); };
+  RW.mats={open:mat('!','#f2b21a'), active:mat('?','#19c8e6'), done:mat('✓','#3ecf8e'), target:mat('!','#ff8a3c')};
+  Object.keys(RPG_GIVERS).forEach(function(key){
+    const d=RPG_GIVERS[key];
+    const ped=owAddPed({kind:'rpg',giver:key,x:d.x,z:d.z,heading:d.heading,shirt:d.shirt,pants:d.pants,skin:d.skin,cap:d.cap});
+    const spr=new THREE.Sprite(RW.mats.open); spr.scale.set(64,64,1); spr.position.set(d.x,groundAt(d.x,d.z)+132,d.z); three3D.scene.add(spr);
+    ped._qmark=spr; RW.givers.push(ped);
+  });
+  const cd=RPG_TEA_CUSTOMER;
+  const cped=owAddPed({kind:'rpg',customer:true,x:cd.x,z:cd.z,heading:-1.4,shirt:0x8a4bbf,pants:0x2a2f45,skin:0xc98f66});
+  const cspr=new THREE.Sprite(RW.mats.target); cspr.scale.set(60,60,1); cspr.position.set(cd.x,groundAt(cd.x,cd.z)+132,cd.z); cspr.visible=false; three3D.scene.add(cspr);
+  cped._qmark=cspr; RW.customer=cped; RW.customerMark=cspr;
+  // hot tea tray pickup near the cafe
+  const tg=new THREE.Group();
+  const wood=new THREE.MeshStandardMaterial({color:0x8a5a2a,roughness:0.75,metalness:0.05});
+  const metal=new THREE.MeshStandardMaterial({color:0xd9dde0,roughness:0.25,metalness:0.8});
+  const tray=new THREE.Mesh(new THREE.BoxGeometry(58,6,40),metal); tray.position.y=51; tray.castShadow=true; tg.add(tray);
+  const stand=new THREE.Mesh(new THREE.CylinderGeometry(5,7,48,10),wood); stand.position.y=24; tg.add(stand);
+  const glassM=new THREE.MeshStandardMaterial({color:0xfff0c0,emissive:0x6a4a10,emissiveIntensity:0.35,roughness:0.3,metalness:0.1});
+  [[-14,0],[14,0],[0,8]].forEach(function(p){ const cup=new THREE.Mesh(new THREE.CylinderGeometry(7,5,14,10),glassM); cup.position.set(p[0],60,p[1]); tg.add(cup); });
+  tg.position.set(RPG_TEA_PICKUP.x,groundAt(RPG_TEA_PICKUP.x,RPG_TEA_PICKUP.z),RPG_TEA_PICKUP.z); tg.visible=false; three3D.scene.add(tg); RW.tea=tg;
+  // five gleaming blue/gold taxi tokens
+  const gold=new THREE.MeshStandardMaterial({color:0xffd24a,metalness:0.85,roughness:0.2,emissive:0x7a5600,emissiveIntensity:0.85});
+  const cyan=new THREE.MeshStandardMaterial({color:0x2ad8ff,metalness:0.55,roughness:0.22,emissive:0x0a5a78,emissiveIntensity:0.95});
+  RPG_TOKEN_SPOTS.forEach(function(sp,i){
+    const g=new THREE.Group();
+    const coin=new THREE.Mesh(new THREE.CylinderGeometry(19,19,6,18),gold); coin.rotation.z=Math.PI/2; coin.castShadow=true; g.add(coin);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(25,3.2,8,22),cyan); g.add(ring);
+    g.position.set(sp.x,groundAt(sp.x,sp.z)+56,sp.z); g.visible=false; three3D.scene.add(g);
+    RW.tokens.push({mesh:g,x:sp.x,z:sp.z,baseY:groundAt(sp.x,sp.z)+56,ph:i*1.25});
+  });
+  OW.rpg=RW; owRpgRefreshWorld();
+}
+function owRpgRefreshWorld(){
+  const RW=OW.rpg; if(!RW) return;
+  RW.givers.forEach(function(ped){
+    const q=rpg.quests[RPG_GIVER_QUEST[ped.giver]]; if(!q||!ped._qmark) return;
+    ped._qmark.visible=true;
+    ped._qmark.material=q.state==='available'?RW.mats.open:(q.state==='active'?RW.mats.active:RW.mats.done);
+  });
+  if(RW.customerMark) RW.customerMark.visible=!!(rpg.quests.tea.state==='active');
+  if(RW.tea) RW.tea.visible=!!(rpg.quests.tea.state==='active'&&!rpg.quests.tea.picked);
+  const tokensActive=rpg.quests.tokens.state==='active';
+  RW.tokens.forEach(function(tk,i){ tk.mesh.visible=!!(tokensActive&&!rpg.quests.tokens.taken[i]); });
+}
+function owRpgSyncWorld(){ try{ if(owActive()&&OW.rpg) owRpgRefreshWorld(); }catch(e){} }
+function owRpgRender(now){
+  const RW=OW.rpg; if(!RW) return;
+  owRpgRefreshWorld();
+  const bob=function(ph,amp){ return Math.sin(now*2.8+ph)*(amp||6); };
+  RW.givers.forEach(function(ped,i){ if(!ped._qmark) return; const gy=groundAt(ped.x,ped.z); ped._qmark.position.set(ped.x,gy+134+bob(i*1.7,7),ped.z); });
+  if(RW.customer&&RW.customerMark){ const gy=groundAt(RW.customer.x,RW.customer.z); RW.customerMark.position.set(RW.customer.x,gy+134+bob(2.2,7),RW.customer.z); }
+  if(RW.tea&&RW.tea.visible){ const gy=groundAt(RPG_TEA_PICKUP.x,RPG_TEA_PICKUP.z); RW.tea.position.set(RPG_TEA_PICKUP.x,gy+6+Math.abs(bob(0.6,4)),RPG_TEA_PICKUP.z); RW.tea.rotation.y=now*1.4; }
+  RW.tokens.forEach(function(tk){ if(!tk.mesh.visible) return; tk.mesh.position.set(tk.x,tk.baseY+bob(tk.ph+1.3,8),tk.z); tk.mesh.rotation.y=now*2.2+tk.ph; });
+}
+function owRpgUpdate(dt){
+  if(!owActive() || !OW || !OW.rpg) return;
+  const qTea=rpg.quests.tea, qTok=rpg.quests.tokens, qPat=rpg.quests.patrol;
+  if(qTea.state==='active'){
+    if(!qTea.picked){
+      const dx=OW.px-RPG_TEA_PICKUP.x, dz=OW.pz-RPG_TEA_PICKUP.z;
+      if(dx*dx+dz*dz<86*86){
+        qTea.picked=true; qTea.timeLeft=Math.max(45,qTea.timeLeft||0); rpgSave(); sfx('coin'); setDialog(t('rpgTeaPicked'),2.2);
+        owSparkle(RPG_TEA_PICKUP.x,groundAt(RPG_TEA_PICKUP.x,RPG_TEA_PICKUP.z)+55,RPG_TEA_PICKUP.z,10,0xffd700);
+        rpgApplyObjective(); owRpgRefreshWorld();
+      } else {
+        qTea.timeLeft=Math.max(0,(qTea.timeLeft||90)-dt);
+        if(qTea.timeLeft<=0){ qTea.state='available'; qTea.picked=false; if(rpg.tracked==='tea') rpg.tracked='main'; rpgSave(); sfx('womp'); setDialog(t('rpgTeaFailed'),2.4); rpgApplyObjective(); owRpgRefreshWorld(); }
+      }
+    } else {
+      qTea.timeLeft=Math.max(0,(qTea.timeLeft||0)-dt);
+      const dx=OW.px-RPG_TEA_CUSTOMER.x, dz=OW.pz-RPG_TEA_CUSTOMER.z;
+      if(dx*dx+dz*dz<96*96 || qTea.timeLeft<=0){
+        const within=(dx*dx+dz*dz<96*96);
+        if(within){ rpgCompleteQuest('tea'); }
+        else { qTea.state='available'; qTea.picked=false; if(rpg.tracked==='tea') rpg.tracked='main'; rpgSave(); sfx('womp'); setDialog(t('rpgTeaFailed'),2.4); rpgApplyObjective(); owRpgRefreshWorld(); }
+      }
+    }
+  }
+  if(qTok.state==='active'){
+    let got=false;
+    for(let i=0;i<RPG_TOKEN_SPOTS.length;i++){
+      if(qTok.taken[i]) continue; const sp=RPG_TOKEN_SPOTS[i], dx=OW.px-sp.x, dz=OW.pz-sp.z;
+      if(dx*dx+dz*dz<78*78){ qTok.taken[i]=true; got=true; sfx('coin'); haptic('coin'); const n=qTok.taken.filter(Boolean).length; owPopup('+TOKEN '+n+'/5',sp.x,groundAt(sp.x,sp.z)+90,sp.z,'#35e3ff'); owSparkle(sp.x,groundAt(sp.x,sp.z)+50,sp.z,10,0x35e3ff); playRoast('pickup'); if(n>=5) setDialog(t('rpgTokensReturn'),2.6); }
+    }
+    if(got){ rpgSave(); rpgApplyObjective(); owRpgRefreshWorld(); }
+    if(qTok.taken.filter(Boolean).length>=5){
+      const dx=OW.px-RPG_TAXI_RETURN.x, dz=OW.pz-RPG_TAXI_RETURN.z;
+      if(dx*dx+dz*dz<118*118) rpgCompleteQuest('tokens');
+    }
+  }
+  if(qPat.state==='active'){
+    const chased=!!OW._chase;
+    if(!qPat.chased && chased){ qPat.chased=true; qPat.escapeT=12; rpgSave(); setDialog(t('rpgPatrolStart'),2.2); rpgApplyObjective(); owRpgRefreshWorld(); }
+    else if(qPat.chased){
+      if(chased){ qPat.escapeT=12; }
+      else { qPat.escapeT=Math.max(0,(qPat.escapeT||12)-dt); if(qPat.escapeT<=0) rpgCompleteQuest('patrol'); }
+    }
+  }
+  if(rpg.turboUntil && rpg.turboUntil<=Date.now()){ rpg.turboUntil=0; rpgSave(); }
+}
 
 // ---------- State ----------
 const canvas=document.getElementById('c');
@@ -1870,6 +2465,7 @@ function init3D(){
     owTrafficSetup();
     owPedsSetup();
     owCoinsSetup();
+    owRpgSetupWorld();
     // beacon (objective waypoint in the sky + pulsing ground ring)
     const bGroup=new THREE.Group(); bGroup.visible=false; scene.add(bGroup);
     const bRing=new THREE.Mesh(new THREE.RingGeometry(84,104,44), new THREE.MeshBasicMaterial({color:0xffc94a,transparent:true,opacity:0.85,side:THREE.DoubleSide,depthWrite:false}));
@@ -2039,6 +2635,7 @@ function owDamage(reason){
   owPopup('- ♥', OW.px, groundAt(OW.px,OW.pz)+120, OW.pz, '#ff4d6d');
   sfx('womp'); haptic('damage'); playRoast('caught');
   if(reason) setDialog(reason,2);
+  if(rpg.quests.patrol.state==='active' && rpg.quests.patrol.chased){ rpg.quests.patrol.chased=false; rpg.quests.patrol.escapeT=0; rpgSave(); setDialog(t('rpgPatrolCaught'),2.2); rpgApplyObjective(); owRpgSyncWorld(); }
 }
 function owRefreshDriveUI(){
   const d=!!OW.driving;
@@ -2051,13 +2648,18 @@ function owRefreshDriveUI(){
 let _lastPrompt='';
 function owPromptUpdate(msg){
   const el=document.getElementById('promptBox'); if(!el) return;
-  let txt='';
+  let txt='', giver=null;
   if(msg!==undefined) txt=msg;
   else if((state.startsWith('MISSION')||state==='TUTORIAL') && !OW.driving){
-    const v=owNearestVehicle(OW.px,OW.pz,150);
-    if(v){ const lbl=(v.type==='scooter')?t('vehScooter'):(v.type==='hatch'?t('vehCar'):t('vehTaxi')); txt=t('interact')+' · '+t('promptDrive')+' — '+lbl; }
-    else if(OW.shop){ const dx=OW.px-OW.shop.x, dz=OW.pz-OW.shop.z; if(dx*dx+dz*dz<130*130) txt=t('interact')+' · '+t('shop'); }
+    giver=rpgNearestGiver(OW.px,OW.pz,130);
+    if(giver) txt=t('rpgTalk')+' · '+t(rpgGiverNameKey(giver.key));
+    else {
+      const v=owNearestVehicle(OW.px,OW.pz,150);
+      if(v){ const lbl=(v.type==='scooter')?t('vehScooter'):(v.type==='hatch'?t('vehCar'):t('vehTaxi')); txt=t('interact')+' · '+t('promptDrive')+' — '+lbl; }
+      else if(OW.shop){ const dx=OW.px-OW.shop.x, dz=OW.pz-OW.shop.z; if(dx*dx+dz*dz<130*130) txt=t('interact')+' · '+t('shop'); }
+    }
   }
+  const act=document.getElementById('actionBtn'); if(act) act.classList.toggle('ready',!!giver);
   if(txt===_lastPrompt) return; _lastPrompt=txt;
   if(txt){ el.textContent=txt; el.classList.remove('hidden'); } else el.classList.add('hidden');
 }
@@ -2074,7 +2676,7 @@ function owResetWorldState(){
   if(OW.engine) owStopEngine();
   if(OW.driving){ const rig=three3D.playerRig; three3D.scene.add(rig.root); rig.root.rotation.set(0,0,0); OW.driving.occupied=false; OW.driving.speed=0; OW.driving.steer=0; OW.driving.braking=false; OW.driving.throttle=0; OW.driving.brakeB=0; OW.driving=null; }
   owClearItems(); owClearBags(); owClearObjective();
-  OW.comboCount=0; OW.comboTimer=0; OW.reachT=0; OW.dashVis=false; OW.wasMoving=false; _lastPrompt='__';
+  OW.comboCount=0; OW.comboTimer=0; OW.reachT=0; OW.dashVis=false; OW.wasMoving=false; _lastPrompt='__'; OW._chase=false; OW._wasChased=false; OW._wasChasedT=0;
   OW.peds.forEach(function(p){ p.alert=0; p.chasing=false; p.hot=false; p.cool=0; });
   OW.vehicles.forEach(function(v){ v.occupied=false; v.speed=0; v.steer=0; v.braking=false; v.throttle=0; v.brakeB=0; });
   OW.dashBlend=0;
@@ -2099,7 +2701,7 @@ function owSetupMission1(){
   OW.passport=owMakePickup('passport', -1720, -1525);
   owSetObjective(-1720,-1525, 0xffd24a);
   setDialog(t('owM1Dialog'),3.6);
-  saveCheckpoint();
+  saveCheckpoint(); rpgApplyObjective();
 }
 function owSetupMission2(){
   owResetWorldState();
@@ -2126,7 +2728,7 @@ function owSetupMission2(){
   });
   OW.bagIM.count=OW.bagList.length; OW._bagT=0; owUpdateBagObjective();
   setDialog(t('owM2Dialog'),3.6);
-  saveCheckpoint();
+  saveCheckpoint(); rpgApplyObjective();
 }
 function owSetupMission3(){
   owResetWorldState();
@@ -2146,7 +2748,7 @@ function owSetupMission3(){
   owMakePickup('comb', -260, -2028);
   owSetObjective(0, -2420, 0x4dffb0);
   setDialog(t('owM3Dialog'),3.6);
-  saveCheckpoint();
+  saveCheckpoint(); rpgApplyObjective();
 }
 function owStartTutorial(){
   owResetWorldState();
@@ -2157,7 +2759,7 @@ function owStartTutorial(){
   OW.tutorial={step:1, target:{x:-1320,z:-1110}, taken:false, dummy:null};
   owSetObjective(-1320,-1110, 0x00e5ff);
   show('skipTutorialBtn');
-  setDialog(t('tutStart'),999);
+  setDialog(t('tutStart'),999); rpgApplyObjective();
 }
 function owUpdateTutorial(dt){
   const T=OW.tutorial; if(!T) return;
@@ -2190,6 +2792,7 @@ function owEnterVehicle(v){
   OW.px=v.x; OW.pz=v.z;
   owStartEngine(); owRefreshDriveUI(); owPromptUpdate('');
   sfx('ding');
+  try{ rpgAddXP(20,'vehicle'); }catch(e){}
 }
 function owExitVehicle(){
   const v=OW.driving; if(!v) return;
@@ -2214,18 +2817,19 @@ function owDrive(dt, ix, iz, gasBtn){
   dt=owClampDt(dt); if(dt<=0) return;
   const v=OW.driving; if(!v) return;
   const gas=(iz>0)||gasBtn, brake=iz<0;
+  const vmul=rpgVehicleMul(), vhand=rpgVehicleHandlingMul();
   // progressive throttle / brake + exponential steering response (frame-rate independent)
   const th0=(v.throttle===undefined?0:v.throttle), br0=(v.brakeB===undefined?0:v.brakeB);
   v.throttle=owLs(th0, gas?1:0, 5.5, dt);
   v.brakeB=owLs(br0, brake?1:0, 9, dt);
-  v.speed += (v.throttle*560 - v.brakeB*(v.speed>15?980:400))*dt;
+  v.speed += (v.throttle*560*vmul - v.brakeB*(v.speed>15?980:400))*dt;
   v.speed -= v.speed*0.55*dt;
   if(v.throttle<0.05 && v.brakeB<0.05) v.speed -= Math.sign(v.speed)*Math.min(Math.abs(v.speed), 90*dt);
-  v.speed=owClamp(v.speed, -280, 780);
+  v.speed=owClamp(v.speed, -280*vmul, 780*vmul);
   v.braking = brake && v.speed>10;
-  const maxSteer=0.6/(1+Math.abs(v.speed)/1300);
+  const maxSteer=0.6*vhand/(1+Math.abs(v.speed)/1300);
   v.steer = owLs(v.steer, ix*maxSteer, 8.5, dt);
-  if(Math.abs(v.speed)>3) v.heading -= v.steer*owClamp(v.speed/180,-2.4,2.4)*1.12*dt;
+  if(Math.abs(v.speed)>3) v.heading -= v.steer*owClamp(v.speed/180,-2.4,2.4)*1.12*vhand*dt;
   const fx=Math.sin(v.heading), fz=Math.cos(v.heading);
   let nx=v.x+fx*v.speed*dt, nz=v.z+fz*v.speed*dt;
   const rad=v.spec.radius;
@@ -2267,9 +2871,9 @@ function owDrive(dt, ix, iz, gasBtn){
 function owWalk(dt, ix, iz, dash){
   dt=owClampDt(dt); if(dt<=0) return;
   const moving=(ix!==0||iz!==0);
-  let speed=OW.walkSpeed, dashVis=false;
-  if(moving && dash && player.stamina>0){ speed*=1.85; player.stamina-=30*dt; dashVis=true; if(Math.random()<0.06) haptic('dash'); }
-  else player.stamina=Math.min(player.maxStamina, player.stamina+20*dt*diffFactor().stamina);
+  let speed=OW.walkSpeed*rpgWalkMul(), dashVis=false;
+  if(moving && dash && player.stamina>0){ speed*=1.85*rpgDashMul(); player.stamina-=30*dt; dashVis=true; if(Math.random()<0.06) haptic('dash'); }
+  else player.stamina=Math.min(player.maxStamina, player.stamina+20*dt*diffFactor().stamina*rpgStaminaRegenMul());
   const cy=OW.camYaw, fx=Math.sin(cy), fz=Math.cos(cy), rx=-Math.cos(cy), rz=Math.sin(cy);
   let vx=fx*iz + rx*ix, vz=fz*iz + rz*ix;
   if(!moving){ vx=0; vz=0; }
@@ -2292,7 +2896,7 @@ function owWalk(dt, ix, iz, dash){
   OW.dashBlend=owLs(OW.dashBlend||0, dashVis?1:0, 10, dt);
   OW.wasMoving=moving; OW.dashVis=dashVis;
   if(dashVis && OW._chase) playRoast('dash_escape');
-  if(dashVis && !REDUCED_MOTION && Math.random()<0.35) owPuff(OW.px, groundAt(OW.px,OW.pz)+8, OW.pz, 1, 46);
+  if((dashVis && !REDUCED_MOTION && Math.random()<0.35) || (rpgGearLevel('sneakers')>0 && moving && !REDUCED_MOTION && Math.random()<0.10)) owPuff(OW.px, groundAt(OW.px,OW.pz)+8, OW.pz, 1, dashVis?46:34);
 }
 
 // ---------- Interactions: enter/exit, shop, pickups ----------
@@ -2323,6 +2927,8 @@ function owInteract(){
       OW.reachT=0.6; completeTutorial(); return;
     }
   }
+  const giver=rpgNearestGiver(OW.px,OW.pz,130);
+  if(giver){ rpgTalkToGiver(giver.key); return; }
   const v=owNearestVehicle(OW.px,OW.pz,150);
   if(v){ owEnterVehicle(v); return; }
   if(OW.shop){ const dx=OW.px-OW.shop.x, dz=OW.pz-OW.shop.z; if(dx*dx+dz*dz<130*130){ owShop(); return; } }
@@ -2338,7 +2944,8 @@ function owCheckCoins(){
       c.taken=true; OW.totalCoins++;
       OW.comboCount++; OW.comboTimer=4.5;
       const mult=OW.comboCount>=6?3:(OW.comboCount>=3?2:1);
-      const amt=10*mult; cash+=amt; OW.pendingSave+=amt;
+      const amt=Math.round(10*mult*rpgHustleMul()); cash+=amt; OW.pendingSave+=amt;
+      rpgAddXP(10*mult,'coin');
       owCoinSound(mult);
       owPopup('+'+amt+' DH', c.x, c.y+16, c.z, mult>1?'#ffe066':'#ffd700');
       owSparkle(c.x, c.y, c.z, 10, 0xffd766); haptic('coin'); playRoast('pickup');
@@ -2350,10 +2957,10 @@ function owLogicM1(dt){
   if(!m1.passport && OW.passport && !OW.passport.taken){
     const p=OW.passport, dx=OW.px-p.x, dz=OW.pz-p.z;
     if(dx*dx+dz*dz<74*74){
-      p.taken=true; p.mesh.visible=false; m1.passport=true;
+      p.taken=true; p.mesh.visible=false; m1.passport=true; rpg.items.passport=true; rpgSave();
       sfx('coin'); haptic('coin'); owSparkle(p.x, 70, p.z, 14, 0xffd700); owPopup(t('owObjPassport')+' ✓', p.x, 100, p.z, '#ffd700'); playRoast('pickup');
       setDialog(t('m1Passport'),2.6);
-      owSetObjective(OW.exitTaxi.x, OW.exitTaxi.z, 0x35e3ff);
+      owSetObjective(OW.exitTaxi.x, OW.exitTaxi.z, 0x35e3ff); rpgApplyObjective();
     }
   }
   for(let i=0;i<OW.peds.length;i++){
@@ -2361,9 +2968,9 @@ function owLogicM1(dt){
     if(g.cool>0) g.cool-=dt;
     if(g.alert>0){ g.alert-=dt; if(g.alert<=0){ g.alert=0; g.chasing=false; } }
     g.hot=false;
-    if(!hasCap() && !OW.driving && inCone(g, OW.px, OW.pz, 330, 0.55)){
+    if(!hasCap() && !OW.driving && inCone(g, OW.px, OW.pz, 330*rpgVisionRangeMul(), 0.55)){
       g.hot=true;
-      if(g.alert<=0){ g.alert=2.4; g.chasing=true; sfx('alert'); owl_roastPop(g); }
+      if(g.alert<=0){ g.alert=2.4*rpgStealthAlertMul(); g.chasing=true; sfx('alert'); owl_roastPop(g); }
     }
     if(g.chasing){
       OW._chase=true;
@@ -2371,6 +2978,8 @@ function owLogicM1(dt){
       if(dx*dx+dz*dz<52*52 && !(g.cool>0)){ g.cool=1.7; g.alert=0.6; owDamage(roast()); }
     }
   }
+  if(OW._chase){ OW._wasChased=true; }
+  else if(OW._wasChased){ OW._wasChased=false; rpgAddXP(45,'escape'); setDialog(t('rpgEscapedChase')+' +45 XP',2.2); try{ sfx('ding'); }catch(e){} }
   if(m1.passport){
     const tx=OW.exitTaxi, dx=OW.px-tx.x, dz=OW.pz-tx.z;
     if(dx*dx+dz*dz<150*150){ owFlushCash(true); transitionTo(2,t('transition1'),t('transition1t')); }
@@ -2396,13 +3005,14 @@ function owLogicM2(dt){
     if(dx*dx+dz*dz<r2){
       b.taken=true; took=true; OW.comboCount++; OW.comboTimer=MISSION_CONFIG.m2.comboWindow;
       const mult=OW.comboCount>=MISSION_CONFIG.m2.combo3?3:(OW.comboCount>=MISSION_CONFIG.m2.combo2?2:1);
-      const amt=b.val*mult; cash+=amt; OW.pendingSave+=Math.round(amt*0.25);
+      const amt=Math.round(b.val*mult*rpgHustleMul()); cash+=amt; OW.pendingSave+=Math.round(amt*0.25);
+      rpgAddXP(10*mult,'bag');
       owPopup('+'+amt+' DH', b.x, groundAt(b.x,b.z)+74, b.z, '#ffe066'); owSparkle(b.x, groundAt(b.x,b.z)+50, b.z, 12, 0xffd766);
       owCoinSound(mult); haptic('coin'); playRoast('pickup');
     }
   }
   OW._bagT=(OW._bagT||0)-dt;
-  if(took || OW._bagT<=0){ OW._bagT=0.35; owUpdateBagObjective(); }
+  if(took || OW._bagT<=0){ OW._bagT=0.35; if(rpg.tracked!=='main'&&rpg.quests[rpg.tracked]&&rpg.quests[rpg.tracked].state==='active') rpgApplyObjective(); else owUpdateBagObjective(); }
   if(cash>=ticketGoal){ owFlushCash(true); transitionTo(3,t('transition2'),t('transition2t')); }
 }
 function owLogicM3(dt){
@@ -2421,7 +3031,7 @@ function owLogicM3(dt){
   const m3cfg=MISSION_CONFIG.m3;
   if(seen && !hasCap() && !hasCream()){
     if(m3.alert<=0 && !m3.seenMsg){ m3.seenMsg=1; playRoast('alert_spotted'); }
-    m3.alert=Math.min(100, m3.alert+m3cfg.alertRate*dt*diffFactor().npc);
+    m3.alert=Math.min(100, m3.alert+m3cfg.alertRate*dt*diffFactor().npc*rpgStealthAlertMul());
   } else {
     if(m3.alert<=0) m3.seenMsg=0;
     m3.alert=Math.max(0, m3.alert-(hidden?m3cfg.hideDecay:(atGate?m3cfg.safeDecay:m3cfg.alertDecay))*dt);
@@ -2431,7 +3041,7 @@ function owLogicM3(dt){
     const it=OW.items[i]; if(it.taken||it.type!=='comb') continue;
     const dx=px-it.x, dz=pz-it.z;
     if(dx*dx+dz*dz<86*86){
-      it.taken=true; it.mesh.visible=false; m3.comb=true; m3.combTaken=true;
+      it.taken=true; it.mesh.visible=false; m3.comb=true; m3.combTaken=true; rpg.items.wig=true; rpgSave();
       m3.alert=Math.max(0,m3.alert-55); setDialog(t('m3Comb'),2.2); sfx('power'); owSparkle(it.x, groundAt(it.x,it.z)+50, it.z, 12, 0xd94b8a); owPopup('✓', it.x, groundAt(it.x,it.z)+80, it.z, '#ff7ab8');
     }
   }
@@ -2475,6 +3085,7 @@ function owUpdateMain(dt){
     else if(mission===1) owLogicM1(dt);
     else if(mission===2) owLogicM2(dt);
     else if(mission===3) owLogicM3(dt);
+    if(state!=='TUTORIAL') owRpgUpdate(dt);
     if(actionPressed){ actionPressed=false; owInteract(); }
     if(honkPressed){ honkPressed=false; owHonk(); }
     if(state!=='TUTORIAL') owPromptUpdate();
@@ -2514,10 +3125,10 @@ function owVehicleVisual(v, dt){
 function owRenderPeds(dt, now){
   for(let i=0;i<OW.peds.length;i++){
     const p=OW.peds[i];
-    if(p.kind==='sit'||p.kind==='vendor'){
+    if(p.kind==='sit'||p.kind==='vendor'||p.kind==='rpg'){
       const dx=p.x-OW.px, dz=p.z-OW.pz, near=(dx*dx+dz*dz)<1200*1200;
       p.rig.root.visible=near;
-      if(near){ p.rig.root.position.set(p.x, groundAt(p.x,p.z), p.z); p.rig.root.rotation.y=p.heading; p.rig.update(dt,{seated:p.kind==='sit', reach:p.kind==='vendor' && ((now*0.3)%4)<0.6}); }
+      if(near){ p.rig.root.position.set(p.x, groundAt(p.x,p.z), p.z); p.rig.root.rotation.y=p.heading; p.rig.update(dt,{seated:p.kind==='sit', reach:(p.kind==='vendor' && ((now*0.3)%4)<0.6)||(p.kind==='rpg' && ((now*0.35)%6)<0.7)}); }
       continue;
     }
     let moving=true;
@@ -2642,6 +3253,7 @@ function render3D(){
   }
   t3.sky.material.uniforms.uTime.value=now;
   owRenderPeds(dt, now);
+  owRpgRender(now);
   // ambient traffic on the outer avenue
   for(let i=0;i<OW.traffic.length;i++){
     const c=OW.traffic[i];
@@ -2850,12 +3462,23 @@ function owDrawMinimap(){
   }
   // npcs + guard facing
   for(let i=0;i<OW.peds.length;i++){
-    const p=OW.peds[i]; if(p.kind==='sit'||p.kind==='vendor') continue;
+    const p=OW.peds[i]; if(p.kind==='sit'||p.kind==='vendor'||p.kind==='rpg') continue;
     const x=wx(p.x), z=wz(p.z); if(x<0||x>S||z<0||z>S) continue;
     g.fillStyle=p.kind==='guard'?((p.alert>0||p.hot)?'#ff4d4d':'#ff9a3c'):'#a9bcd6';
     g.beginPath(); g.arc(x,z,2.3,0,6.3); g.fill();
     if(p.kind==='guard'){ g.strokeStyle=g.fillStyle; g.lineWidth=1.3; g.beginPath(); g.moveTo(x,z); g.lineTo(x+Math.sin(p.heading)*7, z+Math.cos(p.heading)*7); g.stroke(); }
   }
+  // RPG quest givers, side tokens and tea objective dots (clamped to map edge)
+  (function(){
+    const mmDot=function(x,z,color,ring){
+      let ox=wx(x), oz=wz(z); if(ox<0||ox>S||oz<0||oz>S){ const cx=S/2, cy=S/2, dx=ox-cx, dz=oz-cy, d=Math.hypot(dx,dz)||1, max=S/2-8; ox=cx+dx/d*max; oz=cy+dz/d*max; }
+      g.fillStyle=color; g.beginPath(); g.arc(ox,oz,3.2,0,6.3); g.fill();
+      if(ring){ g.strokeStyle='#ffffff'; g.lineWidth=1.2; g.beginPath(); g.arc(ox,oz,5.4,0,6.3); g.stroke(); }
+    };
+    Object.keys(RPG_GIVERS).forEach(function(key){ const gd=RPG_GIVERS[key], q=rpg.quests[RPG_GIVER_QUEST[key]]; const col=q.state==='done'?'#4dffb0':(q.state==='active'?'#35e3ff':'#ffd24a'); mmDot(gd.x,gd.z,col,q.state!=='done'); });
+    const qt=rpg.quests.tokens; if(qt.state==='active'){ for(let i=0;i<RPG_TOKEN_SPOTS.length;i++){ if(!qt.taken[i]) mmDot(RPG_TOKEN_SPOTS[i].x,RPG_TOKEN_SPOTS[i].z,'#35e3ff',false); } }
+    if(rpg.quests.tea.state==='active'){ const tp=rpg.quests.tea.picked?RPG_TEA_CUSTOMER:RPG_TEA_PICKUP; mmDot(tp.x,tp.z,'#ff8a3c',true); }
+  })();
   // active objective marker (clamped to map edge when far)
   if(OW.objective){
     let ox=wx(OW.objective.x), oz=wz(OW.objective.z);
@@ -3079,6 +3702,7 @@ function clearDialog(){ dialogTimer=0; document.getElementById('dialogBox').clas
 
 // ---------- Input ----------
 window.addEventListener('keydown',e=>{
+  if(rpgDrawerOpen){ if(e.key==='Escape') rpgCloseDrawer(); return; }
   keys[e.key.toLowerCase()]=true;
   if(e.key===' '||e.key==='Shift') dashHeld=true;
 
@@ -3167,7 +3791,7 @@ function refreshPauseQualityUI(){
   if(fb){ const tier=(perf.tier===undefined?2:perf.tier); fb.textContent=t('fpsLabel')+': '+Math.round(perf.avg||0)+' · '+t('quality')+': '+(tier===0?t('qLow'):(tier===1?'T1':t('qHigh')))+' ('+(mode==='auto'?t('qAuto'):mode)+')'; }
 }
 function syncPauseUI(){
-  const pm=document.getElementById('pauseMenu'); if(!pm) return; const on=(state==='PAUSED');
+  const pm=document.getElementById('pauseMenu'); if(!pm) return; const on=(state==='PAUSED')&&!rpgDrawerOpen;
   if(pm.classList.contains('hidden')===on) pm.classList.toggle('hidden', !on);
   if(on) refreshPauseQualityUI();
 }
@@ -3303,6 +3927,69 @@ const I18N = {
     tutorialSteps:['Move to the glowing circle','Use Dash to cross','Press E / Action']
   }
 };
+const RPG_I18N={
+  dar:{
+    rpgProfile:'الملف / RPG', rpgLevel:'المستوى', rpgLvShort:'Lv.', rpgXp:'XP', rpgPoints:'نقاط', rpgStats:'المهارات', rpgQuests:'المهام', rpgBagShop:'الصاك والحانوت', rpgClose:'سد', rpgSpend:'زيد نقطة', rpgAddStat:'زيد',
+    rpgSpeed:'السرعة', rpgStealth:'التمويه', rpgHustle:'الشطارة',
+    rpgSpeedDesc:'سرعة الجري، الداش، وترجع الستامينا أسرع.', rpgStealthDesc:'العساسة يشوفوك بالشوية والتنبيه يطلع بالعقل.', rpgHustleDesc:'كل فلوس كتجمعها تزيد +15% لكل مستوى، والطاكسي أسرع.',
+    rpgNoPoints:'ما عندكش نقاط دابا. كمّل مهام باش تاخذ نقاط جدد.', rpgLevelUp:'Level Up! طلعت المستوى!',
+    rpgMainQuestTitle:'المهمة الرئيسية', rpgQuestMainName:'الطريق لإسطنبول', rpgMainM2:'اجمع 5000 DH فالسوق قبل الوقت.', rpgMainM3:'وصل لبوابة المطار بلا ما يشوفوك.', rpgMainTutorial:'تعلّم التحكم: تحرك، داش، وتفاعل.', rpgMainDone:'وصلت لإسطنبول! مبروك.', rpgMainIdle:'ابدا المهمة من القائمة.',
+    rpgGiverCafe:'مول القهوة', rpgGiverTaxi:'مول الطاكسي', rpgGiverNeighbor:'الجار',
+    rpgQuestTeaTitle:'توصيلة أتاي سريعة', rpgQuestTeaDesc:'شد صينية الأتاي من القهوة ووصلها للزبون فالسوق قبل الوقت.',
+    rpgQuestTokensTitle:'فلوس السوق الضايعة', rpgQuestTokensDesc:'جمع 5 توكنز ديال الطاكسي فالسوق ورجعهم لمول الطاكسي.',
+    rpgQuestPatrolTitle:'دوّخ العساسة', rpgQuestPatrolDesc:'حرّك العساسة فالحومة وهرب منهم 12 ثانية بلا ما يمسكوك.',
+    rpgQuestTeaBanter:'أهلا بيك! عندي صينية أتاي سخونة خاصها توصل دابا للسوق. تقبل؟', rpgQuestTokensBanter:'وا القرع! ضاعو ليا 5 توكنز فالسوق. جمعهم ليا ورجعهم للطاكسي. تقبل؟', rpgQuestPatrolBanter:'الجار! العساسة دايمن هنا. دوّخهم وهرب منهم 12 ثانية باش نرتاح. تقبل؟',
+    rpgAccept:'قبل', rpgLater:'من بعد', rpgTalk:'هضر معاه', rpgQuestAccepted:'قبلت المهمة!', rpgTalkProgress:'المهمة جارية', rpgAlreadyDone:'شكرا بزاف! خلصت المهمة.',
+    rpgCompleted:'كملت', rpgAvailable:'متاحة', rpgActive:'جارية', rpgTracking:'متبعة', rpgTrack:'تبّع',
+    rpgTeaPickupHint:'خذ صينية الأتاي قدام القهوة', rpgPatrolStartHint:'حرّك العساسة فالحومة', rpgItemTokens:'توكنز الطاكسي', rpgItemWig:'المشوطة', rpgItemTeaTray:'صينية الأتاي',
+    rpgTeaDelivered:'وصل الأتاي للسوق!', rpgTokensDone:'رجعت التوكنز للطاكسي!', rpgPatrolEscaped:'هربتي من العساسة!', rpgFreeTurbo:'تيربو مجاني!', rpgPatrolCaught:'مسكوك! عاود حرّكهم.', rpgTeaPicked:'شديتي صينية الأتاي! وصلها للسوق دابا.', rpgTeaFailed:'فات الوقت! عاود خذ الأتاي من القهوة.', rpgTokensReturn:'جمعت 5 توكنز! رجعهم للطاكسي.', rpgPatrolStart:'العساسة تبعوك! هرب منهم 12 ثانية.', rpgEscapedChase:'هربتي من العساسة!',
+    rpgRewardTea:'مكافأة: +150 DH و +120 XP', rpgRewardTokens:'مكافأة: +200 DH و +140 XP وتيربو', rpgRewardPatrol:'مكافأة: +180 DH و +150 XP',
+    rpgKeyItems:'حوايج المهمة', rpgNotOwned:'ما عندكش', rpgOwned:'عندك', rpgEquipped:'مجهز',
+    rpgGearSneakers:'سنيكرز خفيفة', rpgGearSneakersDesc:'تزيد السرعة والغبرة فالجري.', rpgGearShades:'نظارات التمويه', rpgGearShadesDesc:'تقلل نظر العساسة والتنبيه.', rpgGearTurbo:'تيربو للطاكسي', rpgGearTurboDesc:'تزيد تسريع وأقصى سرعة وتحكم الطاكسي.',
+    rpgShopGear:'ترقيات القير', rpgShopCosmetics:'كوسميتيك', rpgMaxed:'كمل', rpgBuy:'شري', rpgUpgrade:'رقّي', rpgOwnedCount:'عندك', rpgTurboGift:'تيربو مجاني', rpgNoCash:'ما عندكش فلوس كافية.'
+  },
+  fr:{
+    rpgProfile:'Profil / RPG', rpgLevel:'Niveau', rpgLvShort:'Nv.', rpgXp:'XP', rpgPoints:'Points', rpgStats:'Stats', rpgQuests:'Quêtes', rpgBagShop:'Sac et boutique', rpgClose:'Fermer', rpgSpend:'Dépenser', rpgAddStat:'Ajouter',
+    rpgSpeed:'Vitesse', rpgStealth:'Discrétion', rpgHustle:'Débrouille',
+    rpgSpeedDesc:'Vitesse de course, dash et récupération d\'endurance.', rpgStealthDesc:'Les gardes te voient plus lentement et l\'alerte monte moins vite.', rpgHustleDesc:'+15% par niveau sur les pièces, et un taxi plus rapide.',
+    rpgNoPoints:'Aucun point disponible. Termine des quêtes pour en gagner.', rpgLevelUp:'Level Up !',
+    rpgMainQuestTitle:'Quête principale', rpgQuestMainName:'La route vers Istanbul', rpgMainM2:'Ramasse 5000 DH au souk avant la fin du temps.', rpgMainM3:'Atteins la porte de l\'aéroport sans te faire voir.', rpgMainTutorial:'Apprends les contrôles : bouger, dash, interagir.', rpgMainDone:'Tu es arrivé à Istanbul ! Bravo.', rpgMainIdle:'Commence une mission depuis le menu.',
+    rpgGiverCafe:'Patron du café', rpgGiverTaxi:'Chauffeur de taxi', rpgGiverNeighbor:'Le voisin',
+    rpgQuestTeaTitle:'Livraison de thé express', rpgQuestTeaDesc:'Prends le plateau de thé au café et livre-le au client du souk avant la fin du temps.',
+    rpgQuestTokensTitle:'Pièces perdues du souk', rpgQuestTokensDesc:'Ramasse 5 jetons de taxi dans le souk et rends-les au chauffeur.',
+    rpgQuestPatrolTitle:'Distraire la patrouille', rpgQuestPatrolDesc:'Déclenche une poursuite dans le quartier et échappe-toi 12 secondes sans être attrapé.',
+    rpgQuestTeaBanter:'Bienvenue ! J\'ai un plateau de thé chaud à livrer au souk tout de suite. Tu acceptes ?', rpgQuestTokensBanter:'Wa Alqar3 ! J\'ai perdu 5 jetons dans le souk. Ramasse-les et rends-les au taxi. Tu acceptes ?', rpgQuestPatrolBanter:'Voisin ! La patrouille est toujours là. Distrais-les et échappe-toi 12 secondes. Tu acceptes ?',
+    rpgAccept:'Accepter', rpgLater:'Plus tard', rpgTalk:'Parler', rpgQuestAccepted:'Quête acceptée !', rpgTalkProgress:'Quête en cours', rpgAlreadyDone:'Merci ! La quête est terminée.',
+    rpgCompleted:'Terminée', rpgAvailable:'Disponible', rpgActive:'En cours', rpgTracking:'Suivie', rpgTrack:'Suivre',
+    rpgTeaPickupHint:'Prends le plateau devant le café', rpgPatrolStartHint:'Déclenche la patrouille dans le quartier', rpgItemTokens:'Jetons de taxi', rpgItemWig:'Perruque', rpgItemTeaTray:'Plateau de thé',
+    rpgTeaDelivered:'Thé livré au souk !', rpgTokensDone:'Jetons rendus au taxi !', rpgPatrolEscaped:'Tu as semé la patrouille !', rpgFreeTurbo:'Turbo gratuit !', rpgPatrolCaught:'Attrapé ! Recommence.', rpgTeaPicked:'Plateau pris ! Livre-le au souk maintenant.', rpgTeaFailed:'Temps écoulé ! Reprends le thé au café.', rpgTokensReturn:'5 jetons récupérés ! Ramène-les au taxi.', rpgPatrolStart:'La patrouille te suit ! Échappe-toi 12 secondes.', rpgEscapedChase:'Tu as échappé à la patrouille !',
+    rpgRewardTea:'Récompense : +150 DH et +120 XP', rpgRewardTokens:'Récompense : +200 DH, +140 XP et turbo', rpgRewardPatrol:'Récompense : +180 DH et +150 XP',
+    rpgKeyItems:'Objets de mission', rpgNotOwned:'Pas possédé', rpgOwned:'Possédé', rpgEquipped:'Équipé',
+    rpgGearSneakers:'Sneakers légères', rpgGearSneakersDesc:'Vitesse et poussière de sprint.', rpgGearShades:'Lunettes de discrétion', rpgGearShadesDesc:'Réduit la vue des gardes et l\'alerte.', rpgGearTurbo:'Turbo de taxi', rpgGearTurboDesc:'Accélération, vitesse max et tenue de route.',
+    rpgShopGear:'Améliorations', rpgShopCosmetics:'Cosmétiques', rpgMaxed:'Max', rpgBuy:'Acheter', rpgUpgrade:'Améliorer', rpgOwnedCount:'Possédés', rpgTurboGift:'Turbo gratuit', rpgNoCash:'Pas assez d\'argent.'
+  },
+  en:{
+    rpgProfile:'Profile / RPG', rpgLevel:'Level', rpgLvShort:'Lv.', rpgXp:'XP', rpgPoints:'Points', rpgStats:'Stats', rpgQuests:'Quests', rpgBagShop:'Bag & Shop', rpgClose:'Close', rpgSpend:'Spend point', rpgAddStat:'Add',
+    rpgSpeed:'Speed', rpgStealth:'Stealth', rpgHustle:'Hustle',
+    rpgSpeedDesc:'Sprint speed, dash distance and stamina recovery.', rpgStealthDesc:'Guards spot you slower and alert builds slower.', rpgHustleDesc:'+15% coin value per level, and faster taxis.',
+    rpgNoPoints:'No skill points right now. Finish quests to earn more.', rpgLevelUp:'Level Up!',
+    rpgMainQuestTitle:'Main Quest', rpgQuestMainName:'The road to Istanbul', rpgMainM2:'Collect 5000 DH in the bazaar before time runs out.', rpgMainM3:'Reach the airport gate without being seen.', rpgMainTutorial:'Learn the controls: move, dash and interact.', rpgMainDone:'You reached Istanbul! Well done.', rpgMainIdle:'Start a mission from the menu.',
+    rpgGiverCafe:'Café Owner', rpgGiverTaxi:'Taxi Driver', rpgGiverNeighbor:'Neighbor',
+    rpgQuestTeaTitle:'Express Tea Delivery', rpgQuestTeaDesc:'Pick up the hot tea tray at the café and deliver it to the marked customer in the bazaar before time runs out.',
+    rpgQuestTokensTitle:'Lost Bazaar Coins', rpgQuestTokensDesc:'Collect 5 gleaming Taxi Tokens in the bazaar alleys and return them to the parked Grand Taxi.',
+    rpgQuestPatrolTitle:'Distract the Patrol', rpgQuestPatrolDesc:'Trigger a chase near the neighborhood street and escape for 12 seconds without getting caught.',
+    rpgQuestTeaBanter:'Welcome! I have a hot tea tray that must reach the bazaar right now. Accept?', rpgQuestTokensBanter:'Wa Alqar3! I lost 5 taxi tokens in the bazaar. Collect them and bring them back to the taxi. Accept?', rpgQuestPatrolBanter:'Neighbor! The patrol never leaves. Distract them and stay free for 12 seconds. Accept?',
+    rpgAccept:'Accept', rpgLater:'Later', rpgTalk:'Talk', rpgQuestAccepted:'Quest accepted!', rpgTalkProgress:'Quest in progress', rpgAlreadyDone:'Thanks! The quest is done.',
+    rpgCompleted:'Completed', rpgAvailable:'Available', rpgActive:'Active', rpgTracking:'Tracking', rpgTrack:'Track',
+    rpgTeaPickupHint:'Pick up the tray in front of the café', rpgPatrolStartHint:'Trigger a chase in the neighborhood', rpgItemTokens:'Taxi Tokens', rpgItemWig:'Wig', rpgItemTeaTray:'Tea Tray',
+    rpgTeaDelivered:'Tea delivered to the bazaar!', rpgTokensDone:'Tokens returned to the taxi!', rpgPatrolEscaped:'You escaped the patrol!', rpgFreeTurbo:'Free turbo!', rpgPatrolCaught:'Caught! Try again.', rpgTeaPicked:'Tea tray picked up! Deliver it to the bazaar now.', rpgTeaFailed:'Time is up! Pick up the tea at the café again.', rpgTokensReturn:'5 tokens collected! Return them to the taxi.', rpgPatrolStart:'The patrol is chasing you! Stay free for 12 seconds.', rpgEscapedChase:'You escaped the chase!',
+    rpgRewardTea:'Reward: +150 DH and +120 XP', rpgRewardTokens:'Reward: +200 DH, +140 XP and turbo', rpgRewardPatrol:'Reward: +180 DH and +150 XP',
+    rpgKeyItems:'Mission items', rpgNotOwned:'Not owned', rpgOwned:'Owned', rpgEquipped:'Equipped',
+    rpgGearSneakers:'Street Sneakers', rpgGearSneakersDesc:'Boost speed and add a sprint dust trail.', rpgGearShades:'Stealth Shades / Cap', rpgGearShadesDesc:'Slow guard vision and alert buildup.', rpgGearTurbo:'Turbo Tune', rpgGearTurboDesc:'Boost acceleration, top speed and handling.',
+    rpgShopGear:'Gear upgrades', rpgShopCosmetics:'Cosmetics', rpgMaxed:'Maxed', rpgBuy:'Buy', rpgUpgrade:'Upgrade', rpgOwnedCount:'Owned', rpgTurboGift:'Free turbo', rpgNoCash:'Not enough cash.'
+  }
+};
+Object.keys(RPG_I18N).forEach(function(l){ if(I18N[l]) Object.assign(I18N[l],RPG_I18N[l]); });
 function t(key){ const d=I18N[lang]||I18N.dar; return (d[key]!==undefined)?d[key]:(I18N.dar[key]!==undefined?I18N.dar[key]:key); }
 nickname = t('defaultNick');
 roastLines = t('roastLines');
@@ -3365,6 +4052,7 @@ function applyLang(){
   if(typeof OW!=='undefined' && OW.gateSign && typeof three3D!=='undefined' && three3D){ try{ three3D.scene.remove(OW.gateSign); }catch(e){} OW.gateSign=null; }
   const mmc=document.getElementById('minimap'); if(mmc) mmc.setAttribute('aria-label', t('minimap'));
   if(owActive()) owRefreshDriveUI();
+  try{ rpgUpdateHUD(); rpgRender(); }catch(e){}
   // sound/pause keep icons
   CloudSave.updateSyncPill();
 }
@@ -3572,9 +4260,9 @@ function update(dt){
   if(keys['arrowup']||keys['w']||touchDir.up||gamepadState.up) iy-=1;
   if(keys['arrowdown']||keys['s']||touchDir.down||gamepadState.down) iy+=1;
   const len=Math.hypot(ix,iy)||1; ix/=len; iy/=len;
-  let speed=player.speed;
-  if((dashHeld||gamepadState.dash) && player.stamina>0){ speed*=1.8; player.stamina-=30*dt; sfx('step'); if(Math.random()<0.05) haptic('dash'); }
-  else { player.stamina=Math.min(player.maxStamina,player.stamina+20*dt*diffFactor().stamina); }
+  let speed=player.speed*rpgWalkMul();
+  if((dashHeld||gamepadState.dash) && player.stamina>0){ speed*=1.8*rpgDashMul(); player.stamina-=30*dt; sfx('step'); if(Math.random()<0.05) haptic('dash'); }
+  else { player.stamina=Math.min(player.maxStamina,player.stamina+20*dt*diffFactor().stamina*rpgStaminaRegenMul()); }
   player.vx=ix*speed; player.vy=iy*speed;
   player.x+=player.vx*dt; player.y+=player.vy*dt;
   player.x=clamp(player.x,20,W-20); player.y=clamp(player.y,40,H-20);
@@ -3605,6 +4293,7 @@ function updateHUD(){
   document.getElementById('cashCard').textContent=t('cash')+': '+cash+' DH';
   document.getElementById('powerCard').textContent=t('power')+': '+(powerup?powerup.type+' '+Math.ceil(powerup.timer):'—');
   document.getElementById('hs').textContent=highScore;
+  try{ rpgUpdateHUD(); }catch(e){}
 }
 
 function damagePlayer(reason){
@@ -3640,7 +4329,7 @@ function updateM1(dt){
         if(dist(n,player)<25){ damagePlayer(t('reflectionMsg')); n.alert=0; }
       }
       // vision cone check
-      if(!hasCap() && dist(n,player)<90){
+      if(!hasCap() && dist(n,player)<90*rpgVisionRangeMul()){
         const angToP=Math.atan2(player.y-n.y,player.x-n.x);
         const facing=n.facing||0;
         let diff=Math.abs(((angToP-facing+Math.PI)%(2*Math.PI))-Math.PI);
@@ -3660,12 +4349,14 @@ function updateM1(dt){
       }
     }
   });
+  if(npcs.some(n=>n.type==='friend'&&n.alert>0)){ rpg2DChased=true; }
+  else if(rpg2DChased){ rpg2DChased=false; rpgAddXP(45,'escape'); setDialog(t('rpgEscapedChase')+' +45 XP',2.2); }
   // items
   items.forEach(it=>{
     if(it.taken) return;
     if(dist(it,player)<30){
-      if(it.type==='passport'){ it.taken=true; mission1.passport=true; setDialog(t('m1Passport'),2); sfx('coin'); haptic('coin'); spawnParticle(it.x,it.y,'#ffd700',10); }
-      if(it.type==='coin'){ it.taken=true; cash+=5; setDialog(t('m1Coin'),1); sfx('coin'); haptic('coin'); }
+      if(it.type==='passport'){ it.taken=true; mission1.passport=true; rpg.items.passport=true; rpgSave(); setDialog(t('m1Passport'),2); sfx('coin'); haptic('coin'); spawnParticle(it.x,it.y,'#ffd700',10); }
+      if(it.type==='coin'){ it.taken=true; cash+=Math.round(5*rpgHustleMul()); rpgAddXP(10,'coin'); setDialog(t('m1Coin'),1); sfx('coin'); haptic('coin'); }
     }
   });
   // exit taxi
@@ -3706,7 +4397,7 @@ function updateM2(dt){
       if(it.type==='cash'||it.type==='gag'){
         m2ComboN++; m2ComboT=cfg.comboWindow;
         combo=m2ComboN>=cfg.combo3?3:(m2ComboN>=cfg.combo2?2:1);
-        const gain=it.val*combo; cash+=gain;
+        const gain=Math.round(it.val*combo*rpgHustleMul()); cash+=gain; rpgAddXP(10*combo,'bag');
         floatText(it.x,it.y,'+'+gain+' DH', it.type==='gag'?'#00f5ff':'#ffd700'); sfx('coin'); playRoast('pickup');
       }
       if(it.type==='flash'){ cash+=it.val; floatText(it.x,it.y,'VIP +200!','#ffd700'); sfx('power'); }
@@ -3728,10 +4419,10 @@ function updateM3(dt){
   const hiding = items.some(it=>!it.taken && (it.type==='plant'||it.type==='cart'||it.type==='pillar') && dist(it,player)<35);
   let inLight=false;
   lights.forEach(l=>{ if(dist(l,player)<l.r){ inLight=true; } });
-  if(inLight && !hasCap() && !hasCream() && !hiding){ player.shine=Math.min(100,player.shine+50*dt); }
+  if(inLight && !hasCap() && !hasCream() && !hiding){ player.shine=Math.min(100,player.shine+50*dt*rpgVisionRangeMul()); }
   else { player.shine=Math.max(0,player.shine-(hiding?60:(hasCream()?50:30))*dt); }
   if(hiding){ mission3.alert=Math.max(0,mission3.alert-15*dt); }
-  if(player.shine>=100){ player.shine=0; mission3.alert=Math.min(100,mission3.alert+30); sfx('ding'); floatText(player.x,player.y-20,t('reflection2'),'#ffd700'); }
+  if(player.shine>=100){ player.shine=0; mission3.alert=Math.min(100,mission3.alert+30*rpgStealthAlertMul()); sfx('ding'); floatText(player.x,player.y-20,t('reflection2'),'#ffd700'); }
   // guard
   const g=npcs[0];
   // guard patrols left-right
@@ -3743,7 +4434,7 @@ function updateM3(dt){
     if(it.taken) return;
     if(dist(it,player)<30 && actionPressed){
       actionPressed=false;
-      if(it.type==='comb'){ it.taken=true; setDialog(t('m3Comb'),2); sfx('power'); // distract guard
+      if(it.type==='comb'){ it.taken=true; rpg.items.wig=true; rpgSave(); setDialog(t('m3Comb'),2); sfx('power'); // distract guard
         g.vx*=-1; mission3.alert=Math.max(0,mission3.alert-40);
       }
       if(it.type==='plant'||it.type==='cart'||it.type==='pillar'){ /* hiding spot, just message */ setDialog(t('m3Hide'),1.5); }
@@ -3760,6 +4451,7 @@ function updateM3(dt){
 
 function transitionTo(m,title,text){
   state='TRANSITION';
+  try{ rpgAddXP(250,'mission'); if(owActive()&&OW.driving) rpgAddXP(20,'deliver'); }catch(e){}
   document.getElementById('transTitle').textContent=title;
   document.getElementById('transText').textContent=text;
   show('transitionScreen');
@@ -3772,6 +4464,7 @@ function transitionToVictory(){
   function validateScore(s){ return typeof s==='number' && s>=0 && s<=1000000; }
   if(!validateScore(score)) return;
   state='VICTORY';
+  try{ rpgAddXP(250,'mission'); if(owActive()&&OW.driving) rpgAddXP(20,'deliver'); }catch(e){}
   clearCheckpoint();
   if(score>highScore){ highScore=score; try { sessionStorage.setItem('opIstHigh',highScore); } catch(e){ try { localStorage.setItem('opIstHigh',highScore); } catch(e2){} } }
   const lb=saveScoreLB(score); updateLeaderboardUI();
@@ -4029,9 +4722,9 @@ function updateTutorial(dt){
   if(keys['arrowup']||keys['w']||touchDir.up||gamepadState.up) iy-=1;
   if(keys['arrowdown']||keys['s']||touchDir.down||gamepadState.down) iy+=1;
   const len=Math.hypot(ix,iy)||1; ix/=len; iy/=len;
-  let speed=player.speed;
-  if((dashHeld||gamepadState.dash) && player.stamina>0){ speed*=1.8; player.stamina-=30*dt; }
-  else { player.stamina=Math.min(player.maxStamina,player.stamina+20*dt*diffFactor().stamina); }
+  let speed=player.speed*rpgWalkMul();
+  if((dashHeld||gamepadState.dash) && player.stamina>0){ speed*=1.8*rpgDashMul(); player.stamina-=30*dt; }
+  else { player.stamina=Math.min(player.maxStamina,player.stamina+20*dt*diffFactor().stamina*rpgStaminaRegenMul()); }
   player.vx=ix*speed; player.vy=iy*speed;
   player.x+=player.vx*dt; player.y+=player.vy*dt;
   player.x=clamp(player.x,20,W-20); player.y=clamp(player.y,40,H-20);
@@ -4087,6 +4780,7 @@ if('serviceWorker' in navigator && (location.protocol==='https:' || location.hos
 }
 
 // show menu initially
+try{ rpgBindUI(); }catch(e){}
 CloudSave.load().then(data=>{
   if(data){
     nickname=data.nickname||nickname;
@@ -4095,11 +4789,12 @@ CloudSave.load().then(data=>{
     if(Array.isArray(data.leaderboard)){ try { sessionStorage.setItem('opIstLB',JSON.stringify(data.leaderboard)); } catch(e){} }
   }
   if(data){ if(data.quality && typeof owSetQualityPref==='function') owSetQualityPref(data.quality); if(data.lastDailyDate && !dailyDate) dailyDate=data.lastDailyDate; if(typeof data.musicOn==='boolean') musicOn=data.musicOn; }
+  try{ rpgLoadFromCloud(data||CloudSave.get()); }catch(e){}
   applyLang(); if(typeof refreshMusicBtn==='function') refreshMusicBtn();
   updateLeaderboardUI(); updateNicknameUI(); CloudSave.updateSyncPill(); updateCheckpointBtn(); if(typeof syncPauseUI==='function') syncPauseUI();
   const hsEl=document.getElementById('hs'); if(hsEl) hsEl.textContent=highScore;
   show('menuScreen');
-}).catch(()=>{ updateLeaderboardUI(); CloudSave.updateSyncPill(); show('menuScreen'); });
+}).catch(()=>{ try{ rpgLoadFromCloud(CloudSave.get()); applyLang(); }catch(e){} updateLeaderboardUI(); CloudSave.updateSyncPill(); show('menuScreen'); });
 function updateNicknameUI(){ const i1=document.getElementById('nickInput'); if(i1) i1.value=nickname; const i2=document.getElementById('nickInputV'); if(i2) i2.value=nickname; }
 // Check once for optional recorded roast clips in audio/roast_<id>.mp3 (missing files fall back to speech synthesis)
 probeRoastClips(); if(typeof refreshMusicBtn==='function') refreshMusicBtn();
@@ -4136,7 +4831,20 @@ window.__owTest={
   roastRoute:function(){ return _roastRoute; },
   rigSample:function(dt,st){ const r=three3D&&three3D.playerRig; if(!r) return null; r.update(dt||1/60, st||{}); return { move:+(r.moveBlend||0).toFixed(3), dash:+(r.dashBlend||0).toFixed(3) }; },
   voiceEnabled:function(){ return !muted && !document.hidden; },
-  tutorialInfo:function(){ return {state:state, step:tutorialStep, completed:tutorialCompleted, t:(OW.tutorial?{step:OW.tutorial.step, x:OW.tutorial.target.x, z:OW.tutorial.target.z, taken:!!OW.tutorial.taken}:null)}; }
+  tutorialInfo:function(){ return {state:state, step:tutorialStep, completed:tutorialCompleted, t:(OW.tutorial?{step:OW.tutorial.step, x:OW.tutorial.target.x, z:OW.tutorial.target.z, taken:!!OW.tutorial.taken}:null)}; },
+  rpg:function(){ return {level:rpg.level, xp:rpg.xp, need:rpgXpNeeded(rpg.level), points:rpg.skillPoints, stats:Object.assign({},rpg.stats), gear:Object.assign({},rpg.gear), equipped:Object.assign({},rpg.equipped), quests:JSON.parse(JSON.stringify(rpg.quests)), tracked:rpg.tracked, wallet:rpgWallet(), turbo:rpgTurboActive(), drawer:!!rpgDrawerOpen, state:state, walkMul:+rpgWalkMul().toFixed(3), dashMul:+rpgDashMul().toFixed(3), stealthMul:+rpgStealthAlertMul().toFixed(3), hustleMul:+rpgHustleMul().toFixed(3), vehicleMul:+rpgVehicleMul().toFixed(3), ui:{badge:(document.getElementById('rpgLvBadge')||{}).textContent||'', xpWidth:(document.getElementById('rpgXpFill')||{}).style?document.getElementById('rpgXpFill').style.width:''} }; },
+  addXP:function(n){ return rpgAddXP(n,'test'); },
+  addCash:function(n){ const cur=rpgWallet(); CloudSave.set({cash:cur+Math.max(0,Math.round(Number(n)||0))}); rpgUpdateHUD(); if(rpgDrawerOpen) rpgRender(); return rpgWallet(); },
+  spendPoint:function(stat){ return rpgSpendPoint(stat); },
+  openDrawer:function(tab){ rpgOpenDrawer(tab); return rpgDrawerOpen; },
+  closeDrawer:function(){ rpgCloseDrawer(); return rpgDrawerOpen; },
+  questTalk:function(key){ return rpgTalkToGiver(key); },
+  questAccept:function(id){ return rpgAcceptQuest(id); },
+  questComplete:function(id){ return rpgCompleteQuest(id); },
+  track:function(id){ return rpgTrackQuest(id); },
+  buyGear:function(key){ return rpgBuyGear(key); },
+  buyCosmetic:function(kind){ return rpgBuyCosmetic(kind); },
+  teleport:function(x,z){ if(owActive()&&OW.ready){ owSetPlayer(x,z,OW.face); } else { player.x=x; player.y=z; } return {x:owActive()?Math.round(OW.px):Math.round(player.x), z:owActive()?Math.round(OW.pz):Math.round(player.y)}; }
 };
 </script>
 </body>

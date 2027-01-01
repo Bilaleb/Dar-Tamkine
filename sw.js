@@ -1,4 +1,4 @@
-const CACHE='opist-v9';
+const CACHE='opist-v10';
 const ASSETS=['/','/index.html','/og.png','/manifest.webmanifest','/audio/roast_alert_spotted.mp3','/audio/roast_caught.mp3','/audio/roast_dash_escape.mp3','/audio/roast_pickup.mp3','/audio/roast_victory.mp3'];
 self.addEventListener('install',e=>{ self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).catch(()=>{})); });
 self.addEventListener('activate',e=>{ e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())); });
