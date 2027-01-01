@@ -64,41 +64,52 @@
   .touch { padding: max(12px, env(safe-area-inset-bottom)) 12px; }
   :focus-visible { outline:3px solid var(--cyan); outline-offset:2px; }
   @media (max-width:400px){ .hud{gap:4px;} .hud-left,.hud-right{gap:4px;} .hud .card{font-size:10px;padding:3px 6px;max-width:46%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .hud .card .bar{width:60px;} }
-  @media (max-height:500px){ .dialog{bottom:130px;} .hud{top:4px;gap:4px;} .touch{bottom:4px;padding:0 8px;} .dpad{width:108px;height:108px;} }
+  @media (max-height:520px){ .dialog{bottom:130px;} .hud{top:4px;gap:4px;} .touch{bottom:4px;padding:0 8px;} .dpad{width:108px;height:108px;} }
   .minimap-wrap { position:absolute; top:82px; right:8px; width:118px; height:118px; border-radius:14px; overflow:hidden; border:1px solid rgba(255,255,255,0.18); background:rgba(10,14,28,0.62); box-shadow:0 4px 18px rgba(0,0,0,0.35); pointer-events:none; display:none; z-index:6; }
   .minimap-wrap.on { display:block; }
   #minimap { width:100%; height:100%; display:block; border-radius:0; box-shadow:none; background:transparent; max-width:none; max-height:none; }
   @media (min-width:700px){ .minimap-wrap { width:156px; height:156px; } }
-  @media (max-height:500px){ .minimap-wrap { top:42px; right:6px; width:96px; height:96px; } }
+  @media (max-height:520px){ .minimap-wrap { top:42px; right:6px; width:96px; height:96px; } }
   #promptBox { position:absolute; left:50%; transform:translateX(-50%); bottom:164px; background:rgba(12,18,34,0.85); border:1px solid rgba(255,215,0,0.55); color:#ffe9a8; padding:8px 14px; border-radius:999px; font-size:13px; font-weight:bold; pointer-events:none; z-index:7; white-space:nowrap; max-width:88vw; overflow:hidden; text-overflow:ellipsis; text-align:center; }
   .act.honk { background:linear-gradient(135deg,#ffd700,#ff8c00); color:#001; }
   @media (max-width:400px){ .actions { gap:6px; } .act { width:56px; height:56px; font-size:11px; } }
-  @media (max-height:500px){ #promptBox { bottom:96px; font-size:12px; padding:6px 10px; } .minimap-wrap { top:54px; } }
+  @media (max-height:520px){ #promptBox { bottom:96px; font-size:12px; padding:6px 10px; } .minimap-wrap { top:54px; } }
   #c3d.fullbleed { position:absolute !important; inset:0; width:100vw !important; height:100dvh !important; max-width:none !important; max-height:none !important; border-radius:0 !important; box-shadow:none !important; z-index:1; }
   .hud { z-index:14; } .minimap-wrap { z-index:12; } #promptBox { z-index:13; } .touch { z-index:15; } .dialog { z-index:16; } #skipTutorialBtn { z-index:22 !important; } .overlay { z-index:30; }
   .pause-panel .qrow { display:flex; gap:8px; justify-content:center; margin:6px 0 10px; }
   .pause-panel .qbtn.on { outline:3px solid var(--gold); }
   .fps-badge { font-size:11px; opacity:0.85; margin:4px 0 10px; }
-  /* Landscape phones: the 3D canvas fills the viewport behind translucent floating touch controls */
-  @media (orientation: landscape) and (max-height: 500px) {
-    .hud { top: max(4px, env(safe-area-inset-top)); left: max(6px, env(safe-area-inset-left)); right: max(6px, env(safe-area-inset-right)); gap:4px; }
-    .hud-left, .hud-right { gap:4px; }
-    .hud .card { font-size:10px; padding:2px 6px; }
+  /* Landscape phones: full-viewport world behind fixed safe-area floating controls */
+  @media (orientation: landscape) and (max-height: 520px) {
+    html, body { height:100dvh; max-height:100dvh; overflow:hidden; }
+    #wrap { width:100vw; height:100dvh; max-height:100dvh; overflow:hidden; }
+    #c, #c3d { position:absolute !important; inset:0 !important; width:100vw !important; height:100dvh !important; max-width:none !important; max-height:none !important; border-radius:0 !important; box-shadow:none !important; z-index:1; }
+    #c { display:block; }
+    .hud { top: max(6px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right)); gap:4px; flex-wrap:nowrap; align-items:center; max-height:44px; }
+    .hud-left, .hud-right { gap:4px; flex-wrap:nowrap; align-items:center; }
+    .hud-left { flex:1 1 auto; min-width:0; overflow:hidden; }
+    .hud-right { flex:0 0 auto; }
+    .hud .card { font-size:10px; padding:2px 6px; max-height:24px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; flex:0 1 auto; }
     .hud .card .bar { width:52px; }
     #shineCard { display:none; }
     .hud .btn { padding:4px 8px; }
-    .minimap-wrap { top: max(54px, calc(env(safe-area-inset-top) + 50px)); right: max(6px, env(safe-area-inset-right)); width:88px; height:88px; border-radius:10px; opacity:0.92; }
-    .touch { bottom: max(6px, env(safe-area-inset-bottom)); padding: 0 max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left)); }
-    .dpad { width:132px; height:132px; opacity:0.78; }
-    .dpad button { width:44px; height:44px; font-size:17px; background:rgba(10,16,32,0.42); border:1px solid rgba(255,255,255,0.22); }
+    .hud .rpg-btn { padding:0 5px; gap:3px; flex:0 0 auto; }
+    .rpg-xp { width:26px; }
+    .minimap-wrap { top: max(56px, calc(env(safe-area-inset-top) + 50px)); right: max(8px, env(safe-area-inset-right)); width:88px; height:88px; border-radius:10px; opacity:0.92; }
+    html[dir="rtl"] .minimap-wrap { left: max(8px, env(safe-area-inset-left)); right:auto; }
+    .touch { position:fixed; left:0; right:0; bottom:0; height:0; padding:0; pointer-events:none; }
+    .dpad { position:fixed; left:max(12px, env(safe-area-inset-left)); bottom:max(12px, env(safe-area-inset-bottom)); width:132px; height:132px; opacity:0.86; pointer-events:auto; z-index:15; }
+    .dpad button { width:44px; height:44px; font-size:17px; background:rgba(10,16,32,0.48); border:1px solid rgba(255,255,255,0.24); backdrop-filter:blur(5px); }
     .dpad .up{top:0;left:44px;} .dpad .down{bottom:0;left:44px;} .dpad .left{top:44px;left:0;} .dpad .right{top:44px;right:0;}
-    .act { width:56px; height:56px; opacity:0.82; }
+    .actions { position:fixed; right:max(12px, env(safe-area-inset-right)); bottom:max(12px, env(safe-area-inset-bottom)); gap:8px; align-items:flex-end; pointer-events:auto; z-index:15; }
+    .act { width:56px; height:56px; opacity:0.88; backdrop-filter:blur(5px); }
     .act.dash { background:linear-gradient(135deg, rgba(255,140,0,0.72), rgba(255,77,109,0.68)); }
     .act.action { background:linear-gradient(135deg, rgba(0,245,255,0.72), rgba(0,102,255,0.68)); }
     .act.honk { background:linear-gradient(135deg, rgba(255,215,0,0.74), rgba(255,140,0,0.7)); }
-    .dialog { bottom: max(190px, calc(env(safe-area-inset-bottom) + 184px)); font-size:12px; padding:6px 10px; max-width:76vw; }
-    #promptBox { bottom: max(148px, calc(env(safe-area-inset-bottom) + 142px)); font-size:11px; padding:4px 10px; }
+    .dialog { bottom: max(186px, calc(env(safe-area-inset-bottom) + 180px)); font-size:12px; padding:6px 10px; max-width:76vw; max-height:80dvh; overflow-y:auto; }
+    #promptBox { bottom: max(146px, calc(env(safe-area-inset-bottom) + 140px)); font-size:11px; padding:4px 10px; max-height:80dvh; overflow:hidden; }
     #skipTutorialBtn { top: 56px !important; left: 50% !important; }
+    .overlay .panel, .pause-panel { max-height:80dvh; overflow-y:auto; }
   }
   /* ---------- Lite RPG: HUD badge, quest dialog, level-up banner, profile drawer ---------- */
   .hud .rpg-btn { width:auto; min-width:44px; padding:0 5px; gap:4px; font-size:10px; line-height:1; color:#fff; background:var(--glass); border:1px solid rgba(255,255,255,0.16); backdrop-filter:blur(8px); }
@@ -163,10 +174,11 @@
   @media (max-width:520px) and (min-height:501px) { .minimap-wrap { top:106px; } #skipTutorialBtn { top:104px !important; } }
   @media (max-width:400px) { .hud .rpg-btn { padding:0 4px; gap:3px; } .rpg-xp { width:32px; } .rpg-panel { width:96vw; max-width:96vw; } }
   @media (max-width:430px) { .hud .card { font-size:9px; padding:3px 5px; } .hud .card .bar { width:38px !important; } .hud-left { align-items:center; flex-wrap:nowrap; min-width:0; } .hud .rpg-btn { padding:0 3px; gap:2px; flex:0 0 auto; } .rpg-xp { width:22px; } }
-  @media (orientation: landscape) and (max-height:500px) {
-    .level-up-banner { margin-top:4px; }
+  @media (orientation: landscape) and (max-height:520px) {
+    .level-up-banner { margin-top:4px; max-width:calc(100vw - 150px); }
     #rpgDrawer { padding:4px; }
-    .rpg-panel { width:min(90vw,760px); max-height:94vh; }
+    .rpg-panel { width:min(90vw,760px); max-height:80dvh; overflow-y:auto; }
+    .rpg-body { overflow-y:auto; }
     .rpg-head { padding:4px 8px; }
     .rpg-title { font-size:16px; }
     .rpg-tabs { padding:3px 6px; }
@@ -1020,6 +1032,13 @@ const ctx=canvas.getContext('2d');
 let W=canvas.width, H=canvas.height;
 function sizeCanvas(){
   try {
+    if(owLandscapePhone()){
+      canvas.style.maxHeight='none'; canvas.style.maxWidth='none';
+      canvas.style.width='100vw'; canvas.style.height='100dvh';
+      if(three3D) resize3D();
+      return;
+    }
+    canvas.style.width=''; canvas.style.height='';
     const vpH = (window.visualViewport && window.visualViewport.height) ? window.visualViewport.height : window.innerHeight;
     const vpW = (window.visualViewport && window.visualViewport.width) ? window.visualViewport.width : window.innerWidth;
     const hud=document.querySelector('.hud');
@@ -1038,6 +1057,7 @@ function sizeCanvas(){
 }
 window.addEventListener('resize', sizeCanvas);
 window.addEventListener('orientationchange', ()=>setTimeout(sizeCanvas,50));
+if(window.visualViewport) window.visualViewport.addEventListener('resize', sizeCanvas);
 setTimeout(sizeCanvas, 0);
 
 // ---------- 3D open-world engine (Three.js) ----------
@@ -2158,7 +2178,7 @@ const OW = {
   coinBase:[], gateBeam:null, gateSign:null, roastLog:[], dailyMod:null,
   perf:{tier:2, auto:true, acc:0, frames:0, avg:60, lowT:0, highT:0, cool:0, warm:2}
 };
-function owLandscapePhone(){ try{ return window.matchMedia('(orientation: landscape) and (max-height: 500px)').matches; }catch(e){ return false; } }
+function owLandscapePhone(){ try{ return window.matchMedia('(orientation: landscape) and (max-height: 520px)').matches; }catch(e){ return false; } }
 function owActive(){ return !!three3D; }
 function groundAt(x,z){
   if(z < -OWW.HALF){
@@ -2505,7 +2525,7 @@ function resize3D(){
   const maxW=canvas.style.maxWidth?parseInt(canvas.style.maxWidth):800;
   // landscape phones: the 3D canvas fills the whole viewport behind the floating touch controls
   if(owLandscapePhone()){
-    const vw=Math.round(window.innerWidth||844), vh=Math.round(window.innerHeight||390);
+    const vw=Math.round(window.innerWidth||844), vh=Math.round((window.visualViewport&&window.visualViewport.height)||window.innerHeight||390);
     const el=three3D.r.domElement;
     if(el){ el.classList.add('fullbleed'); el.style.width=''; el.style.height=''; }
     three3D.r.setSize(vw,vh,false);

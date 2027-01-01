@@ -61,7 +61,7 @@ await step('Roast MP3 files exist, match site copies, and are precached', () => 
   const ids = ['alert_spotted', 'caught', 'dash_escape', 'pickup', 'victory'];
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   if (fs.readFileSync(path.join(ROOT, 'site', 'sw.js'), 'utf8') !== sw) throw new Error('site/sw.js is not synced');
-  if (!/const CACHE='opist-v10'/.test(sw)) throw new Error('service worker cache version was not bumped');
+  if (!/const CACHE='opist-v11'/.test(sw)) throw new Error('service worker cache version was not bumped');
   for (const id of ids) {
     const rel = 'audio/roast_' + id + '.mp3';
     const file = fs.readFileSync(path.join(ROOT, rel));
@@ -928,30 +928,75 @@ await step('Layout 360x640 / 390x844 / 844x390: buttons clear of HUD, minimap, d
   return true;
 });
 
-await step('Landscape phone (844x390): canvas fills viewport behind floating controls, targets >= 44px', async () => {
+await step('Landscape mobile 844x390 / 640x360 / 780x360: full 100dvh, single-row HUD, fixed controls, every button inside viewport', async () => {
   const land = await newGamePage(browser, url, { viewport: { width: 844, height: 390 } });
-  const res = await land.page.evaluate(() => {
-    const T = window.__owTest; T.difficulty('normal'); T.daily(false); T.setup(2);
-    const c = document.getElementById('c3d').getBoundingClientRect();
-    const mm = document.getElementById('minimapWrap').getBoundingClientRect();
-    const btns = [...document.querySelectorAll('.dpad button, .act')].filter((b) => !b.classList.contains('hidden')).map((b) => { const r = b.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; });
-    const touch = document.getElementById('touchControls').getBoundingClientRect();
-    const hud = document.querySelector('.hud').getBoundingClientRect();
-    const fs = document.getElementById('fsBtn');
-    return { vw: window.innerWidth, vh: window.innerHeight, canvas: { x: Math.round(c.left), y: Math.round(c.top), w: Math.round(c.width), h: Math.round(c.height) },
-      cls: document.getElementById('c3d').className, minimap: { r: Math.round(mm.right), t: Math.round(mm.top), b: Math.round(mm.bottom) }, btns, touch: { top: Math.round(touch.top), bottom: Math.round(touch.bottom) }, hud: { top: Math.round(hud.top), bottom: Math.round(hud.bottom) },
-      fsHidden: fs.classList.contains('hidden'), info: T.owinfo() };
-  });
-  assert(res.canvas.w >= res.vw - 1 && res.canvas.h >= res.vh - 1, 'landscape canvas does not fill viewport: ' + JSON.stringify(res.canvas) + ' vs ' + res.vw + 'x' + res.vh, failures);
-  assert(res.canvas.x === 0 && res.canvas.y === 0, 'canvas not anchored at 0,0', failures);
-  assert(res.info.pixelRatio <= 2, 'pixel ratio too high', failures);
-  assert(res.btns.length >= 6 && res.btns.every((b) => b.w >= 44 && b.h >= 44), 'touch targets under 44px: ' + JSON.stringify(res.btns), failures);
-  assert(res.minimap.r <= res.vw && res.minimap.b <= res.vh && res.minimap.t >= 0, 'minimap outside viewport', failures);
-  assert(res.touch.bottom <= res.vh && res.touch.top > res.hud.bottom, 'controls overlap the HUD', failures);
-  assert(res.fsHidden === false, 'fullscreen button should be available in supported Chromium', failures);
+  for (const vp of [{ width: 844, height: 390 }, { width: 640, height: 360 }, { width: 780, height: 360 }]) {
+    await land.page.setViewportSize(vp);
+    await land.page.waitForTimeout(150);
+    const res = await land.page.evaluate(() => {
+      const T = window.__owTest; const vw = innerWidth, vh = innerHeight;
+      const rect = (el) => { const r = el.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
+      const ov = (a, b) => !(a.r <= b.l || a.l >= b.r || a.b <= b.t || a.t >= b.b);
+      const q = (s) => [...document.querySelectorAll(s)].filter((e) => e.offsetParent !== null);
+      T.difficulty('normal'); T.daily(false); T.setup(0);
+      document.getElementById('honkBtn').classList.remove('hidden');
+      const db = document.getElementById('dialogBox'); db.textContent = 'هرب من الحومة وا القرع! ابحث عن الباسبور، ومن بعد روح للطاكسي.'; db.classList.remove('hidden');
+      const pb = document.getElementById('promptBox'); pb.textContent = 'E · اركب — طاكسي'; pb.classList.remove('hidden');
+      const els = {}; for (const [k, sel] of Object.entries({ hud: '.hud', hudLeft: '.hud-left', hudRight: '.hud-right', minimap: '#minimapWrap', canvas: '#c3d', wrap: '#wrap', dpad: '.dpad', actions: '.actions', dialog: '#dialogBox', prompt: '#promptBox' })) els[k] = rect(document.querySelector(sel));
+      const btns = q('button').map((b) => ({ id: b.id || b.dataset.dir || b.className, ...rect(b) }));
+      const touchBtns = q('.dpad button, .act').map((b) => ({ id: b.id || b.dataset.dir, ...rect(b) }));
+      const dpadCS = getComputedStyle(document.querySelector('.dpad')), actCS = getComputedStyle(document.querySelector('.actions'));
+      const outside = btns.filter((b) => b.l < -0.5 || b.t < -0.5 || b.r > vw + 0.5 || b.b > vh + 0.5).map((b) => b.id + ':' + Math.round(b.l) + ',' + Math.round(b.t) + ',' + Math.round(b.r) + ',' + Math.round(b.b));
+      const small = btns.filter((b) => b.w < 43.5 || b.h < 43.5).map((b) => b.id + ' ' + Math.round(b.w) + 'x' + Math.round(b.h));
+      const overlaps = [];
+      if (ov(els.hud, els.minimap)) overlaps.push('hud-minimap');
+      for (const b of touchBtns) { if (ov(b, els.hud)) overlaps.push('btn-' + b.id + '-hud'); if (ov(b, els.minimap)) overlaps.push('btn-' + b.id + '-minimap'); if (ov(b, els.prompt)) overlaps.push('btn-' + b.id + '-prompt'); if (ov(b, els.dialog)) overlaps.push('btn-' + b.id + '-dialog'); }
+      if (ov(els.dialog, els.prompt)) overlaps.push('dialog-prompt');
+      const statusCenter = (els.hudLeft.l + els.hudLeft.r) / 2, mmCenter = (els.minimap.l + els.minimap.r) / 2;
+      const normal = { btns: btns.length, outside, small, overlaps, htmlOverflow: getComputedStyle(document.documentElement).overflow, bodyOverflow: getComputedStyle(document.body).overflow,
+        dpadPos: dpadCS.position, actionsPos: actCS.position, dpadGapLeft: els.dpad.l, dpadGapBottom: vh - els.dpad.b, actionsGapRight: vw - els.actions.r, actionsGapBottom: vh - els.actions.b,
+        dialogAboveControls: els.dialog.b <= els.dpad.t + 0.5 && els.dialog.b <= els.actions.t + 0.5, promptAboveControls: els.prompt.b <= els.dpad.t + 0.5 && els.prompt.b <= els.actions.t + 0.5,
+        dialogInside: els.dialog.l >= 0 && els.dialog.t >= 0 && els.dialog.r <= vw && els.dialog.b <= vh, promptInside: els.prompt.l >= 0 && els.prompt.t >= 0 && els.prompt.r <= vw && els.prompt.b <= vh,
+        minimapOpposite: (mmCenter < vw / 2) !== (statusCenter < vw / 2), fsHidden: document.getElementById('fsBtn').classList.contains('hidden'), info: T.owinfo() };
+      // Quest dialog with Accept/Later buttons must fit above the floating controls
+      T.setup(1); T.resetInput(); T.questTalk('cafe');
+      const qd = rect(document.getElementById('dialogBox')); const qbtns = q('#questAcceptBtn, #questLaterBtn').map((b) => ({ id: b.id, ...rect(b) }));
+      const qdlgOutside = qbtns.filter((b) => b.l < -0.5 || b.t < -0.5 || b.r > vw + 0.5 || b.b > vh + 0.5 || b.w < 43.5 || b.h < 43.5).map((b) => b.id);
+      const qdlgOverlap = touchBtns.some((b) => ov(b, qd));
+      const later = document.getElementById('questLaterBtn'); if (later) later.click();
+      // Pause menu centered/scrollable with all buttons inside the viewport
+      T.setup(2); T.resetInput(); document.getElementById('pauseBtn').click();
+      const pm = document.getElementById('pauseMenu'); const pmp = pm.querySelector('.pause-panel'); const pmR = rect(pmp);
+      const pmBtns = q('#pauseMenu button').map((b) => ({ id: b.id, ...rect(b) }));
+      const pause = { visible: !pm.classList.contains('hidden'), panelInside: pmR.l >= 0 && pmR.t >= 0 && pmR.r <= vw && pmR.b <= vh, panelH: pmR.h, maxH: vh * 0.8, overflow: getComputedStyle(pmp).overflowY,
+        outside: pmBtns.filter((b) => b.l < -0.5 || b.t < -0.5 || b.r > vw + 0.5 || b.b > vh + 0.5).map((b) => b.id), small: pmBtns.filter((b) => b.w < 43.5 || b.h < 43.5).map((b) => b.id), btns: pmBtns.length };
+      document.getElementById('resumeBtn').click();
+      // RPG drawer: panel max 80dvh with scrollable body; header/tab buttons visible inside viewport
+      T.openDrawer('bag');
+      const dr = document.getElementById('rpgDrawer'), panel = dr.querySelector('.rpg-panel'), body = document.getElementById('rpgBody');
+      const drR = rect(panel); const drBtns = q('#rpgDrawer .rpg-head button, #rpgDrawer .rpg-tab').map((b) => ({ id: b.id, ...rect(b) }));
+      const drawer = { visible: !dr.classList.contains('hidden'), panelInside: drR.l >= 0 && drR.t >= 0 && drR.r <= vw && drR.b <= vh, panelH: drR.h, maxH: vh * 0.8, panelOverflow: getComputedStyle(panel).overflowY, bodyOverflow: getComputedStyle(body).overflowY,
+        bodyScrollable: body.scrollHeight > body.clientHeight, tabs: drBtns.length, outside: drBtns.filter((b) => b.l < -0.5 || b.t < -0.5 || b.r > vw + 0.5 || b.b > vh + 0.5).map((b) => b.id), small: drBtns.filter((b) => b.w < 43.5 || b.h < 43.5).map((b) => b.id) };
+      T.openDrawer('quests'); const questCards = document.querySelectorAll('#rpgQuestsBody .rpg-qcard').length; T.closeDrawer();
+      return { vw, vh, coarse: matchMedia('(pointer: coarse)').matches, landscape: matchMedia('(orientation: landscape) and (max-height: 520px)').matches, wrapH: getComputedStyle(document.getElementById('wrap')).height, ells: els, normal, quest: { rect: qd, inside: qd.l >= 0 && qd.t >= 0 && qd.r <= vw && qd.b <= vh, outside: qdlgOutside, overlap: qdlgOverlap, btns: qbtns.length, above: qd.b <= els.dpad.t + 0.5 && qd.b <= els.actions.t + 0.5 }, pause, drawer, questCards, stateAfter: T.rpg().state };
+    });
+    const tag = vp.width + 'x' + vp.height;
+    assert(res.landscape === true && res.coarse === true, tag + ' landscape/touch media query mismatch: ' + res.landscape + '/' + res.coarse, failures);
+    assert(res.ells.canvas.l === 0 && res.ells.canvas.t === 0 && res.ells.canvas.w >= res.vw - 1 && res.ells.canvas.h >= res.vh - 1, tag + ' canvas not full viewport: ' + JSON.stringify(res.ells.canvas), failures);
+    assert(res.ells.wrap.h >= res.vh - 1 && res.normal.htmlOverflow === 'hidden' && res.normal.bodyOverflow === 'hidden', tag + ' viewport/wrap not locked to 100dvh: ' + JSON.stringify([res.ells.wrap.h, res.normal.htmlOverflow, res.normal.bodyOverflow]), failures);
+    assert(res.normal.info.pixelRatio <= 2 && res.normal.fsHidden === false, tag + ' pixel ratio/fullscreen button wrong', failures);
+    assert(res.ells.hud.h <= 44.5 && res.ells.hud.b <= 52 && Math.abs((res.ells.hudLeft.t + res.ells.hudLeft.b) / 2 - (res.ells.hudRight.t + res.ells.hudRight.b) / 2) <= 2, tag + ' HUD is not a single compact row: ' + JSON.stringify([res.ells.hud, res.ells.hudLeft, res.ells.hudRight]), failures);
+    assert(res.ells.minimap.l >= 0 && res.ells.minimap.t >= res.ells.hud.b + 2 && res.ells.minimap.r <= res.vw && res.ells.minimap.b <= res.vh && res.normal.minimapOpposite === true, tag + ' minimap placement wrong: ' + JSON.stringify([res.ells.hud, res.ells.minimap, res.normal.minimapOpposite]), failures);
+    assert(res.normal.dpadPos === 'fixed' && res.normal.actionsPos === 'fixed' && res.normal.dpadGapLeft >= 10 && res.normal.dpadGapLeft <= 14 && res.normal.dpadGapBottom >= 10 && res.normal.dpadGapBottom <= 14 && res.normal.actionsGapRight >= 10 && res.normal.actionsGapRight <= 14 && res.normal.actionsGapBottom >= 10 && res.normal.actionsGapBottom <= 14, tag + ' touch controls not fixed in safe-area: ' + JSON.stringify([res.normal.dpadPos, res.normal.actionsPos, res.normal.dpadGapLeft, res.normal.dpadGapBottom, res.normal.actionsGapRight, res.normal.actionsGapBottom]), failures);
+    assert(res.normal.btns >= 10 && res.normal.outside.length === 0 && res.normal.small.length === 0, tag + ' buttons outside viewport or under 44px: ' + JSON.stringify([res.normal.btns, res.normal.outside, res.normal.small]), failures);
+    assert(res.normal.overlaps.length === 0 && res.normal.dialogInside && res.normal.promptInside && res.normal.dialogAboveControls && res.normal.promptAboveControls, tag + ' HUD/dialog/prompt overlap controls: ' + JSON.stringify([res.normal.overlaps, res.normal.dialogInside, res.normal.promptInside, res.normal.dialogAboveControls, res.normal.promptAboveControls, res.ells.dialog, res.ells.prompt, res.ells.dpad]), failures);
+    assert(res.quest.inside && res.quest.outside.length === 0 && res.quest.btns === 2 && !res.quest.overlap && res.quest.above, tag + ' quest dialog clipped/overlapping: ' + JSON.stringify(res.quest), failures);
+    assert(res.pause.visible && res.pause.panelInside && res.pause.panelH <= res.pause.maxH + 1 && res.pause.overflow === 'auto' && res.pause.outside.length === 0 && res.pause.small.length === 0, tag + ' pause menu layout wrong: ' + JSON.stringify(res.pause), failures);
+    assert(res.drawer.visible && res.drawer.panelInside && res.drawer.panelH <= res.drawer.maxH + 1 && res.drawer.panelOverflow === 'auto' && res.drawer.bodyOverflow === 'auto' && res.drawer.bodyScrollable && res.drawer.tabs === 4 && res.drawer.outside.length === 0 && res.drawer.small.length === 0 && res.questCards === 4 && res.stateAfter === 'MISSION_2', tag + ' RPG drawer layout wrong: ' + JSON.stringify([res.drawer, res.questCards, res.stateAfter]), failures);
+  }
   for (const e of land.errors) failures.push('landscape page error: ' + e);
   await land.ctx.close();
-  return true;
+  return failures.length === 0;
 });
 
 await browser.close();
