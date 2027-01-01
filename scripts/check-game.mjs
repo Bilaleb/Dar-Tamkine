@@ -57,6 +57,22 @@ await step('site/index.html is byte-for-byte synced with index.html', () => {
   return true;
 });
 
+await step('Roast MP3 files exist, match site copies, and are precached', () => {
+  const ids = ['alert_spotted', 'caught', 'dash_escape', 'pickup', 'victory'];
+  const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  if (fs.readFileSync(path.join(ROOT, 'site', 'sw.js'), 'utf8') !== sw) throw new Error('site/sw.js is not synced');
+  if (!/const CACHE='opist-v9'/.test(sw)) throw new Error('service worker cache version was not bumped');
+  for (const id of ids) {
+    const rel = 'audio/roast_' + id + '.mp3';
+    const file = fs.readFileSync(path.join(ROOT, rel));
+    const siteFile = fs.readFileSync(path.join(ROOT, 'site', rel));
+    if (file.length < 5000 || file[0] !== 0x49 || file[1] !== 0x44 || file[2] !== 0x33) throw new Error(rel + ' is not a valid non-empty MP3');
+    if (!file.equals(siteFile)) throw new Error('site/' + rel + ' is not synced');
+    if (!sw.includes('/' + rel)) throw new Error('service worker does not precache /' + rel);
+  }
+  return true;
+});
+
 await step('MISSION_CONFIG parity: 3D + 2D use the shared config (no old 75s)', () => {
   if (!/const MISSION_CONFIG=\{/.test(html)) throw new Error('MISSION_CONFIG missing');
   if (!/MISSION_CONFIG\.m2\.time/.test(html)) throw new Error('M2 timer not from config');
@@ -383,32 +399,57 @@ await step('Daily Run: date seed drives coin placement + M2 spawns deterministic
   return true;
 });
 
-await step('Roast voice lines: speech synthesis + tone fallback, throttled, muted/hidden gated', async () => {
+await step('Roast clips play and duck music; throttle, mute, and speech fallback work', async () => {
+  await page.waitForFunction(() => Object.values(window.__owTest.probeRoast()).every((s) => s === 'ok'), null, { timeout: 10000 });
+  await page.touchscreen.tap(6, 300);
   const res = await page.evaluate(async () => {
     const T = window.__owTest;
     const realNow = Date.now; let shift = 0; Date.now = () => realNow() + shift;
-    T.setMuted(false);
     const out = {};
-    for (const id of ['alert_spotted', 'caught', 'dash_escape', 'pickup', 'victory']) {
-      shift += 1500;
-      const before = window.__spoken.length;
-      const r = T.roast(id);
-      out[id] = { r, spoken: window.__spoken.length - before, line: window.__spoken[window.__spoken.length - 1] };
-    }
-    shift += 1500; const first = T.roast('pickup'); const second = T.roast('pickup'); // second must be throttled
-    T.setMuted(true); shift += 1500; const mutedR = T.roast('caught');
-    T.setMuted(false); shift += 1500;
-    const log = T.owinfo().roastIds;
-    Date.now = realNow;
-    return { out, first, second, mutedR, log };
+    try {
+      T.setMuted(false); T.setMusic(true);
+      for (const id of ['alert_spotted', 'caught', 'dash_escape', 'pickup', 'victory']) {
+        shift += 2000;
+        const before = window.__spoken.length;
+        const base = T.owinfo().music.target;
+        const r = T.roast(id);
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        out[id] = { r, spoken: window.__spoken.length - before, audio: T.roastAudio(), music: T.owinfo().music, base, route: T.roastRoute() };
+      }
+      shift += 2000; const first = T.roast('pickup'); const second = T.roast('pickup');
+      shift += 2000; T.roast('caught');
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      const playingBeforeMute = T.roastAudio().playing;
+      T.setMuted(true); const pausedByMute = !T.roastAudio().playing;
+      shift += 2000; const mutedR = T.roast('caught');
+      T.setMuted(false);
+      return { out, first, second, mutedR, playingBeforeMute, pausedByMute, log: T.owinfo().roastIds };
+    } finally { Date.now = realNow; T.setMuted(false); }
   });
   for (const id of ['alert_spotted', 'caught', 'dash_escape', 'pickup', 'victory']) {
-    assert(res.out[id].r === 'speech' || res.out[id].r === 'tone', 'playRoast(' + id + ') returned ' + res.out[id].r, failures);
-    assert(res.out[id].spoken === 1, 'playRoast(' + id + ') did not speak', failures);
+    const clip = res.out[id];
+    assert(clip.r === 'audio' && clip.route === 'audio', 'playRoast(' + id + ') did not use audio: ' + JSON.stringify(clip), failures);
+    assert(clip.spoken === 0, 'playRoast(' + id + ') unexpectedly used speech synthesis', failures);
+    assert(clip.audio.id === id && clip.audio.playing && clip.audio.currentTime > 0.1 && clip.audio.duration >= 2 && clip.audio.duration <= 8, 'clip did not play or has invalid duration: ' + JSON.stringify(clip.audio), failures);
+    assert(clip.music.ducked && clip.music.target < clip.base * 0.4, 'music did not duck during ' + id + ': ' + JSON.stringify(clip.music), failures);
   }
-  assert(res.first === 'speech' && res.second === false, 'playRoast throttle not working', failures);
+  assert(res.first === 'audio' && res.second === false, 'playRoast throttle not working', failures);
+  assert(res.playingBeforeMute && res.pausedByMute, 'Mute did not pause the active roast clip', failures);
   assert(res.mutedR === false, 'playRoast must be gated by Mute', failures);
   for (const id of ['alert_spotted', 'caught', 'dash_escape', 'pickup', 'victory']) assert(res.log.includes(id), 'roast log missing ' + id, failures);
+  await page.waitForFunction(() => window.__owTest.owinfo().music.ducked === false, null, { timeout: 8000 });
+  const restored = await page.evaluate(() => window.__owTest.owinfo().music);
+  assert(restored.target > 0.01, 'music did not return after the roast clips', failures);
+
+  const fallback = await newGamePage(browser, url, { blockThree: true, blockRoastClips: true });
+  await fallback.page.waitForFunction(() => Object.values(window.__owTest.probeRoast()).every((s) => s === 'miss'), null, { timeout: 10000 });
+  const fallbackResult = await fallback.page.evaluate(() => {
+    const T = window.__owTest; const before = window.__spoken.length; const r = T.roast('caught');
+    return { r, spoken: window.__spoken.length - before, route: T.roastRoute() };
+  });
+  assert(fallbackResult.r === 'speech' || fallbackResult.r === 'tone', 'missing clip did not fall back: ' + JSON.stringify(fallbackResult), failures);
+  assert(fallbackResult.spoken === 1 && fallbackResult.route === fallbackResult.r, 'speech/tone fallback route failed: ' + JSON.stringify(fallbackResult), failures);
+  await fallback.ctx.close();
   return true;
 });
 
@@ -504,9 +545,9 @@ await step('Background music: starts on first gesture, low volume, ducks for roa
     const base = T.owinfo().music; shift += 2000; const r = T.roast('caught'); const during = T.owinfo().music; Date.now = realNow;
     return { r, base, during };
   });
-  assert(duck.r === 'speech' || duck.r === 'tone' || duck.r === 'audio', 'roast route failed in music test: ' + duck.r, failures);
+  assert(duck.r === 'audio', 'roast did not use the recorded clip in music test: ' + duck.r, failures);
   assert(duck.during.ducked === true && duck.during.target < duck.base.target * 0.4, 'music did not duck for roast: ' + JSON.stringify(duck), failures);
-  await page.waitForTimeout(2900); // longest roast line ducks for up to 2.6 s
+  await page.waitForFunction(() => window.__owTest.owinfo().music.ducked === false, null, { timeout: 8000 });
   const unduck = await page.evaluate(() => window.__owTest.owinfo().music);
   assert(unduck.ducked === false && Math.abs(unduck.target - started.target) < 0.001, 'music did not return after roast: ' + JSON.stringify(unduck), failures);
   const toggles = await page.evaluate(() => {

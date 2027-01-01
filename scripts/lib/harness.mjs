@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const MIME = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.json':'application/json', '.png':'image/png', '.webmanifest':'application/manifest+json' };
+const MIME = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.json':'application/json', '.png':'image/png', '.mp3':'audio/mpeg', '.webmanifest':'application/manifest+json' };
 
 export function startServer() {
   return new Promise((resolve) => {
@@ -83,6 +83,7 @@ export async function newGamePage(browser, baseUrl, opts = {}) {
     if (fs.existsSync(vendor)) return route.fulfill({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(vendor) });
     return route.continue();
   });
+  if (opts.blockRoastClips) await page.route('**/audio/roast_*.mp3', (route) => route.fulfill({ status: 404, contentType: 'text/plain', body: 'not found' }));
   await page.goto(baseUrl + '/', { waitUntil: 'load' });
   if (!opts.blockThree) {
     try { await page.waitForFunction(() => window.__owTest && window.__OW && window.__OW.ready === true, null, { timeout: 20000 }); }
